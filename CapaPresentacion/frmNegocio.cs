@@ -48,7 +48,7 @@ namespace CapaPresentacion
 
         private void AddPaymentQrSection()
         {
-            GroupBox group = new GroupBox() { Text = "QR de cobro", Location = new Point(265, 398), Size = new Size(647, 125), BackColor = Color.White };
+            GroupBox group = new GroupBox() { Text = "QR de cobro", Location = new Point(groupBox1.Left, groupBox1.Bottom + 8), Size = new Size(groupBox1.Width, 125), BackColor = Color.White, Anchor = groupBox1.Anchor };
             PictureBox preview = new PictureBox() { Location = new Point(18, 20), Size = new Size(100, 95), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
             Button upload = new Button() { Text = "Subir mi QR", Location = new Point(242, 50), Size = new Size(180, 30) };
 

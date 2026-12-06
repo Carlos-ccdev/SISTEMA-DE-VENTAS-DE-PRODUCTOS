@@ -354,7 +354,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="logocanal.ico" />
-    <None Include="Resources\QRexample.jpg" />
     <None Include="Resources\sin fondo color blanco centrado.png" />
     <None Include="Resources\sin fondo color blanco cabecera.png" />
     <None Include="Resources\133219677-icono-de-usuario-del-sitio-web-los-signos-y-símbolos-se-pueden-utilizar-para-web-logotipo.jpg" />
@@ -366,8 +365,6 @@
     <None Include="Resources\logoenblancocabecera.png" />
     <None Include="Resources\logoenblancocabecera1.png" />
     <Content Include="Resources\PlantillaPago.html" />
-    <None Include="Resources\QR_Ejemplo.jpg" />
-    <None Include="Resources\QR1.jpeg" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

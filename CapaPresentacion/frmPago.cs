@@ -59,7 +59,7 @@ namespace CapaPresentacion
                          groupBox1, groupBox2, pictureBox2, btndescargar })
                 control.Visible = false;
 
-            // The business QR wins; otherwise the image set in the designer stays
+            // Without an uploaded business QR the charge cannot be confirmed
             byte[] businessQr = new CN_Negocio().GetPaymentQr();
             if (businessQr != null)
             {
@@ -109,6 +109,21 @@ namespace CapaPresentacion
             AcceptButton = btncrearventa;
             CancelButton = cancel;
             ActiveControl = txtTransactionNumber;
+
+            if (businessQr == null)
+            {
+                pictureBox1.Visible = false;
+                Controls.Add(new Label()
+                {
+                    Text = "Primero suba su QR de cobro en Datos del negocio.",
+                    Bounds = pictureBox1.Bounds,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = new Font("Microsoft Sans Serif", 14F)
+                });
+                // The confirm button is only enabled by typing here
+                txtTransactionNumber.Enabled = false;
+                ActiveControl = cancel;
+            }
         }
 
         // Evento que carga la información de la venta cuando el formulario se carga

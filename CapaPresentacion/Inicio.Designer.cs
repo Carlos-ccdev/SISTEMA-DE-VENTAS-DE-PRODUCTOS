@@ -54,6 +54,7 @@ namespace CapaPresentacion
             this.submenureporteventas = new System.Windows.Forms.ToolStripMenuItem();
             this.submenureportepago = new System.Windows.Forms.ToolStripMenuItem();
             this.submenuverdetalleventa = new System.Windows.Forms.ToolStripMenuItem();
+            this.submenuverdetallecompra = new System.Windows.Forms.ToolStripMenuItem();
             this.menuacercade = new FontAwesome.Sharp.IconMenuItem();
             this.label2 = new System.Windows.Forms.Label();
             this.lblusuario = new System.Windows.Forms.Label();
@@ -299,7 +300,8 @@ namespace CapaPresentacion
             this.submenureportecompras,
             this.submenureporteventas,
             this.submenureportepago,
-            this.submenuverdetalleventa});
+            this.submenuverdetalleventa,
+            this.submenuverdetallecompra});
             this.menureportes.IconChar = FontAwesome.Sharp.IconChar.ChartLine;
             this.menureportes.IconColor = System.Drawing.Color.DodgerBlue;
             this.menureportes.IconFont = FontAwesome.Sharp.IconFont.Auto;
@@ -337,7 +339,14 @@ namespace CapaPresentacion
             this.submenuverdetalleventa.Size = new System.Drawing.Size(208, 26);
             this.submenuverdetalleventa.Text = "Detalle Venta";
             this.submenuverdetalleventa.Click += new System.EventHandler(this.submenuverdetalleventa_Click);
-            // 
+            //
+            // submenuverdetallecompra
+            //
+            this.submenuverdetallecompra.Name = "submenuverdetallecompra";
+            this.submenuverdetallecompra.Size = new System.Drawing.Size(208, 26);
+            this.submenuverdetallecompra.Text = "Detalle Compra";
+            this.submenuverdetallecompra.Click += new System.EventHandler(this.submenuverdetallecompra_Click);
+            //
             // menuacercade
             // 
             this.menuacercade.AutoSize = false;
@@ -509,6 +518,7 @@ namespace CapaPresentacion
         private System.Windows.Forms.ToolStripMenuItem submenureporteventas;
         private System.Windows.Forms.ToolStripMenuItem submenureportepago;
         private System.Windows.Forms.ToolStripMenuItem submenuverdetalleventa;
+        private System.Windows.Forms.ToolStripMenuItem submenuverdetallecompra;
         private FontAwesome.Sharp.IconMenuItem menuacercade;
         private System.Windows.Forms.Panel paneltoptitulo;
         private System.Windows.Forms.Panel panelmenulateral;

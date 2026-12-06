@@ -28,7 +28,7 @@ namespace CapaPresentacion
         private void btningresar_Click(object sender, EventArgs e)
         {
             Usuario ousuario = new CN_Usuario().Listar()
-                .Where(u => u.Documento == txtdocumento.Text.ToLower()
+                .Where(u => string.Equals(u.Documento, txtdocumento.Text, StringComparison.OrdinalIgnoreCase)
                          && u.Clave == txtclave.Text
                          && u.Estado == true)   // 🔹 Solo permite usuarios ACTIVOS
                 .FirstOrDefault();

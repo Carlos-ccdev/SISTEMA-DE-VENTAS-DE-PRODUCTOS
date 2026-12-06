@@ -106,7 +106,7 @@ namespace CapaPresentacion
 
                 if (resultado)
                 {
-                    DataGridViewRow row = dgvdata.Rows[Convert.ToInt32(txtindice.Text)];
+                    DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
                     row.Cells["IdRol"].Value = ((OpcionCombo)cborol.SelectedItem).Valor.ToString();
                     row.Cells["Rol"].Value = ((OpcionCombo)cborol.SelectedItem).Texto.ToString();
@@ -140,7 +140,16 @@ namespace CapaPresentacion
                 {
                     txtindice.Text = indice.ToString();
                     txtid.Text = dgvdata.Rows[indice].Cells["Id"].Value.ToString();
-                    cborol.SelectedValue = dgvdata.Rows[indice].Cells["IdRol"].Value;
+                    // SelectedValue only works with a DataSource, so match the item by role id.
+                    cborol.SelectedIndex = -1;
+                    foreach (OpcionCombo oc in cborol.Items)
+                    {
+                        if (Convert.ToInt32(oc.Valor) == Convert.ToInt32(dgvdata.Rows[indice].Cells["IdRol"].Value))
+                        {
+                            cborol.SelectedIndex = cborol.Items.IndexOf(oc);
+                            break;
+                        }
+                    }
                     txtpermiso.Text = dgvdata.Rows[indice].Cells["nombremenu"].Value.ToString();
 
                     foreach (OpcionCombo oc in cbonombremenu.Items)
@@ -154,6 +163,13 @@ namespace CapaPresentacion
                     }
                 }
             }
+        }
+
+        // Row positions change when the grid is sorted, so rows are located by id.
+        private DataGridViewRow FindRowById(string id)
+        {
+            return dgvdata.Rows.Cast<DataGridViewRow>()
+                .First(r => Convert.ToString(r.Cells["Id"].Value) == id);
         }
 
         private void btneliminar_Click(object sender, EventArgs e)
@@ -172,7 +188,7 @@ namespace CapaPresentacion
 
                     if (respuesta)
                     {
-                        dgvdata.Rows.RemoveAt(Convert.ToInt32(txtindice.Text));
+                        dgvdata.Rows.Remove(FindRowById(txtid.Text));
                     }
                     else
                     {

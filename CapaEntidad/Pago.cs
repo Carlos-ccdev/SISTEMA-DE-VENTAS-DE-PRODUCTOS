@@ -22,6 +22,7 @@ namespace CapaEntidad
         public decimal MontoPago { get; set; }
         public int IdUsuario { get; set; }
         public byte[] ImagenQR { get; set; }
+        public string NumeroTransaccion { get; set; }
 
 
         // Constructor para inicializar valores por defecto, si es necesario

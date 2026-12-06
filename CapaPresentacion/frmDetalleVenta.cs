@@ -10,6 +10,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -21,6 +22,10 @@ namespace CapaPresentacion
 {
     public partial class frmDetalleVenta : Form
     {
+        // Payment data of the loaded sale, printed on the PDF
+        private string _paymentMethod = "";
+        private string _transactionNumber = "";
+
         public frmDetalleVenta()
         {
             InitializeComponent();
@@ -31,7 +36,20 @@ namespace CapaPresentacion
             txtbusqueda.Select();
         }
 
+        // Generates the boleta or factura PDF of a sale without showing this screen
+        public void ExportPdf(string documentNumber)
+        {
+            txtbusqueda.Text = documentNumber;
+            if (LoadSale())
+                btndescargar_Click(this, EventArgs.Empty);
+        }
+
         private void btnbuscar_Click(object sender, EventArgs e)
+        {
+            LoadSale();
+        }
+
+        private bool LoadSale()
         {
             Venta oVenta = new CN_Venta().ObtenerVenta(txtbusqueda.Text);
 
@@ -53,12 +71,13 @@ namespace CapaPresentacion
                 txtmontototal.Text = oVenta.MontoTotal.ToString("0.00");
                 txtmontopago.Text = oVenta.MontoPago.ToString("0.00");
                 txtmontocambio.Text = oVenta.MontoCambio.ToString("0.00");
-            }
-            else
-            {
-                MessageBox.Show("No se encontraron resultados", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                _paymentMethod = oVenta.MetodoPago;
+                _transactionNumber = oVenta.NumeroTransaccion;
+                return true;
             }
 
+            MessageBox.Show("No se encontraron resultados", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            return false;
         }
 
         private void btnborrar_Click(object sender, EventArgs e)
@@ -114,6 +133,11 @@ namespace CapaPresentacion
             Texto_Html = Texto_Html.Replace("@montototal", txtmontototal.Text);
             Texto_Html = Texto_Html.Replace("@pagocon", txtmontopago.Text);
             Texto_Html = Texto_Html.Replace("@cambio", txtmontocambio.Text);
+
+            string payment = "<p style=\"font-size:12px\"><b>Método de Pago:</b> " + WebUtility.HtmlEncode(_paymentMethod);
+            if (_paymentMethod == "QR")
+                payment += "<br /><b>Número de Transacción:</b> " + WebUtility.HtmlEncode(_transactionNumber);
+            Texto_Html = Texto_Html.Replace("</body>", payment + "</p></body>");
 
             SaveFileDialog savefile = new SaveFileDialog();
             savefile.FileName = string.Format("Venta_{0}.pdf", txtnumerodocumento.Text);

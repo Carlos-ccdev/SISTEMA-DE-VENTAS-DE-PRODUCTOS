@@ -2,9 +2,6 @@
 using CapaNegocio;
 using AForge.Video;
 using AForge.Video.DirectShow;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
-using iTextSharp.tool.xml;
 using System;
 using System.Drawing;
 using System.IO;
@@ -27,6 +24,7 @@ namespace CapaPresentacion
         public string TransactionNumber { get; private set; }
 
         private TextBox txtTransactionNumber;
+        private TextBox txtPaymentTransaction;
 
         public frmPago(Usuario usuario, Venta venta, bool chargeMode = false)
         {
@@ -43,9 +41,14 @@ namespace CapaPresentacion
             btnCapturarFoto.Visible = false;
 
             if (chargeMode)
+            {
                 SetUpChargeMode();
+            }
             else
+            {
                 btncrearventa.Visible = false; // Sales are charged from frmVentas
+                AddTransactionField();
+            }
         }
 
         // Turns the form into a modal screen that shows the QR and asks for the transaction number.
@@ -61,7 +64,7 @@ namespace CapaPresentacion
             if (businessQr != null)
             {
                 using (MemoryStream stream = new MemoryStream(businessQr))
-                using (System.Drawing.Image image = System.Drawing.Image.FromStream(stream))
+                using (Image image = Image.FromStream(stream))
                 {
                     pictureBox1.Image = new Bitmap(image);
                 }
@@ -82,7 +85,7 @@ namespace CapaPresentacion
             label9.Location = new Point(470, 40);
             label1.Text = "Total a cobrar:";
             label1.Location = new Point(470, 110);
-            txttotalpagar.Font = new System.Drawing.Font("Microsoft Sans Serif", 20F);
+            txttotalpagar.Font = new Font("Microsoft Sans Serif", 20F);
             txttotalpagar.SetBounds(470, 135, 320, 40);
             txttotalpagar.TabStop = false;
 
@@ -122,13 +125,13 @@ namespace CapaPresentacion
             }
         }
 
-        private System.Drawing.Image GenerateImageWithText(string text)
+        private Image GenerateImageWithText(string text)
         {
             Bitmap bitmap = new Bitmap(200, 50); // Ajusta el tamaño de la imagen según sea necesario
             using (Graphics g = Graphics.FromImage(bitmap))
             {
                 g.Clear(Color.White); // Fondo blanco
-                using (System.Drawing.Font font = new System.Drawing.Font("Arial", 12))
+                using (Font font = new Font("Arial", 12))
                 {
                     g.DrawString(text, font, Brushes.Black, new PointF(10, 10));
                 }
@@ -213,7 +216,7 @@ namespace CapaPresentacion
                     {
                         using (MemoryStream ms = new MemoryStream(_pago.ComprobanteQR))
                         {
-                            pictureBox2.Image = System.Drawing.Image.FromStream(ms);
+                            pictureBox2.Image = Image.FromStream(ms);
                         }
                     }
                     else if (_pago.MetodoPago == "Efectivo")
@@ -232,245 +235,104 @@ namespace CapaPresentacion
             DialogResult = DialogResult.OK;
         }
 
-        // Método para buscar la venta por número de documento
+        // Looks up a payment by its ID
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            if (int.TryParse(txtbusqueda.Text.Trim(), out int idPago))
+            if (!int.TryParse(txtbusqueda.Text.Trim(), out int idPago) || idPago <= 0)
             {
-                _pago = new CN_Pago().ObtenerPago(idPago);
-                if (_pago != null)
-                {
-                    txttipodocumento.Text = _pago.NumeroDocumento;
-                    txtdoccliente.Text = _pago.DocumentoCliente;
-                    txtnombrecliente.Text = _pago.NombreCliente;
-                    txttotalpagar.Text = _pago.TotalAPagar.ToString("0.00");
-                    txtfecha.Text = _pago.FechaRegistro.ToString("yyyy-MM-dd");
-
-                    if (_pago.ComprobanteQR != null)
-                    {
-                        using (MemoryStream ms = new MemoryStream(_pago.ComprobanteQR))
-                        {
-                            pictureBox2.Image = System.Drawing.Image.FromStream(ms);
-                        }
-                    }
-
-                    btndescargar.Enabled = true;
-                }
-                else
-                {
-                    MessageBox.Show("No se encontró el pago con el ID especificado.", "Buscar", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    btndescargar.Enabled = false;
-                }
-            }
-            else
-            {
+                ClearPayment();
                 MessageBox.Show("Debe ingresar un ID de pago válido.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                btndescargar.Enabled = false;
+                return;
             }
-            btnCapturarFoto.Enabled = false;
+
+            // Nothing from the previous search may stay on screen
+            ClearPayment();
+            _pago = new CN_Pago().ObtenerPago(idPago);
+            if (_pago == null)
+            {
+                MessageBox.Show("No se encontró el pago con el ID especificado.", "Buscar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            txttipodocumento.Text = _pago.oVenta.TipoDocumento;
+            txtusuario.Text = _pago.oVenta.oUsuario.NombreCompleto;
+            txtdoccliente.Text = _pago.DocumentoCliente;
+            txtnombrecliente.Text = _pago.NombreCliente;
+            txttotalpagar.Text = _pago.TotalAPagar.ToString("0.00");
+            txtfecha.Text = _pago.FechaRegistro.ToString("yyyy-MM-dd");
+            txtPaymentTransaction.Text = _pago.MetodoPago == "QR" ? _pago.NumeroTransaccion : _pago.MetodoPago;
+
+            if (_pago.ComprobanteQR != null)
+            {
+                using (MemoryStream ms = new MemoryStream(_pago.ComprobanteQR))
+                using (Image image = Image.FromStream(ms))
+                {
+                    pictureBox2.Image = new Bitmap(image);
+                }
+            }
+            else if (_pago.MetodoPago == "Efectivo")
+            {
+                pictureBox2.Image = GenerateImageWithText("Pago Realizado en Efectivo");
+            }
+
+            btndescargar.Enabled = true;
         }
 
-        // Método para limpiar los campos de búsqueda
-        private void btnborrar_Click(object sender, EventArgs e)
+        private void ClearPayment()
         {
-            txtbusqueda.Clear();
+            _pago = null;
             txtfecha.Clear();
             txttipodocumento.Clear();
             txtusuario.Clear();
             txtdoccliente.Clear();
             txtnombrecliente.Clear();
             txttotalpagar.Clear();
+            txtPaymentTransaction.Clear();
             pictureBox2.Image = null;
+            btndescargar.Enabled = false;
         }
+
+        // Método para limpiar los campos de búsqueda
+        private void btnborrar_Click(object sender, EventArgs e)
+        {
+            txtbusqueda.Clear();
+            ClearPayment();
+        }
+
+        // Downloads the boleta or factura of the sale behind the payment
         private void btndescargar_Click(object sender, EventArgs e)
         {
-            if (txttipodocumento.Text == "")
+            if (_pago == null)
             {
                 MessageBox.Show("No se encontraron datos para generar el PDF.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
 
-            // Leer la plantilla HTML
-            string Texto_Html = Properties.Resources.PlantillaPago.ToString();
-
-            // Reemplazar los marcadores con los datos correspondientes
-            Negocio odatos = new CN_Negocio().ObtenerDatos();
-
-            Texto_Html = Texto_Html.Replace("@nombrenegocio", odatos.Nombre.ToUpper());
-            Texto_Html = Texto_Html.Replace("@docnegocio", odatos.RUC);
-            Texto_Html = Texto_Html.Replace("@direcnegocio", odatos.Direccion);
-
-            Texto_Html = Texto_Html.Replace("@tipodocumento", txttipodocumento.Text.ToUpper());
-            Texto_Html = Texto_Html.Replace("@numerodocumento", txttipodocumento.Text);
-
-            Texto_Html = Texto_Html.Replace("@doccliente", txtdoccliente.Text);
-            Texto_Html = Texto_Html.Replace("@nombrecliente", txtnombrecliente.Text);
-            Texto_Html = Texto_Html.Replace("@fecharegistro", txtfecha.Text);
-            Texto_Html = Texto_Html.Replace("@usuarioregistro", txtusuario.Text);
-            Texto_Html = Texto_Html.Replace("@idpago", _pago.IdPago.ToString());
-            Texto_Html = Texto_Html.Replace("@montototal", txttotalpagar.Text);
-
-            // Guardar la imagen QR en una ruta temporal
-            string qrPath = Path.Combine(Path.GetTempPath(), "comprobanteQR.png");
-            if (_pago.ComprobanteQR != null)
+            using (frmDetalleVenta detail = new frmDetalleVenta())
             {
-                using (MemoryStream ms = new MemoryStream(_pago.ComprobanteQR))
-                {
-                    var img = System.Drawing.Image.FromStream(ms);
-                    img.Save(qrPath, System.Drawing.Imaging.ImageFormat.Png);
-                }
-                Texto_Html = Texto_Html.Replace("@comprobanteqr", qrPath);
+                detail.ExportPdf(_pago.NumeroDocumento);
             }
-            else
+        }
+
+        // Read-only field for the bank transaction number of the payment found
+        private void AddTransactionField()
+        {
+            Label label = new Label()
             {
-                Texto_Html = Texto_Html.Replace("@comprobanteqr", ""); // Quitar marcador si no hay QR
-            }
-
-            // Configurar la ruta de guardado del archivo PDF
-            SaveFileDialog savefile = new SaveFileDialog();
-            savefile.FileName = string.Format("Pago_Boleta{0}.pdf", _pago.IdPago);
-            savefile.Filter = "Pdf Files|*.pdf";
-
-            if (savefile.ShowDialog() == DialogResult.OK)
+                Text = "Número de Transacción:",
+                AutoSize = true,
+                Location = new Point(500, label15.Top),
+                Font = label15.Font
+            };
+            txtPaymentTransaction = new TextBox()
             {
-                using (FileStream stream = new FileStream(savefile.FileName, FileMode.Create))
-                {
-                    Document pdfDoc = new Document(PageSize.A4, 25, 25, 25, 25);
-                    PdfWriter writer = PdfWriter.GetInstance(pdfDoc, stream);
-                    pdfDoc.Open();
-
-                    // Añadir el logo si está disponible
-                    bool obtenido = true;
-                    byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
-
-                    if (obtenido)
-                    {
-                        iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(byteImage);
-                        img.ScaleToFit(60, 60);
-                        img.Alignment = iTextSharp.text.Image.UNDERLYING;
-                        img.SetAbsolutePosition(pdfDoc.Left, pdfDoc.GetTop(51));
-                        pdfDoc.Add(img);
-                    }
-
-                    // Convertir el texto HTML a PDF
-                    using (StringReader sr = new StringReader(Texto_Html))
-                    {
-                        XMLWorkerHelper.GetInstance().ParseXHtml(writer, pdfDoc, sr);
-                    }
-
-                    pdfDoc.Close();
-                    stream.Close();
-
-                    MessageBox.Show("PDF generado correctamente.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-
-            // Eliminar el archivo QR temporal después de generar el PDF
-            if (File.Exists(qrPath))
-            {
-                File.Delete(qrPath);
-            }
-
-
-            // 🔹 Validar datos antes de continuar
-            if (string.IsNullOrWhiteSpace(txttipodocumento.Text))
-            {
-                MessageBox.Show("No se encontraron datos para generar el PDF.",
-                                "Atención", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                return;
-            }
-
-            // 🔹 Obtener datos del negocio
-            Negocio datosNegocio = new CN_Negocio().ObtenerDatos();
-
-            // 🔹 Cargar la plantilla HTML
-            string htmlTemplate = Properties.Resources.PlantillaPago.ToString();
-
-            // 🔹 Reemplazar los marcadores del HTML
-            htmlTemplate = htmlTemplate
-                .Replace("@nombrenegocio", datosNegocio.Nombre?.ToUpper() ?? "")
-                .Replace("@docnegocio", datosNegocio.RUC ?? "")
-                .Replace("@direcnegocio", datosNegocio.Direccion ?? "")
-                .Replace("@tipodocumento", txttipodocumento.Text.ToUpper())
-                .Replace("@numerodocumento", txttipodocumento.Text)
-                .Replace("@doccliente", txtdoccliente.Text)
-                .Replace("@nombrecliente", txtnombrecliente.Text)
-                .Replace("@fecharegistro", txtfecha.Text)
-                .Replace("@usuarioregistro", txtusuario.Text)
-                .Replace("@idpago", _pago.IdPago.ToString())
-                .Replace("@montototal", txttotalpagar.Text);
-
-            // 🔹 Guardar la imagen QR temporalmente si existe
-            _ = Path.Combine(Path.GetTempPath(), "comprobanteQR.png");
-            if (_pago.ComprobanteQR != null)
-            {
-                using (var ms = new MemoryStream(_pago.ComprobanteQR))
-                using (var img = System.Drawing.Image.FromStream(ms))
-                {
-                    img.Save(qrPath, System.Drawing.Imaging.ImageFormat.Png);
-                }
-                htmlTemplate = htmlTemplate.Replace("@comprobanteqr", qrPath);
-            }
-            else
-            {
-                htmlTemplate = htmlTemplate.Replace("@comprobanteqr", "");
-            }
-
-            // 🔹 Elegir ubicación para guardar el PDF
-            using (SaveFileDialog saveFile = new SaveFileDialog
-            {
-                FileName = $"Pago_Boleta_{_pago.IdPago}.pdf",
-                Filter = "Archivos PDF|*.pdf"
-            })
-            {
-                if (saveFile.ShowDialog() != DialogResult.OK)
-                    return;
-
-                try
-                {
-                    using (FileStream stream = new FileStream(saveFile.FileName, FileMode.Create))
-                    using (Document pdfDoc = new Document(PageSize.A4, 25, 25, 25, 25))
-                    {
-                        PdfWriter writer = PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        // 🔹 Insertar logo del negocio si existe
-                        byte[] logoBytes = new CN_Negocio().ObtenerLogo(out bool logoObtenido);
-                        if (logoObtenido && logoBytes != null)
-                        {
-                            var logo = iTextSharp.text.Image.GetInstance(logoBytes);
-                            logo.ScaleToFit(60, 60);
-                            logo.SetAbsolutePosition(pdfDoc.Left, pdfDoc.Top - 60);
-                            pdfDoc.Add(logo);
-                        }
-
-                        // 🔹 Convertir HTML en contenido PDF
-                        using (var reader = new StringReader(htmlTemplate))
-                        {
-                            XMLWorkerHelper.GetInstance().ParseXHtml(writer, pdfDoc, reader);
-                        }
-
-                        pdfDoc.Close();
-                        MessageBox.Show("PDF generado correctamente.", "Éxito",
-                                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error al generar el PDF: {ex.Message}", "Error",
-                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-                finally
-                {
-                    // 🔹 Eliminar el archivo QR temporal
-                    if (File.Exists(qrPath))
-                        File.Delete(qrPath);
-                }
-            }
-        
-
-
-
+                ReadOnly = true,
+                Location = new Point(500, txtnombrecliente.Top),
+                Width = 250,
+                Font = txtnombrecliente.Font
+            };
+            groupBox2.Controls.Add(label);
+            groupBox2.Controls.Add(txtPaymentTransaction);
         }
 
         private void txtbusqueda_KeyPress(object sender, KeyPressEventArgs e)

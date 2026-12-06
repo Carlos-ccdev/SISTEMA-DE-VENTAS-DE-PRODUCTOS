@@ -56,7 +56,11 @@ namespace CapaDatos
                 try
                 {
                     StringBuilder query = new StringBuilder();
-                    query.AppendLine("SELECT * FROM PAGO WHERE IdPago = @IdPago");
+                    query.AppendLine("SELECT p.*, v.TipoDocumento, u.NombreCompleto");
+                    query.AppendLine("FROM PAGO p");
+                    query.AppendLine("LEFT JOIN VENTA v ON v.IdVenta = p.IdVenta");
+                    query.AppendLine("LEFT JOIN USUARIO u ON u.IdUsuario = v.IdUsuario");
+                    query.AppendLine("WHERE p.IdPago = @IdPago");
 
                     SqlCommand cmd = new SqlCommand(query.ToString(), conexion);
                     cmd.Parameters.AddWithValue("@IdPago", idPago);
@@ -76,7 +80,14 @@ namespace CapaDatos
                                 TotalAPagar = Convert.ToDecimal(dr["TotalAPagar"]),
                                 FechaRegistro = Convert.ToDateTime(dr["FechaRegistro"]),
                                 ComprobanteQR = dr["ComprobanteQR"] != DBNull.Value ? (byte[])dr["ComprobanteQR"] : null,
-                                EstadoPago = Convert.ToBoolean(dr["EstadoPago"])
+                                EstadoPago = Convert.ToBoolean(dr["EstadoPago"]),
+                                NumeroTransaccion = dr["NumeroTransaccion"].ToString(),
+                                oVenta = new Venta()
+                                {
+                                    TipoDocumento = dr["TipoDocumento"].ToString(),
+                                    NumeroDocumento = dr["NumeroDocumento"].ToString(),
+                                    oUsuario = new Usuario() { NombreCompleto = dr["NombreCompleto"].ToString() }
+                                }
                             };
                         }
                     }

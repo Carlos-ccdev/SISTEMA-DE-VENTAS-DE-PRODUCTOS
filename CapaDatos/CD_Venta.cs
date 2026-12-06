@@ -196,9 +196,11 @@ namespace CapaDatos
                     StringBuilder query = new StringBuilder();
                     query.AppendLine("SELECT v.IdVenta, u.NombreCompleto, v.DocumentoCliente, v.NombreCliente,");
                     query.AppendLine("v.TipoDocumento, v.NumeroDocumento, v.MontoPago, v.MontoCambio,");
-                    query.AppendLine("v.MontoTotal, v.FechaRegistro");
+                    query.AppendLine("v.MontoTotal, v.FechaRegistro,");
+                    query.AppendLine("COALESCE(v.MetodoPago, p.MetodoPago) AS MetodoPago, p.NumeroTransaccion");
                     query.AppendLine("FROM VENTA v");
                     query.AppendLine("INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario");
+                    query.AppendLine("LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta");
                     query.AppendLine("WHERE v.NumeroDocumento = @numero");
 
                     SqlCommand cmd = new SqlCommand(query.ToString(), conexion);
@@ -220,7 +222,9 @@ namespace CapaDatos
                                 MontoPago = Convert.ToDecimal(dr["MontoPago"]),
                                 MontoCambio = Convert.ToDecimal(dr["MontoCambio"]),
                                 MontoTotal = Convert.ToDecimal(dr["MontoTotal"]),
-                                FechaRegistro = dr["FechaRegistro"].ToString()
+                                FechaRegistro = dr["FechaRegistro"].ToString(),
+                                MetodoPago = dr["MetodoPago"].ToString(),
+                                NumeroTransaccion = dr["NumeroTransaccion"].ToString()
                             };
                         }
                     }

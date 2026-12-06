@@ -115,6 +115,7 @@ namespace CapaDatos
                     cmd.Parameters.AddWithValue("MontoCambio", obj.MontoCambio);
                     cmd.Parameters.AddWithValue("MontoTotal", obj.MontoTotal);
                     cmd.Parameters.AddWithValue("MetodoPago", obj.MetodoPago);
+                    cmd.Parameters.AddWithValue("NumeroTransaccion", (object)obj.NumeroTransaccion ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("DetalleVenta", DetalleVenta);
 
                     cmd.Parameters.Add("Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;

@@ -16,7 +16,7 @@ Branch: fix/mvp-stabilization. Delivery: ask-on-risk. Tests: no runner; MSBuild 
 - [ ] T8 (S8: a cash sale cannot be registered if the amount paid is below the total) inline: "fix(sales): reject cash payments below the total"; build passed, manual check pending
 - T3 decision (user): option C, code plus database transaction; database backup required first.
 - Note T3: QR sales cannot complete (frmPago omits PAGO.IdVenta, pagoQRRealizado never set); awaiting user decision.
-- [ ] T3 (S3) inline
+- [ ] T3 (S3) inline: "fix(sales): save QR payments with the sale"; database/001_qr_payment.sql applied after copy-only backup DBSISTEMA_before_qr.bak; rolled-back rehearsal and build passed; manual check pending
 - [ ] T4 (S4) inline
 - [ ] T5 (S5) inline
 - [ ] T6 (S6) inline

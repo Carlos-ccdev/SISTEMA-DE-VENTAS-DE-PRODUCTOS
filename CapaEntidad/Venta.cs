@@ -20,6 +20,7 @@ namespace CapaEntidad
         public List<Detalle_Venta> oDetalle_Venta { get; set; }
         public string FechaRegistro { get; set; }
         public string MetodoPago { get; set; }
+        public string NumeroTransaccion { get; set; }
     }
 }
 

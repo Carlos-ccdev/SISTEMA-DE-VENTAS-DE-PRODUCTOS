@@ -15,11 +15,8 @@ namespace CapaPresentacion
     public partial class frmVentas : Form
     {
         private Usuario _Usuario;
-        private Venta _venta;
         private string _MetodoPago;
 
-        // Controla el control del pago del QR
-        private bool pagoQRRealizado = false;
 
 
 
@@ -340,14 +337,6 @@ namespace CapaPresentacion
             txtcantidad.Value = 1;
         }
 
-        private byte[] ObtenerBytesImagen(Image img)
-        {
-            using (MemoryStream ms = new MemoryStream())
-            {
-                img.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                return ms.ToArray();
-            }
-        }
 
         // ============================
         // LIMPIAR FORMULARIO
@@ -364,133 +353,60 @@ namespace CapaPresentacion
         }
         private void HabilitarControlesDePago(bool estado)
         {
+            bool isQr = cbometodopago.SelectedItem?.ToString() == "QR";
+
             cbometodopago.Enabled = estado;
-            txtpagocon.Enabled = estado;
-            txtcambio.Enabled = estado;
-            btncrearventa.Enabled = estado;
+            txtpagocon.Enabled = estado && !isQr;
+            txtcambio.Enabled = estado && !isQr;
+            btncrearventa.Enabled = estado && !isQr;
+            btnpagarqr.Enabled = estado && isQr;
         }
 
         #region Método de pago: QR
         private void cbometodopago_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string metodo = cbometodopago.SelectedItem?.ToString() ?? "";
-
-            if (metodo == "QR")
-            {
-                txtpagocon.Enabled = false;
-                txtcambio.Enabled = false;
-                btncrearventa.Enabled = false;
-                btnpagarqr.Enabled = dgvdata.Rows.Count > 0;
-            }
-            else
-            {
-                txtpagocon.Enabled = true;
-                txtcambio.Enabled = true;
-                txtpagocon.Text = "";
-                txtcambio.Text = "";
-                
-                btncrearventa.Enabled = dgvdata.Rows.Count > 0;
-                btnpagarqr.Enabled = false;
-            }
+            txtpagocon.Text = "";
+            txtcambio.Text = "";
+            HabilitarControlesDePago(dgvdata.Rows.Count > 0);
+            cbometodopago.Enabled = true;
         }
 
         private void btnpagarqr_Click(object sender, EventArgs e)
         {
-           
-            try
-            {
-                // 1. Validar que haya productos (solo para demo, no obligatorio)
-                if (dgvdata.Rows.Count == 0)
-                {
-                    MessageBox.Show("Para la demo, se agregan productos simulados automáticamente.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    // Agregar fila simulada
-                    dgvdata.Rows.Add("Producto Demo", 1, 10.00m, 10.00m);
-                }
-
-                // 2. Validar cliente (simulación)
-                if (string.IsNullOrWhiteSpace(txtdocumentocliente.Text) || string.IsNullOrWhiteSpace(txtnombrecliente.Text))
-                {
-                    txtdocumentocliente.Text = "SIM-1234";
-                    txtnombrecliente.Text = "Cliente Demo 1";
-                }
-
-                // 3. Crear objeto venta preliminar si no existe
-                if (_venta == null)
-                {
-                    _venta = new Venta()
-                    {
-                        oUsuario = _Usuario,
-                        DocumentoCliente = txtdocumentocliente.Text,
-                        NombreCliente = txtnombrecliente.Text,
-                        MontoTotal = 0m, // Monto cero para simulación
-                        FechaRegistro = DateTime.Now.ToString()
-                    };
-                }
-
-                // 4. Abrir formulario QR simulador
-                frmPago ventanaQR = new frmPago(_Usuario, _venta)
-                {
-                    MetodoPago = "QR" // Le indicamos que es pago QR
-                };
-
-                // 5. No necesitamos foto real para demo, solo mostramos la ventana
-                ventanaQR.ShowDialog();
-
-                // 6. Marcar pago realizado automáticamente en demo
-                if (ventanaQR.PagoExitoso)
-                {
-                    btncrearventa.Enabled = true;
-                    txtpagocon.Enabled = false;
-                    txtcambio.Enabled = false;
-
-                    MessageBox.Show("Pago QR simulado registrado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error al abrir el pago QR: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        
-
+            RegistrarVenta("QR");
         }
 
-        private void GuardarPagoConQR(Bitmap foto)
+        // Returns the bank transaction number, or null when the cashier cancels
+        private string AskQrTransactionNumber(decimal total)
         {
-            try
+            using (Form dialog = new Form())
             {
-                byte[] imagenBytes = ObtenerBytesImagen(foto);
+                dialog.Text = "Confirmar pago QR";
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.MaximizeBox = false;
+                dialog.MinimizeBox = false;
+                dialog.ClientSize = new Size(420, 160);
 
-                Pago pago = new Pago()
+                Label message = new Label()
                 {
-                    IdVenta = _venta.IdVenta,
-                    MetodoPago = "QR",
-                    DocumentoCliente = _venta.DocumentoCliente,
-                    MontoPago = _venta.MontoTotal,
-                    IdUsuario = _Usuario.IdUsuario,
-                    ImagenQR = imagenBytes
+                    Text = "Verifique en la app del banco que recibió " + total.ToString("0.00") +
+                           "." + Environment.NewLine + "Luego escriba el número de transacción:",
+                    Location = new Point(15, 15),
+                    Size = new Size(390, 45)
                 };
+                TextBox number = new TextBox() { Location = new Point(15, 70), Width = 390, MaxLength = 50 };
+                Button confirm = new Button() { Text = "Confirmar cobro", Location = new Point(165, 115), Size = new Size(130, 30), DialogResult = DialogResult.OK, Enabled = false };
+                Button cancel = new Button() { Text = "Cancelar", Location = new Point(305, 115), Size = new Size(100, 30), DialogResult = DialogResult.Cancel };
 
-                string mensaje = "";
-                bool exito = new CN_Pago().RegistrarPago(pago, out mensaje);
+                number.TextChanged += (s, args) => confirm.Enabled = number.Text.Trim().Length > 0;
+                dialog.Controls.AddRange(new Control[] { message, number, confirm, cancel });
+                dialog.AcceptButton = confirm;
+                dialog.CancelButton = cancel;
 
-                if (exito)
-                {
-                    pagoQRRealizado = true; // Marca que el pago QR se realizó
-                    MessageBox.Show("Pago QR registrado correctamente.", "OK", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show("No se pudo registrar el pago: " + mensaje, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error al procesar el pago QR: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return dialog.ShowDialog(this) == DialogResult.OK ? number.Text.Trim() : null;
             }
         }
-
-
-
         #endregion
 
         #region Crear Venta unificada
@@ -498,8 +414,6 @@ namespace CapaPresentacion
         {
             try
             {
-                if (!ValidarPagoAntesDeRegistrar()) return;
-
                 RegistrarVenta(cbometodopago.SelectedItem.ToString());
             }
             catch (Exception ex)
@@ -507,18 +421,6 @@ namespace CapaPresentacion
                 MessageBox.Show("Error al crear venta: " + ex.Message);
             }
 
-        }
-        private bool ValidarPagoAntesDeRegistrar()
-        {
-            string metodo = cbometodopago.SelectedItem.ToString();
-
-            if (metodo == "QR" && !pagoQRRealizado)
-            {
-                MessageBox.Show("Primero debe realizar el pago QR.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-
-            return true;
         }
 
         private void RegistrarVenta(string metodoPago)
@@ -569,6 +471,13 @@ namespace CapaPresentacion
                     txtcambio.Text = change.ToString("0.00");
                 }
 
+                string transactionNumber = null;
+                if (metodoPago == "QR")
+                {
+                    transactionNumber = AskQrTransactionNumber(total);
+                    if (transactionNumber == null) return;
+                }
+
                 // Obtener correlativo
                 int idcorrelativo = new CN_Venta().ObtenerCorrelativo();
                 if (idcorrelativo == 0)
@@ -591,6 +500,7 @@ namespace CapaPresentacion
                     MontoPago = amountPaid,
                     MontoCambio = change,
                     MetodoPago = metodoPago,
+                    NumeroTransaccion = transactionNumber,
                     FechaRegistro = DateTime.Now.ToString()
                 };
 

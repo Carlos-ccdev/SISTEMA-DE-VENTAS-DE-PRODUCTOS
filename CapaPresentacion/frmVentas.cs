@@ -196,14 +196,7 @@ namespace CapaPresentacion
                     }
                 }
 
-                // 6) Descontar stock
-                if (!new CN_Venta().RestarStock(idprod, Convert.ToInt32(txtcantidad.Value)))
-                {
-                    MessageBox.Show("Error al descontar stock.", "Error");
-                    return;
-                }
-
-                // 7) Agregar fila
+                // 6) Add row (stock is deducted by usp_RegistrarVenta when the sale is confirmed)
                 dgvdata.Rows.Add(new object[]
                 {
                     txtidproducto.Text,
@@ -253,25 +246,18 @@ namespace CapaPresentacion
                 int index = e.RowIndex;
                 if (index >= 0)
                 {
-                    bool respuesta = new CN_Venta().SumarStock(
-                        Convert.ToInt32(dgvdata.Rows[index].Cells["IdProducto"].Value.ToString()),
-                        Convert.ToInt32(dgvdata.Rows[index].Cells["Cantidad"].Value.ToString()));
+                    dgvdata.Rows.RemoveAt(index);
+                    calcularTotal();
 
-                    if (respuesta)
+                    // Disable payment controls when the cart is empty
+                    if (dgvdata.Rows.Count == 0)
                     {
-                        dgvdata.Rows.RemoveAt(index);
-                        calcularTotal();
-
-                        // Deshabilitar componentes si el dgvdata queda vacío
-                        if (dgvdata.Rows.Count == 0)
-                        {
-                            cbometodopago.Enabled = false;
-                            txtpagocon.Enabled = false;
-                            txtcambio.Enabled = false;
-                            btncrearventa.Enabled = false;
-                            btnpagarqr.Enabled = false;
-                            limpiarProducto();
-                        }
+                        cbometodopago.Enabled = false;
+                        txtpagocon.Enabled = false;
+                        txtcambio.Enabled = false;
+                        btncrearventa.Enabled = false;
+                        btnpagarqr.Enabled = false;
+                        limpiarProducto();
                     }
                 }
             }

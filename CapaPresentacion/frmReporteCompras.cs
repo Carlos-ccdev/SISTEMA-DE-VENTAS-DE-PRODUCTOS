@@ -187,8 +187,8 @@ namespace CapaPresentacion
 
         private void txtbusqueda_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
+            // Letters, digits, control keys, spaces and the punctuation used in names and dates
+            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar) && " /-.,'&()".IndexOf(e.KeyChar) < 0)
             {
                 e.Handled = true; // Bloquea el carácter no permitido
             }

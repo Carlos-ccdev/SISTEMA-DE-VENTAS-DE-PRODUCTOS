@@ -96,7 +96,7 @@ namespace CapaPresentacion
 
                 if (resultado)
                 {
-                    DataGridViewRow row = dgvdata.Rows[Convert.ToInt32(txtindice.Text)];
+                    DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
                     row.Cells["Descripcion"].Value = txtdescripcion.Text;
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
@@ -169,6 +169,13 @@ namespace CapaPresentacion
             }
         }
 
+        // Row positions change when the grid is sorted, so rows are located by id.
+        private DataGridViewRow FindRowById(string id)
+        {
+            return dgvdata.Rows.Cast<DataGridViewRow>()
+                .First(r => Convert.ToString(r.Cells["Id"].Value) == id);
+        }
+
         private void btneliminar_Click(object sender, EventArgs e)
         {
             if (Convert.ToInt32(txtid.Text) != 0)
@@ -186,7 +193,7 @@ namespace CapaPresentacion
 
                     if (respuesta)
                     {
-                        dgvdata.Rows.RemoveAt(Convert.ToInt32(txtindice.Text));
+                        dgvdata.Rows.Remove(FindRowById(txtid.Text));
                         Limpiar();
                     }
                     else
@@ -231,11 +238,7 @@ namespace CapaPresentacion
 
         private void txtdescripcion_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo letras y teclas de control
-            if (!char.IsLetter(e.KeyChar) && !char.IsControl(e.KeyChar) && e.KeyChar != ' ')
-            {
-                e.Handled = true;
-            }
+            // Category descriptions are free text: no characters are blocked.
         }
     }
 }

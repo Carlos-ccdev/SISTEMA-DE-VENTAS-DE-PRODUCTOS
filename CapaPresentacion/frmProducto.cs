@@ -157,7 +157,7 @@ namespace CapaPresentacion
 
                 if (resultado)
                 {
-                    DataGridViewRow row = dgvdata.Rows[Convert.ToInt32(txtindice.Text)];
+                    DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
                     row.Cells["Codigo"].Value = txtcodigo.Text;
                     row.Cells["Nombre"].Value = txtnombre.Text;
@@ -261,6 +261,13 @@ namespace CapaPresentacion
             }
         }
 
+        // Row positions change when the grid is sorted, so rows are located by id.
+        private DataGridViewRow FindRowById(string id)
+        {
+            return dgvdata.Rows.Cast<DataGridViewRow>()
+                .First(r => Convert.ToString(r.Cells["Id"].Value) == id);
+        }
+
         private void btneliminar_Click(object sender, EventArgs e)
         {
             if (Convert.ToInt32(txtid.Text) != 0)
@@ -278,7 +285,7 @@ namespace CapaPresentacion
 
                     if (respuesta)
                     {
-                        dgvdata.Rows.RemoveAt(Convert.ToInt32(txtindice.Text));
+                        dgvdata.Rows.Remove(FindRowById(txtid.Text));
                         Limpiar();
                     }
                     else

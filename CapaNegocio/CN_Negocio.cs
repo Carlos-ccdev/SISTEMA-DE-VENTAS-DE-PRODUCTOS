@@ -51,6 +51,10 @@ namespace CapaNegocio
 
         }
 
+        public byte[] GetPaymentQr() => objcd_negocio.GetPaymentQr();
+
+        public void SavePaymentQr(byte[] image) => objcd_negocio.SavePaymentQr(image);
+
         public byte[] ObtenerLogo(out bool obtenido)
         {
             return objcd_negocio.ObtenerLogo(out obtenido);

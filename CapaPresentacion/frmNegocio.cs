@@ -43,6 +43,50 @@ namespace CapaPresentacion
             txtruc.Text = datos.RUC;
             txtdireccion.Text = datos.Direccion;
 
+            AddPaymentQrSection();
+        }
+
+        private void AddPaymentQrSection()
+        {
+            GroupBox group = new GroupBox() { Text = "QR de cobro", Location = new Point(265, 398), Size = new Size(647, 125), BackColor = Color.White };
+            PictureBox preview = new PictureBox() { Location = new Point(18, 20), Size = new Size(100, 95), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
+            Button upload = new Button() { Text = "Subir mi QR", Location = new Point(242, 50), Size = new Size(180, 30) };
+
+            try
+            {
+                byte[] saved = new CN_Negocio().GetPaymentQr();
+                if (saved != null)
+                    preview.Image = ByteToImage(saved);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo cargar el QR: " + ex.Message, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            }
+
+            upload.Click += (s, args) =>
+            {
+                using (OpenFileDialog dialog = new OpenFileDialog() { Filter = "Imágenes|*.jpg;*.jpeg;*.png" })
+                {
+                    if (dialog.ShowDialog() != DialogResult.OK) return;
+
+                    try
+                    {
+                        byte[] bytes = File.ReadAllBytes(dialog.FileName);
+                        Image image = ByteToImage(bytes); // fails before saving if the file is not an image
+                        new CN_Negocio().SavePaymentQr(bytes);
+                        preview.Image = image;
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("No se pudo guardar el QR: " + ex.Message, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+            };
+
+            group.Controls.Add(preview);
+            group.Controls.Add(upload);
+            Controls.Add(group);
+            group.BringToFront();
         }
 
         private void btnsubir_Click(object sender, EventArgs e)

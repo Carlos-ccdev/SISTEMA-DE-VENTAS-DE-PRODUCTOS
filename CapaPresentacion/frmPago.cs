@@ -34,6 +34,10 @@ namespace CapaPresentacion
             CargarDatosVenta();
             pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
             btndescargar.Enabled = false;
+
+            // This screen only looks up payments; sales are charged from frmVentas
+            btncrearventa.Visible = false;
+            btnCapturarFoto.Visible = false;
         }
 
         // Evento que carga la información de la venta cuando el formulario se carga

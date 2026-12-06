@@ -93,6 +93,30 @@ namespace CapaDatos
         }
 
 
+        // Returns null when no QR has been uploaded yet
+        public byte[] GetPaymentQr()
+        {
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            {
+                conexion.Open();
+                SqlCommand cmd = new SqlCommand("select ImagenQR from NEGOCIO where IdNegocio = 1", conexion);
+                return cmd.ExecuteScalar() as byte[];
+            }
+        }
+
+        public void SavePaymentQr(byte[] image)
+        {
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            {
+                conexion.Open();
+                SqlCommand cmd = new SqlCommand("update NEGOCIO set ImagenQR = @image where IdNegocio = 1", conexion);
+                cmd.Parameters.Add("@image", SqlDbType.VarBinary, -1).Value = image;
+
+                if (cmd.ExecuteNonQuery() < 1)
+                    throw new InvalidOperationException("Primero guarde los datos del negocio.");
+            }
+        }
+
         public byte[] ObtenerLogo(out bool obtenido) {
             obtenido = true;
             byte[] LogoBytes = new byte[0];

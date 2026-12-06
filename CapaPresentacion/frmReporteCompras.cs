@@ -115,33 +115,7 @@ namespace CapaPresentacion
             else
             {
 
-                DataTable dt = new DataTable();
-
-                foreach (DataGridViewColumn columna in dgvdata.Columns)
-                {
-                    dt.Columns.Add(columna.HeaderText, typeof(string));
-                }
-
-                foreach (DataGridViewRow row in dgvdata.Rows)
-                {
-                    if (row.Visible)
-                        dt.Rows.Add(new object[] {
-                            row.Cells[0].Value.ToString(),
-                            row.Cells[1].Value.ToString(),
-                            row.Cells[2].Value.ToString(),
-                            row.Cells[3].Value.ToString(),
-                            row.Cells[4].Value.ToString(),
-                            row.Cells[5].Value.ToString(),
-                            row.Cells[6].Value.ToString(),
-                            row.Cells[7].Value.ToString(),
-                            row.Cells[8].Value.ToString(),
-                            row.Cells[9].Value.ToString(),
-                            row.Cells[10].Value.ToString(),
-                            row.Cells[11].Value.ToString(),
-                            row.Cells[12].Value.ToString(),
-                            row.Cells[13].Value.ToString()
-                        });
-                }
+                DataTable dt = ReportExport.ToDataTable(dgvdata);
 
                 SaveFileDialog savefile = new SaveFileDialog();
                 savefile.FileName = string.Format("ReporteCompras_{0}.xlsx", DateTime.Now.ToString("yyyyMMddHHmmss"));

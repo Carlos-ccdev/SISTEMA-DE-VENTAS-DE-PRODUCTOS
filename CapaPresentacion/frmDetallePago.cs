@@ -105,15 +105,7 @@ namespace CapaPresentacion
                 return;
             }
 
-            DataTable dt = new DataTable();
-            foreach (DataGridViewColumn columna in dgvdata.Columns)
-                dt.Columns.Add(columna.HeaderText, typeof(string));
-
-            foreach (DataGridViewRow row in dgvdata.Rows)
-            {
-                if (row.Visible)
-                    dt.Rows.Add(row.Cells.Cast<DataGridViewCell>().Select(c => c.Value?.ToString() ?? "").ToArray<object>());
-            }
+            DataTable dt = ReportExport.ToDataTable(dgvdata);
 
             using (SaveFileDialog savefile = new SaveFileDialog())
             {

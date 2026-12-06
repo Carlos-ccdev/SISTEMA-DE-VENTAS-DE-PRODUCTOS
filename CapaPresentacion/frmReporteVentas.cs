@@ -120,32 +120,7 @@ namespace CapaPresentacion
             else
             {
 
-                DataTable dt = new DataTable();
-
-                foreach (DataGridViewColumn columna in dgvdata.Columns)
-                {
-                    dt.Columns.Add(columna.HeaderText, typeof(string));
-                }
-
-                foreach (DataGridViewRow row in dgvdata.Rows)
-                {
-                    if (row.Visible)
-                        dt.Rows.Add(new object[] {
-                            row.Cells[0].Value.ToString(),
-                            row.Cells[1].Value.ToString(),
-                            row.Cells[2].Value.ToString(),
-                            row.Cells[3].Value.ToString(),
-                            row.Cells[4].Value.ToString(),
-                            row.Cells[5].Value.ToString(),
-                            row.Cells[6].Value.ToString(),
-                            row.Cells[7].Value.ToString(),
-                            row.Cells[8].Value.ToString(),
-                            row.Cells[9].Value.ToString(),
-                            row.Cells[10].Value.ToString(),
-                            row.Cells[11].Value.ToString(),
-                            row.Cells[12].Value.ToString()
-                        });
-                }
+                DataTable dt = ReportExport.ToDataTable(dgvdata);
 
                 SaveFileDialog savefile = new SaveFileDialog();
                 savefile.FileName = string.Format("ReporteVentas_{0}.xlsx", DateTime.Now.ToString("yyyyMMddHHmmss"));
@@ -180,6 +155,57 @@ namespace CapaPresentacion
             {
                 e.Handled = true; // Bloquea el carácter no permitido
             }
+        }
+    }
+
+    // Excel data of the visible report rows. Amounts and quantities are typed as numbers;
+    // every other column, including codes and document numbers, stays text.
+    internal static class ReportExport
+    {
+        public static DataTable ToDataTable(DataGridView grid)
+        {
+            DataTable dt = new DataTable();
+            List<DataGridViewColumn> columns = grid.Columns.Cast<DataGridViewColumn>().ToList();
+
+            foreach (DataGridViewColumn column in columns)
+                dt.Columns.Add(column.HeaderText, ColumnType(column.Name));
+
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                if (!row.Visible)
+                    continue;
+
+                dt.Rows.Add(columns.Select(c => CellValue(row.Cells[c.Index].Value, ColumnType(c.Name))).ToArray());
+            }
+
+            return dt;
+        }
+
+        private static Type ColumnType(string columnName)
+        {
+            switch (columnName)
+            {
+                case "MontoTotal":
+                case "PrecioCompra":
+                case "PrecioVenta":
+                case "SubTotal":
+                    return typeof(decimal);
+                case "Cantidad":
+                    return typeof(int);
+                default:
+                    return typeof(string);
+            }
+        }
+
+        private static object CellValue(object value, Type type)
+        {
+            string text = Convert.ToString(value);
+
+            if (type == typeof(string))
+                return text;
+
+            // The grid holds the amounts formatted with the current culture
+            return text == "" ? (object)DBNull.Value : Convert.ChangeType(text, type);
         }
     }
 

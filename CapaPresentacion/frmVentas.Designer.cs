@@ -392,6 +392,7 @@
             this.txtprecio.Location = new System.Drawing.Point(529, 52);
             this.txtprecio.Margin = new System.Windows.Forms.Padding(4);
             this.txtprecio.Name = "txtprecio";
+            this.txtprecio.ReadOnly = true;
             this.txtprecio.Size = new System.Drawing.Size(103, 22);
             this.txtprecio.TabIndex = 4;
             this.txtprecio.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtprecio_KeyPress);

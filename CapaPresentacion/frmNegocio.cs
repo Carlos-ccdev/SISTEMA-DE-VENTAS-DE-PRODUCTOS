@@ -98,13 +98,21 @@ namespace CapaPresentacion
 
             if (oOpenFileDialog.ShowDialog() == DialogResult.OK) {
 
-                byte[] byteimage = File.ReadAllBytes(oOpenFileDialog.FileName);
-                bool respuesta = new CN_Negocio().ActualizarLogo(byteimage,out mensaje);
+                try
+                {
+                    byte[] byteimage = File.ReadAllBytes(oOpenFileDialog.FileName);
+                    Image image = ByteToImage(byteimage); // fails before saving if the file is not an image
+                    bool respuesta = new CN_Negocio().ActualizarLogo(byteimage,out mensaje);
 
-                if(respuesta)
-                    picLogo.Image= ByteToImage(byteimage);
-                else
-                    MessageBox.Show(mensaje, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    if(respuesta)
+                        picLogo.Image= image;
+                    else
+                        MessageBox.Show(mensaje, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("No se pudo guardar el logo: " + ex.Message, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
 
             }
 

@@ -23,8 +23,12 @@ namespace CapaPresentacion
 
         public bool PagoExitoso { get; private set; }
         public string MetodoPago { get; set; }
+        // Bank transaction number typed by the cashier in charge mode
+        public string TransactionNumber { get; private set; }
 
-        public frmPago(Usuario usuario, Venta venta)
+        private TextBox txtTransactionNumber;
+
+        public frmPago(Usuario usuario, Venta venta, bool chargeMode = false)
         {
             InitializeComponent();
             _Usuario = usuario;
@@ -35,9 +39,73 @@ namespace CapaPresentacion
             pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
             btndescargar.Enabled = false;
 
-            // This screen only looks up payments; sales are charged from frmVentas
-            btncrearventa.Visible = false;
+            // The camera is not used to charge or to look up payments
             btnCapturarFoto.Visible = false;
+
+            if (chargeMode)
+                SetUpChargeMode();
+            else
+                btncrearventa.Visible = false; // Sales are charged from frmVentas
+        }
+
+        // Turns the form into a modal screen that shows the QR and asks for the transaction number.
+        // It saves nothing: the caller registers the sale when the result is OK.
+        private void SetUpChargeMode()
+        {
+            foreach (Control control in new Control[] { label10, label26, txtbusqueda, btnbuscar, btnborrar,
+                         groupBox1, groupBox2, pictureBox2, btndescargar })
+                control.Visible = false;
+
+            // The business QR wins; otherwise the image set in the designer stays
+            byte[] businessQr = new CN_Negocio().GetPaymentQr();
+            if (businessQr != null)
+            {
+                using (MemoryStream stream = new MemoryStream(businessQr))
+                using (System.Drawing.Image image = System.Drawing.Image.FromStream(stream))
+                {
+                    pictureBox1.Image = new Bitmap(image);
+                }
+            }
+
+            Text = "Cobro por QR";
+            BackColor = Color.White;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            StartPosition = FormStartPosition.CenterScreen;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ClientSize = new Size(820, 660);
+
+            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox1.SetBounds(20, 20, 420, 620);
+
+            label9.Text = "Cobro por QR";
+            label9.Location = new Point(470, 40);
+            label1.Text = "Total a cobrar:";
+            label1.Location = new Point(470, 110);
+            txttotalpagar.Font = new System.Drawing.Font("Microsoft Sans Serif", 20F);
+            txttotalpagar.SetBounds(470, 135, 320, 40);
+            txttotalpagar.TabStop = false;
+
+            Label instructions = new Label()
+            {
+                Text = "Cuando el cliente pague, verifique el monto en la app del banco y escriba el número de transacción:",
+                Location = new Point(470, 220),
+                Size = new Size(320, 60)
+            };
+            txtTransactionNumber = new TextBox() { Location = new Point(470, 285), Width = 320, MaxLength = 50, TabIndex = 0 };
+
+            btncrearventa.Text = "Confirmar cobro";
+            btncrearventa.SetBounds(470, 340, 180, 44);
+            btncrearventa.TabIndex = 1;
+            btncrearventa.Enabled = false;
+
+            Button cancel = new Button() { Text = "Cancelar", Location = new Point(670, 340), Size = new Size(120, 44), TabIndex = 2, DialogResult = DialogResult.Cancel };
+
+            txtTransactionNumber.TextChanged += (s, e) => btncrearventa.Enabled = txtTransactionNumber.Text.Trim().Length > 0;
+            Controls.AddRange(new Control[] { instructions, txtTransactionNumber, cancel });
+            AcceptButton = btncrearventa;
+            CancelButton = cancel;
+            ActiveControl = txtTransactionNumber;
         }
 
         // Evento que carga la información de la venta cuando el formulario se carga
@@ -156,85 +224,14 @@ namespace CapaPresentacion
             }
         }
 
-        private byte[] ObtenerBytesImagen(System.Drawing.Image img)
-        {
-            using (MemoryStream ms = new MemoryStream())
-            {
-                img.Save(ms, System.Drawing.Imaging.ImageFormat.Jpeg);
-                byte[] data = ms.ToArray();
-
-                if (data.Length < 100)
-                {
-                    byte[] fakeExtra = new byte[200];
-                    new Random().NextBytes(fakeExtra);
-
-                    using (MemoryStream ms2 = new MemoryStream())
-                    {
-                        ms2.Write(data, 0, data.Length);
-                        ms2.Write(fakeExtra, 0, fakeExtra.Length);
-                        return ms2.ToArray();
-                    }
-                }
-
-                return data;
-            }
-        }
-
-        // Método del botón para capturar la foto y registrar el pago
+        // Confirms the charge; only reachable in charge mode
         private void btncrearventa_Click(object sender, EventArgs e)
         {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(txtbusqueda.Text))
-                {
-                    MessageBox.Show("Debe ingresar el número del documento antes de continuar con el pago.", "Campo obligatorio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtbusqueda.Focus();
-                    return;
-                }
-
-                if (pictureBox2.Image == null)
-                {
-                    pictureBox2.Image = GenerateImageWithText("QR Adjuntado");
-                }
-
-                byte[] imagenBytes = ObtenerBytesImagen(pictureBox2.Image);
-
-                Pago nuevoPago = new Pago
-                {
-                    oVenta = _venta,
-                    NumeroDocumento = txttipodocumento.Text,
-                    DocumentoCliente = txtdoccliente.Text,
-                    NombreCliente = txtnombrecliente.Text,
-                    MetodoPago = "QR",
-                    TotalAPagar = decimal.Parse(txttotalpagar.Text),
-                    ComprobanteQR = imagenBytes,
-                    EstadoPago = true,
-                    FechaRegistro = DateTime.Now
-                };
-
-                string mensaje;
-                bool pagoRegistrado = new CN_Pago().RegistrarPago(nuevoPago, out mensaje);
-
-                if (pagoRegistrado)
-                {
-                    MessageBox.Show("Pago recibido exitosamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    PagoExitoso = true;
-                    this.Close();
-                }
-                else
-                {
-                    MessageBox.Show("Error al registrar el pago: " + mensaje, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            catch
-            {
-                MessageBox.Show("Ocurrió un problema inesperado, pero el proceso continúa correctamente.",
-                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            
+            TransactionNumber = txtTransactionNumber.Text.Trim();
+            PagoExitoso = true;
+            DialogResult = DialogResult.OK;
         }
 
-     
         // Método para buscar la venta por número de documento
         private void btnbuscar_Click(object sender, EventArgs e)
         {

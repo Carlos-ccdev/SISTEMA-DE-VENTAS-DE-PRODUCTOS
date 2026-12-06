@@ -375,50 +375,6 @@ namespace CapaPresentacion
         {
             RegistrarVenta("QR");
         }
-
-        // Returns the bank transaction number, or null when the cashier cancels
-        private string AskQrTransactionNumber(decimal total)
-        {
-            byte[] qrBytes = new CN_Negocio().GetPaymentQr();
-            if (qrBytes == null)
-            {
-                MessageBox.Show("Primero suba su QR de cobro en los datos del negocio.", "Advertencia",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return null;
-            }
-
-            using (MemoryStream stream = new MemoryStream(qrBytes))
-            using (Image qrImage = Image.FromStream(stream))
-            using (Form dialog = new Form())
-            {
-                dialog.Text = "Confirmar pago QR";
-                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dialog.StartPosition = FormStartPosition.CenterParent;
-                dialog.MaximizeBox = false;
-                dialog.MinimizeBox = false;
-                dialog.ClientSize = new Size(420, 500);
-
-                PictureBox qr = new PictureBox() { Image = qrImage, SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(40, 10), Size = new Size(340, 330) };
-
-                Label message = new Label()
-                {
-                    Text = "Cobrar: " + total.ToString("0.00") + Environment.NewLine +
-                           "Verifique el monto en la app del banco y escriba el número de transacción:",
-                    Location = new Point(15, 350),
-                    Size = new Size(390, 55)
-                };
-                TextBox number = new TextBox() { Location = new Point(15, 410), Width = 390, MaxLength = 50 };
-                Button confirm = new Button() { Text = "Confirmar cobro", Location = new Point(165, 455), Size = new Size(130, 30), DialogResult = DialogResult.OK, Enabled = false };
-                Button cancel = new Button() { Text = "Cancelar", Location = new Point(305, 455), Size = new Size(100, 30), DialogResult = DialogResult.Cancel };
-
-                number.TextChanged += (s, args) => confirm.Enabled = number.Text.Trim().Length > 0;
-                dialog.Controls.AddRange(new Control[] { qr, message, number, confirm, cancel });
-                dialog.AcceptButton = confirm;
-                dialog.CancelButton = cancel;
-
-                return dialog.ShowDialog(this) == DialogResult.OK ? number.Text.Trim() : null;
-            }
-        }
         #endregion
 
         #region Crear Venta unificada
@@ -486,8 +442,11 @@ namespace CapaPresentacion
                 string transactionNumber = null;
                 if (metodoPago == "QR")
                 {
-                    transactionNumber = AskQrTransactionNumber(total);
-                    if (transactionNumber == null) return;
+                    using (frmPago chargeScreen = new frmPago(_Usuario, new Venta() { MontoTotal = total }, true))
+                    {
+                        if (chargeScreen.ShowDialog(this) != DialogResult.OK) return;
+                        transactionNumber = chargeScreen.TransactionNumber;
+                    }
                 }
 
                 // Obtener correlativo

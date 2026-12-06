@@ -36,9 +36,16 @@ namespace CapaPresentacion
         {
             List<ReporteVenta> lista = new List<ReporteVenta>();
 
-            lista = new CN_Reporte().Venta(txtfechainicio.Value.ToString(), txtfechafin.Value.ToString());
-
             dgvdata.Rows.Clear();
+
+            try
+            {
+                lista = new CN_Reporte().Venta(txtfechainicio.Value.ToString(), txtfechafin.Value.ToString());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo consultar el reporte: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
 
             foreach (ReporteVenta rv in lista)
             {

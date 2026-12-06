@@ -54,14 +54,20 @@ namespace CapaPresentacion
 
             List<ReporteCompra> lista = new List<ReporteCompra>();
 
-            lista = new CN_Reporte().Compra(
-                txtfechainicio.Value.ToString(),
-                txtfechafin.Value.ToString(),
-                idproveedor
-                );
-
-
             dgvdata.Rows.Clear();
+
+            try
+            {
+                lista = new CN_Reporte().Compra(
+                    txtfechainicio.Value.ToString(),
+                    txtfechafin.Value.ToString(),
+                    idproveedor
+                    );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo consultar el reporte: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
 
             foreach (ReporteCompra rc in lista) {
                 dgvdata.Rows.Add(new object[] {

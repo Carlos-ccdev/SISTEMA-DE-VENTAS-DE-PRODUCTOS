@@ -34,9 +34,18 @@ namespace CapaPresentacion
         {
             // The first option means no filter
             string paymentMethod = cbometodopago.SelectedIndex > 0 ? cbometodopago.Text : "";
-            List<ReportePago> lista = new CN_Reporte().Pago(txtfechainicio.Value, txtfechafin.Value, paymentMethod);
+            List<ReportePago> lista = new List<ReportePago>();
 
             dgvdata.Rows.Clear();
+
+            try
+            {
+                lista = new CN_Reporte().Pago(txtfechainicio.Value, txtfechafin.Value, paymentMethod);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo consultar el reporte: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
 
             foreach (ReportePago rp in lista)
             {

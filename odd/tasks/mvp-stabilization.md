@@ -13,6 +13,8 @@ Branch: fix/mvp-stabilization. Delivery: ask-on-risk. Tests: no runner; MSBuild 
 ## Tasks
 - [ ] T1 (S1) inline: pending, user exports from SSMS
 - [x] T2 (S2) inline: a8a3dd3; build passed; manual check passed (sale 28: stock 9 -> 4 for 5 units)
+- [ ] T8 (S8: a cash sale cannot be registered if the amount paid is below the total) inline: "fix(sales): reject cash payments below the total"; build passed, manual check pending
+- T3 decision (user): option C, code plus database transaction; database backup required first.
 - Note T3: QR sales cannot complete (frmPago omits PAGO.IdVenta, pagoQRRealizado never set); awaiting user decision.
 - [ ] T3 (S3) inline
 - [ ] T4 (S4) inline

@@ -540,15 +540,33 @@ namespace CapaPresentacion
                     return;
                 }
 
-                // Validar pago efectivo
+                // Validate the cash payment at confirmation time and compute the change from it,
+                // so a short or outdated amount can never be registered.
+                decimal total = decimal.Parse(txttotalpagar.Text);
+                decimal amountPaid = 0;
+                decimal change = 0;
+
                 if (metodoPago == "Efectivo")
                 {
-                    if (string.IsNullOrWhiteSpace(txtpagocon.Text) ||
-                        string.IsNullOrWhiteSpace(txtcambio.Text))
+                    // AllowDecimalPoint rejects group separators, so "50.5" is never read as 505
+                    if (!decimal.TryParse(txtpagocon.Text.Trim(), System.Globalization.NumberStyles.AllowDecimalPoint,
+                            System.Globalization.CultureInfo.CurrentCulture, out amountPaid))
                     {
-                        MessageBox.Show("Ingrese monto de pago.", "Error");
+                        MessageBox.Show("Ingrese un monto de pago válido.", "Error");
+                        txtpagocon.Select();
                         return;
                     }
+
+                    if (amountPaid < total)
+                    {
+                        MessageBox.Show("El monto con el que se paga no puede ser menor al total a pagar.", "Advertencia",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtpagocon.Select();
+                        return;
+                    }
+
+                    change = amountPaid - total;
+                    txtcambio.Text = change.ToString("0.00");
                 }
 
                 // Obtener correlativo
@@ -569,9 +587,9 @@ namespace CapaPresentacion
                     NumeroDocumento = numeroDocumento,
                     DocumentoCliente = txtdocumentocliente.Text,
                     NombreCliente = txtnombrecliente.Text,
-                    MontoTotal = decimal.Parse(txttotalpagar.Text),
-                    MontoPago = metodoPago == "QR" ? 0 : decimal.Parse(txtpagocon.Text),
-                    MontoCambio = metodoPago == "QR" ? 0 : decimal.Parse(txtcambio.Text),
+                    MontoTotal = total,
+                    MontoPago = amountPaid,
+                    MontoCambio = change,
                     MetodoPago = metodoPago,
                     FechaRegistro = DateTime.Now.ToString()
                 };

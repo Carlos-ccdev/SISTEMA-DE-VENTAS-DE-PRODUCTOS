@@ -259,11 +259,7 @@ namespace CapaPresentacion
      
         private void txtnombrecompleto_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo letras y teclas de control
-            if (!char.IsLetter(e.KeyChar) && !char.IsControl(e.KeyChar))
-            {
-                e.Handled = true;
-            }
+            // Client names are free text: no characters are blocked.
         }
         private bool EsCorreoValido(string correo)
         {

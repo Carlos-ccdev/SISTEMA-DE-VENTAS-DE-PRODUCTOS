@@ -255,14 +255,10 @@ namespace CapaPresentacion
 
         private void txtrazonsocial_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo números y teclas de control (como borrar)
-            if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
-            {
-                e.Handled = true;
-            }
+            // Business names are free text: no characters are blocked.
         }
 
-     
+
         private void txttelefono_KeyPress(object sender, KeyPressEventArgs e)
         {
             // Permitir solo números y teclas de control (como borrar)

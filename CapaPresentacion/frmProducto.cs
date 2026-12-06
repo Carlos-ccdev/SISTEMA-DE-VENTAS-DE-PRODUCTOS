@@ -375,20 +375,12 @@ namespace CapaPresentacion
 
         private void txtnombre_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo letras y teclas de control
-            if (!char.IsLetter(e.KeyChar) && !char.IsControl(e.KeyChar) && e.KeyChar != ' ')
-            {
-                e.Handled = true;
-            }
+            // Product names are free text: no characters are blocked.
         }
 
         private void txtdescripcion_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo letras y teclas de control
-            if (!char.IsLetter(e.KeyChar) && !char.IsControl(e.KeyChar) && e.KeyChar != ' ')
-            {
-                e.Handled = true;
-            }
+            // Product descriptions are free text: no characters are blocked.
         }
 
         private void txtcodigo_KeyPress(object sender, KeyPressEventArgs e)

@@ -12,7 +12,8 @@ Branch: fix/mvp-stabilization. Delivery: ask-on-risk. Tests: no runner; MSBuild 
 
 ## Tasks
 - [ ] T1 (S1) inline: pending, user exports from SSMS
-- [ ] T2 (S2) inline: fixed in "fix(sales): deduct stock only when the sale is confirmed"; build passed, manual check by user pending
+- [x] T2 (S2) inline: a8a3dd3; build passed; manual check passed (sale 28: stock 9 -> 4 for 5 units)
+- Note T3: QR sales cannot complete (frmPago omits PAGO.IdVenta, pagoQRRealizado never set); awaiting user decision.
 - [ ] T3 (S3) inline
 - [ ] T4 (S4) inline
 - [ ] T5 (S5) inline

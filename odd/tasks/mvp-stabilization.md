@@ -27,3 +27,6 @@ Branch: fix/mvp-stabilization. Delivery: ask-on-risk. Tests: no runner; MSBuild 
 - L2: usp_RegistrarVenta already deducts stock, so the cart deduction doubled it.
 - L3: A combined restore/export command was denied by the permission classifier; not retried.
 - L4: Baseline MSBuild build passed (exit 0); it modified tracked obj files.
+- L5: User approved showing the business QR (uploaded in business settings) when charging; frmPago is lookup only. database/002_business_qr.sql applied after backup. Commit 95a2060.
+- L6: User asked to use subagents. Independent static verification: stock, cash, QR and lookup passed; blocker was the QR group covering business controls, fixed in 9485d03 (build passed, visual check pending).
+- L7: Advisories: frmPago does not show the transaction number and can keep a previous image; payment report is empty (DETALLE_PAGO has no rows); stock check takes no lock.

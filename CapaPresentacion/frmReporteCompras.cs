@@ -18,6 +18,8 @@ namespace CapaPresentacion
 {
     public partial class frmReporteCompras : Form
     {
+        private Label totalsLabel;
+
         public frmReporteCompras()
         {
             InitializeComponent();
@@ -45,7 +47,14 @@ namespace CapaPresentacion
             cbobusqueda.ValueMember = "Valor";
             cbobusqueda.SelectedIndex = 0;
 
+            totalsLabel = ReportTotals.AddLabel(this, btnexportar);
+            UpdateTotals();
+        }
 
+        private void UpdateTotals()
+        {
+            // The supplier is part of the key because different suppliers can share a document number
+            ReportTotals.Show(totalsLabel, dgvdata, "TipoDocumento", "NumeroDocumento", "DocumentoProveedor");
         }
 
         private void btnbuscarresultado_Click(object sender, EventArgs e)
@@ -88,6 +97,8 @@ namespace CapaPresentacion
                 });
 
             }
+
+            UpdateTotals();
 
             
 
@@ -174,6 +185,8 @@ namespace CapaPresentacion
                         row.Visible = false;
                 }
             }
+
+            UpdateTotals();
         }
 
         private void btnlimpiarbuscador_Click(object sender, EventArgs e)
@@ -183,6 +196,8 @@ namespace CapaPresentacion
             {
                 row.Visible = true;
             }
+
+            UpdateTotals();
         }
 
         private void txtbusqueda_KeyPress(object sender, KeyPressEventArgs e)

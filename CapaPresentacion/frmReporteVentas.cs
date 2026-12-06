@@ -16,6 +16,8 @@ namespace CapaPresentacion
 {
     public partial class frmReporteVentas : Form
     {
+        private Label totalsLabel;
+
         public frmReporteVentas()
         {
             InitializeComponent();
@@ -30,6 +32,14 @@ namespace CapaPresentacion
             cbobusqueda.DisplayMember = "Texto";
             cbobusqueda.ValueMember = "Valor";
             cbobusqueda.SelectedIndex = 0;
+
+            totalsLabel = ReportTotals.AddLabel(this, btnexportar);
+            UpdateTotals();
+        }
+
+        private void UpdateTotals()
+        {
+            ReportTotals.Show(totalsLabel, dgvdata, "TipoDocumento", "NumeroDocumento");
         }
 
         private void btnbuscarreporte_Click(object sender, EventArgs e)
@@ -66,6 +76,7 @@ namespace CapaPresentacion
                 });
             }
 
+            UpdateTotals();
         }
 
         private void btnbuscar_Click(object sender, EventArgs e)
@@ -83,6 +94,8 @@ namespace CapaPresentacion
                         row.Visible = false;
                 }
             }
+
+            UpdateTotals();
         }
 
         private void btnlimpiarbuscador_Click(object sender, EventArgs e)
@@ -92,6 +105,8 @@ namespace CapaPresentacion
             {
                 row.Visible = true;
             }
+
+            UpdateTotals();
         }
 
         private void btnexportar_Click(object sender, EventArgs e)
@@ -165,6 +180,39 @@ namespace CapaPresentacion
             {
                 e.Handled = true; // Bloquea el carácter no permitido
             }
+        }
+    }
+
+    // Totals of the visible detail rows, shared by the sales and purchase reports.
+    // MontoTotal is never summed because it repeats on every product line of a document.
+    internal static class ReportTotals
+    {
+        public static Label AddLabel(Form form, Control leftNeighbor)
+        {
+            Label label = new Label()
+            {
+                AutoSize = true,
+                BackColor = Color.White,
+                Location = new Point(leftNeighbor.Right + 20, leftNeighbor.Top + (leftNeighbor.Height - 16) / 2)
+            };
+
+            form.Controls.Add(label);
+            label.BringToFront();
+            return label;
+        }
+
+        public static void Show(Label label, DataGridView grid, params string[] documentKeyColumns)
+        {
+            List<DataGridViewRow> rows = grid.Rows.Cast<DataGridViewRow>().Where(r => r.Visible).ToList();
+
+            int documents = rows
+                .Select(r => string.Join("|", documentKeyColumns.Select(c => Convert.ToString(r.Cells[c].Value))))
+                .Distinct()
+                .Count();
+            int units = rows.Sum(r => Convert.ToInt32(r.Cells["Cantidad"].Value));
+            decimal subtotal = rows.Sum(r => Convert.ToDecimal(r.Cells["SubTotal"].Value));
+
+            label.Text = $"Documentos: {documents}     Unidades: {units}     Total SubTotal: {subtotal:0.00}";
         }
     }
 }

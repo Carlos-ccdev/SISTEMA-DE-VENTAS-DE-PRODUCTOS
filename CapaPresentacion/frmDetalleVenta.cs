@@ -106,33 +106,33 @@ namespace CapaPresentacion
             string Texto_Html = Properties.Resources.PlantillaVenta.ToString();
             Negocio odatos = new CN_Negocio().ObtenerDatos();
 
-            Texto_Html = Texto_Html.Replace("@nombrenegocio", odatos.Nombre.ToUpper());
-            Texto_Html = Texto_Html.Replace("@docnegocio", odatos.RUC);
-            Texto_Html = Texto_Html.Replace("@direcnegocio", odatos.Direccion);
+            Texto_Html = Texto_Html.Replace("@nombrenegocio", WebUtility.HtmlEncode(odatos.Nombre.ToUpper()));
+            Texto_Html = Texto_Html.Replace("@docnegocio", WebUtility.HtmlEncode(odatos.RUC));
+            Texto_Html = Texto_Html.Replace("@direcnegocio", WebUtility.HtmlEncode(odatos.Direccion));
 
-            Texto_Html = Texto_Html.Replace("@tipodocumento", txttipodocumento.Text.ToUpper());
-            Texto_Html = Texto_Html.Replace("@numerodocumento", txtnumerodocumento.Text);
+            Texto_Html = Texto_Html.Replace("@tipodocumento", WebUtility.HtmlEncode(txttipodocumento.Text.ToUpper()));
+            Texto_Html = Texto_Html.Replace("@numerodocumento", WebUtility.HtmlEncode(txtnumerodocumento.Text));
 
 
-            Texto_Html = Texto_Html.Replace("@doccliente", txtdoccliente.Text);
-            Texto_Html = Texto_Html.Replace("@nombrecliente", txtnombrecliente.Text);
-            Texto_Html = Texto_Html.Replace("@fecharegistro", txtfecha.Text);
-            Texto_Html = Texto_Html.Replace("@usuarioregistro", txtusuario.Text);
+            Texto_Html = Texto_Html.Replace("@doccliente", WebUtility.HtmlEncode(txtdoccliente.Text));
+            Texto_Html = Texto_Html.Replace("@nombrecliente", WebUtility.HtmlEncode(txtnombrecliente.Text));
+            Texto_Html = Texto_Html.Replace("@fecharegistro", WebUtility.HtmlEncode(txtfecha.Text));
+            Texto_Html = Texto_Html.Replace("@usuarioregistro", WebUtility.HtmlEncode(txtusuario.Text));
 
             string filas = string.Empty;
             foreach (DataGridViewRow row in dgvdata.Rows)
             {
                 filas += "<tr>";
-                filas += "<td>" + row.Cells["Producto"].Value.ToString() + "</td>";
-                filas += "<td>" + row.Cells["Precio"].Value.ToString() + "</td>";
-                filas += "<td>" + row.Cells["Cantidad"].Value.ToString() + "</td>";
-                filas += "<td>" + row.Cells["SubTotal"].Value.ToString() + "</td>";
+                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Producto"].Value.ToString()) + "</td>";
+                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Precio"].Value.ToString()) + "</td>";
+                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Cantidad"].Value.ToString()) + "</td>";
+                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["SubTotal"].Value.ToString()) + "</td>";
                 filas += "</tr>";
             }
             Texto_Html = Texto_Html.Replace("@filas", filas);
-            Texto_Html = Texto_Html.Replace("@montototal", txtmontototal.Text);
-            Texto_Html = Texto_Html.Replace("@pagocon", txtmontopago.Text);
-            Texto_Html = Texto_Html.Replace("@cambio", txtmontocambio.Text);
+            Texto_Html = Texto_Html.Replace("@montototal", WebUtility.HtmlEncode(txtmontototal.Text));
+            Texto_Html = Texto_Html.Replace("@pagocon", WebUtility.HtmlEncode(txtmontopago.Text));
+            Texto_Html = Texto_Html.Replace("@cambio", WebUtility.HtmlEncode(txtmontocambio.Text));
 
             string payment = "<p style=\"font-size:12px\"><b>Método de Pago:</b> " + WebUtility.HtmlEncode(_paymentMethod);
             if (_paymentMethod == "QR")
@@ -145,34 +145,41 @@ namespace CapaPresentacion
 
             if (savefile.ShowDialog() == DialogResult.OK)
             {
-                using (FileStream stream = new FileStream(savefile.FileName, FileMode.Create))
+                try
                 {
-
-                    Document pdfDoc = new Document(PageSize.A4, 25, 25, 25, 25);
-
-                    PdfWriter writer = PdfWriter.GetInstance(pdfDoc, stream);
-                    pdfDoc.Open();
-
-                    bool obtenido = true;
-                    byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
-
-                    if (obtenido)
+                    using (FileStream stream = new FileStream(savefile.FileName, FileMode.Create))
                     {
-                        iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(byteImage);
-                        img.ScaleToFit(60, 60);
-                        img.Alignment = iTextSharp.text.Image.UNDERLYING;
-                        img.SetAbsolutePosition(pdfDoc.Left, pdfDoc.GetTop(51));
-                        pdfDoc.Add(img);
-                    }
 
-                    using (StringReader sr = new StringReader(Texto_Html))
-                    {
-                        XMLWorkerHelper.GetInstance().ParseXHtml(writer, pdfDoc, sr);
-                    }
+                        Document pdfDoc = new Document(PageSize.A4, 25, 25, 25, 25);
 
-                    pdfDoc.Close();
-                    stream.Close();
-                    MessageBox.Show("Documento Generado", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        PdfWriter writer = PdfWriter.GetInstance(pdfDoc, stream);
+                        pdfDoc.Open();
+
+                        bool obtenido = true;
+                        byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
+
+                        if (obtenido)
+                        {
+                            iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(byteImage);
+                            img.ScaleToFit(60, 60);
+                            img.Alignment = iTextSharp.text.Image.UNDERLYING;
+                            img.SetAbsolutePosition(pdfDoc.Left, pdfDoc.GetTop(51));
+                            pdfDoc.Add(img);
+                        }
+
+                        using (StringReader sr = new StringReader(Texto_Html))
+                        {
+                            XMLWorkerHelper.GetInstance().ParseXHtml(writer, pdfDoc, sr);
+                        }
+
+                        pdfDoc.Close();
+                        stream.Close();
+                        MessageBox.Show("Documento Generado", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error al generar el documento: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
             }
         }

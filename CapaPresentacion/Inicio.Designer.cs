@@ -52,6 +52,8 @@ namespace CapaPresentacion
             this.menureportes = new FontAwesome.Sharp.IconMenuItem();
             this.submenureportecompras = new System.Windows.Forms.ToolStripMenuItem();
             this.submenureporteventas = new System.Windows.Forms.ToolStripMenuItem();
+            this.submenureportepago = new System.Windows.Forms.ToolStripMenuItem();
+            this.submenuverdetalleventa = new System.Windows.Forms.ToolStripMenuItem();
             this.menuacercade = new FontAwesome.Sharp.IconMenuItem();
             this.label2 = new System.Windows.Forms.Label();
             this.lblusuario = new System.Windows.Forms.Label();
@@ -295,7 +297,9 @@ namespace CapaPresentacion
             this.menureportes.AutoSize = false;
             this.menureportes.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.submenureportecompras,
-            this.submenureporteventas});
+            this.submenureporteventas,
+            this.submenureportepago,
+            this.submenuverdetalleventa});
             this.menureportes.IconChar = FontAwesome.Sharp.IconChar.ChartLine;
             this.menureportes.IconColor = System.Drawing.Color.DodgerBlue;
             this.menureportes.IconFont = FontAwesome.Sharp.IconFont.Auto;
@@ -319,6 +323,20 @@ namespace CapaPresentacion
             this.submenureporteventas.Size = new System.Drawing.Size(208, 26);
             this.submenureporteventas.Text = "Reporte Ventas";
             this.submenureporteventas.Click += new System.EventHandler(this.submenureporteventas_Click);
+            // 
+            // submenureportepago
+            // 
+            this.submenureportepago.Name = "submenureportepago";
+            this.submenureportepago.Size = new System.Drawing.Size(208, 26);
+            this.submenureportepago.Text = "Reporte Pagos";
+            this.submenureportepago.Click += new System.EventHandler(this.submenureportepago_Click);
+            // 
+            // submenuverdetalleventa
+            // 
+            this.submenuverdetalleventa.Name = "submenuverdetalleventa";
+            this.submenuverdetalleventa.Size = new System.Drawing.Size(208, 26);
+            this.submenuverdetalleventa.Text = "Detalle Venta";
+            this.submenuverdetalleventa.Click += new System.EventHandler(this.submenuverdetalleventa_Click);
             // 
             // menuacercade
             // 
@@ -489,6 +507,8 @@ namespace CapaPresentacion
         private FontAwesome.Sharp.IconMenuItem menureportes;
         private System.Windows.Forms.ToolStripMenuItem submenureportecompras;
         private System.Windows.Forms.ToolStripMenuItem submenureporteventas;
+        private System.Windows.Forms.ToolStripMenuItem submenureportepago;
+        private System.Windows.Forms.ToolStripMenuItem submenuverdetalleventa;
         private FontAwesome.Sharp.IconMenuItem menuacercade;
         private System.Windows.Forms.Panel paneltoptitulo;
         private System.Windows.Forms.Panel panelmenulateral;

@@ -21,9 +21,9 @@ namespace CapaNegocio
         {
             return objcd_reporte.Venta(fechainicio, fechafin);
         }
-        public List<ReportePago> Pago(string fechainicio, string fechafin)
+        public List<ReportePago> Pago(DateTime startDate, DateTime endDate, string paymentMethod)
         {
-            return objcd_reporte.Pago(fechainicio, fechafin);
+            return objcd_reporte.Pago(startDate, endDate, paymentMethod);
         }
     }
 }

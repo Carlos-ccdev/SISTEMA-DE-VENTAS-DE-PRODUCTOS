@@ -39,22 +39,25 @@
             this.label3 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.dgvdata = new System.Windows.Forms.DataGridView();
-            this.FechaRegistro = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.NumeroDocumento = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.UsuarioRegistro = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.DocumentoCliente = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.NombreCliente = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.NombreProducto = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Cantidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.MetodoPago = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.MontoTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Foto = new System.Windows.Forms.DataGridViewImageColumn();
             this.btnexportar = new FontAwesome.Sharp.IconButton();
             this.btnlimpiarbuscador = new FontAwesome.Sharp.IconButton();
             this.txtbusqueda = new System.Windows.Forms.TextBox();
             this.cbobusqueda = new System.Windows.Forms.ComboBox();
             this.label11 = new System.Windows.Forms.Label();
             this.btnbuscar = new FontAwesome.Sharp.IconButton();
+            this.IdPago = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.FechaRegistro = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.MetodoPago = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.NumeroTransaccion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.TipoDocumento = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.NumeroDocumento = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.DocumentoCliente = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.NombreCliente = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.MontoTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.UsuarioRegistro = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblmetodopago = new System.Windows.Forms.Label();
+            this.cbometodopago = new System.Windows.Forms.ComboBox();
+            this.btncomprobante = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvdata)).BeginInit();
             this.SuspendLayout();
             // 
@@ -81,7 +84,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(255, 29);
             this.label2.TabIndex = 222;
-            this.label2.Text = "Reporte Pago por QR";
+            this.label2.Text = "Reporte de Pagos";
             // 
             // btnbuscarreporte
             // 
@@ -173,28 +176,37 @@
             this.dgvdata.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.dgvdata.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvdata.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.IdPago,
             this.FechaRegistro,
+            this.MetodoPago,
+            this.NumeroTransaccion,
+            this.TipoDocumento,
             this.NumeroDocumento,
-            this.UsuarioRegistro,
             this.DocumentoCliente,
             this.NombreCliente,
-            this.NombreProducto,
-            this.Cantidad,
-            this.MetodoPago,
             this.MontoTotal,
-            this.Foto});
+            this.UsuarioRegistro});
             this.dgvdata.Location = new System.Drawing.Point(38, 192);
             this.dgvdata.Margin = new System.Windows.Forms.Padding(4);
             this.dgvdata.MultiSelect = false;
             this.dgvdata.Name = "dgvdata";
             this.dgvdata.ReadOnly = true;
             this.dgvdata.RowHeadersWidth = 51;
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.LightSteelBlue;
             dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.Black;
             this.dgvdata.RowsDefaultCellStyle = dataGridViewCellStyle4;
-            this.dgvdata.RowTemplate.Height = 100;
+            this.dgvdata.RowTemplate.Height = 28;
+            this.dgvdata.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvdata.Size = new System.Drawing.Size(1465, 405);
             this.dgvdata.TabIndex = 236;
+            // 
+            // IdPago
+            // 
+            this.IdPago.HeaderText = "N° Pago";
+            this.IdPago.MinimumWidth = 6;
+            this.IdPago.Name = "IdPago";
+            this.IdPago.ReadOnly = true;
+            this.IdPago.Width = 80;
             // 
             // FechaRegistro
             // 
@@ -202,7 +214,31 @@
             this.FechaRegistro.MinimumWidth = 6;
             this.FechaRegistro.Name = "FechaRegistro";
             this.FechaRegistro.ReadOnly = true;
-            this.FechaRegistro.Width = 125;
+            this.FechaRegistro.Width = 110;
+            // 
+            // MetodoPago
+            // 
+            this.MetodoPago.HeaderText = "Método de Pago";
+            this.MetodoPago.MinimumWidth = 6;
+            this.MetodoPago.Name = "MetodoPago";
+            this.MetodoPago.ReadOnly = true;
+            this.MetodoPago.Width = 110;
+            // 
+            // NumeroTransaccion
+            // 
+            this.NumeroTransaccion.HeaderText = "N° Transacción";
+            this.NumeroTransaccion.MinimumWidth = 6;
+            this.NumeroTransaccion.Name = "NumeroTransaccion";
+            this.NumeroTransaccion.ReadOnly = true;
+            this.NumeroTransaccion.Width = 170;
+            // 
+            // TipoDocumento
+            // 
+            this.TipoDocumento.HeaderText = "Tipo Documento";
+            this.TipoDocumento.MinimumWidth = 6;
+            this.TipoDocumento.Name = "TipoDocumento";
+            this.TipoDocumento.ReadOnly = true;
+            this.TipoDocumento.Width = 110;
             // 
             // NumeroDocumento
             // 
@@ -210,15 +246,7 @@
             this.NumeroDocumento.MinimumWidth = 6;
             this.NumeroDocumento.Name = "NumeroDocumento";
             this.NumeroDocumento.ReadOnly = true;
-            this.NumeroDocumento.Width = 125;
-            // 
-            // UsuarioRegistro
-            // 
-            this.UsuarioRegistro.HeaderText = "Usuario Registro";
-            this.UsuarioRegistro.MinimumWidth = 6;
-            this.UsuarioRegistro.Name = "UsuarioRegistro";
-            this.UsuarioRegistro.ReadOnly = true;
-            this.UsuarioRegistro.Width = 180;
+            this.NumeroDocumento.Width = 120;
             // 
             // DocumentoCliente
             // 
@@ -226,7 +254,7 @@
             this.DocumentoCliente.MinimumWidth = 6;
             this.DocumentoCliente.Name = "DocumentoCliente";
             this.DocumentoCliente.ReadOnly = true;
-            this.DocumentoCliente.Width = 125;
+            this.DocumentoCliente.Width = 130;
             // 
             // NombreCliente
             // 
@@ -234,31 +262,7 @@
             this.NombreCliente.MinimumWidth = 6;
             this.NombreCliente.Name = "NombreCliente";
             this.NombreCliente.ReadOnly = true;
-            this.NombreCliente.Width = 180;
-            // 
-            // NombreProducto
-            // 
-            this.NombreProducto.HeaderText = "Nombre Producto";
-            this.NombreProducto.MinimumWidth = 6;
-            this.NombreProducto.Name = "NombreProducto";
-            this.NombreProducto.ReadOnly = true;
-            this.NombreProducto.Width = 180;
-            // 
-            // Cantidad
-            // 
-            this.Cantidad.HeaderText = "Cantidad";
-            this.Cantidad.MinimumWidth = 6;
-            this.Cantidad.Name = "Cantidad";
-            this.Cantidad.ReadOnly = true;
-            this.Cantidad.Width = 125;
-            // 
-            // MetodoPago
-            // 
-            this.MetodoPago.HeaderText = "MetodoPago";
-            this.MetodoPago.MinimumWidth = 6;
-            this.MetodoPago.Name = "MetodoPago";
-            this.MetodoPago.ReadOnly = true;
-            this.MetodoPago.Width = 125;
+            this.NombreCliente.Width = 200;
             // 
             // MontoTotal
             // 
@@ -266,17 +270,15 @@
             this.MontoTotal.MinimumWidth = 6;
             this.MontoTotal.Name = "MontoTotal";
             this.MontoTotal.ReadOnly = true;
-            this.MontoTotal.Width = 125;
+            this.MontoTotal.Width = 110;
             // 
-            // Foto
+            // UsuarioRegistro
             // 
-            this.Foto.HeaderText = "Foto";
-            this.Foto.MinimumWidth = 6;
-            this.Foto.Name = "Foto";
-            this.Foto.ReadOnly = true;
-            this.Foto.Resizable = System.Windows.Forms.DataGridViewTriState.True;
-            this.Foto.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
-            this.Foto.Width = 125;
+            this.UsuarioRegistro.HeaderText = "Usuario Registro";
+            this.UsuarioRegistro.MinimumWidth = 6;
+            this.UsuarioRegistro.Name = "UsuarioRegistro";
+            this.UsuarioRegistro.ReadOnly = true;
+            this.UsuarioRegistro.Width = 200;
             // 
             // btnexportar
             // 
@@ -367,12 +369,45 @@
             this.btnbuscar.UseVisualStyleBackColor = false;
             this.btnbuscar.Click += new System.EventHandler(this.btnbuscar_Click);
             // 
+            // lblmetodopago
+            // 
+            this.lblmetodopago.AutoSize = true;
+            this.lblmetodopago.BackColor = System.Drawing.Color.White;
+            this.lblmetodopago.Location = new System.Drawing.Point(660, 70);
+            this.lblmetodopago.Name = "lblmetodopago";
+            this.lblmetodopago.Text = "Método de Pago:";
+            // 
+            // cbometodopago
+            // 
+            this.cbometodopago.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbometodopago.Items.AddRange(new object[] {
+            "Todos",
+            "Efectivo",
+            "QR"});
+            this.cbometodopago.Location = new System.Drawing.Point(790, 66);
+            this.cbometodopago.Name = "cbometodopago";
+            this.cbometodopago.Size = new System.Drawing.Size(120, 24);
+            // 
+            // btncomprobante
+            // 
+            this.btncomprobante.BackColor = System.Drawing.SystemColors.Control;
+            this.btncomprobante.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btncomprobante.Location = new System.Drawing.Point(205, 139);
+            this.btncomprobante.Name = "btncomprobante";
+            this.btncomprobante.Size = new System.Drawing.Size(190, 26);
+            this.btncomprobante.Text = "Boleta / Factura PDF";
+            this.btncomprobante.UseVisualStyleBackColor = false;
+            this.btncomprobante.Click += new System.EventHandler(this.btncomprobante_Click);
+            // 
             // frmDetallePago
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.DodgerBlue;
             this.ClientSize = new System.Drawing.Size(1517, 610);
+            this.Controls.Add(this.lblmetodopago);
+            this.Controls.Add(this.cbometodopago);
+            this.Controls.Add(this.btncomprobante);
             this.Controls.Add(this.btnexportar);
             this.Controls.Add(this.btnlimpiarbuscador);
             this.Controls.Add(this.txtbusqueda);
@@ -414,15 +449,18 @@
         private System.Windows.Forms.ComboBox cbobusqueda;
         private System.Windows.Forms.Label label11;
         private FontAwesome.Sharp.IconButton btnbuscar;
+        private System.Windows.Forms.DataGridViewTextBoxColumn IdPago;
         private System.Windows.Forms.DataGridViewTextBoxColumn FechaRegistro;
+        private System.Windows.Forms.DataGridViewTextBoxColumn MetodoPago;
+        private System.Windows.Forms.DataGridViewTextBoxColumn NumeroTransaccion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn TipoDocumento;
         private System.Windows.Forms.DataGridViewTextBoxColumn NumeroDocumento;
-        private System.Windows.Forms.DataGridViewTextBoxColumn UsuarioRegistro;
         private System.Windows.Forms.DataGridViewTextBoxColumn DocumentoCliente;
         private System.Windows.Forms.DataGridViewTextBoxColumn NombreCliente;
-        private System.Windows.Forms.DataGridViewTextBoxColumn NombreProducto;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Cantidad;
-        private System.Windows.Forms.DataGridViewTextBoxColumn MetodoPago;
         private System.Windows.Forms.DataGridViewTextBoxColumn MontoTotal;
-        private System.Windows.Forms.DataGridViewImageColumn Foto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn UsuarioRegistro;
+        private System.Windows.Forms.Label lblmetodopago;
+        private System.Windows.Forms.ComboBox cbometodopago;
+        private System.Windows.Forms.Button btncomprobante;
     }
 }

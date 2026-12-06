@@ -112,7 +112,7 @@ namespace CapaDatos
             return lista;
 
         }
-        public List<ReportePago> Pago(string fechainicio, string fechafin)
+        public List<ReportePago> Pago(DateTime startDate, DateTime endDate, string paymentMethod)
         {
             List<ReportePago> lista = new List<ReportePago>();
 
@@ -120,10 +120,10 @@ namespace CapaDatos
             {
                 try
                 {
-                    StringBuilder query = new StringBuilder();
                     SqlCommand cmd = new SqlCommand("sp_ReportePago", oconexion);
-                    cmd.Parameters.AddWithValue("fechainicio", fechainicio);
-                    cmd.Parameters.AddWithValue("fechafin", fechafin);
+                    cmd.Parameters.AddWithValue("fechainicio", startDate.Date);
+                    cmd.Parameters.AddWithValue("fechafin", endDate.Date);
+                    cmd.Parameters.AddWithValue("metodopago", paymentMethod);
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     oconexion.Open();
@@ -132,32 +132,29 @@ namespace CapaDatos
                     {
                         while (dr.Read())
                         {
-
                             lista.Add(new ReportePago()
                             {
+                                IdPago = dr["IdPago"].ToString(),
                                 FechaRegistro = dr["FechaRegistro"].ToString(),
+                                MetodoPago = dr["MetodoPago"].ToString(),
+                                NumeroTransaccion = dr["NumeroTransaccion"].ToString(),
+                                TipoDocumento = dr["TipoDocumento"].ToString(),
                                 NumeroDocumento = dr["NumeroDocumento"].ToString(),
-                                UsuarioRegistro = dr["UsuarioRegistro"].ToString(),
                                 DocumentoCliente = dr["DocumentoCliente"].ToString(),
                                 NombreCliente = dr["NombreCliente"].ToString(),
-                                NombreProducto = dr["NombreProducto"].ToString(),
-                                Cantidad = dr["CantidadProducto"].ToString(),
-                                MetodoPago = dr["MetodoPago"].ToString(),
                                 MontoTotal = dr["MontoTotal"].ToString(),
-                                ComprobanteQR = dr["ComprobanteQR"] != DBNull.Value ? (byte[])dr["ComprobanteQR"] : null,
+                                UsuarioRegistro = dr["UsuarioRegistro"].ToString(),
                             });
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-
                     lista = new List<ReportePago>();
                 }
             }
 
             return lista;
-
         }
     }
 }

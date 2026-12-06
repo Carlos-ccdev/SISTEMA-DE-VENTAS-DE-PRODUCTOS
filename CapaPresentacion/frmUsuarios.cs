@@ -24,6 +24,9 @@ namespace CapaPresentacion
 
         private void frmUsuarios_Load(object sender, EventArgs e)
         {
+            // Matches the NombreCompleto column size
+            txtnombrecompleto.MaxLength = 50;
+
             cboestado.Items.Add(new OpcionCombo() { Valor = 1 , Texto = "Activo" });
             cboestado.Items.Add(new OpcionCombo() { Valor = 0 , Texto = "No Activo" });
             cboestado.DisplayMember = "Texto";
@@ -59,7 +62,7 @@ namespace CapaPresentacion
             foreach (Usuario item in listaUsuario)
             {
 
-                dgvdata.Rows.Add(new object[] {"",item.IdUsuario,item.Documento,item.NombreCompleto,item.Correo,item.Clave,
+                dgvdata.Rows.Add(new object[] {"",item.IdUsuario,item.Documento,item.NombreCompleto,item.Correo,"",
                     item.oRol.IdRol,
                     item.oRol.Descripcion,
                     item.Estado == true ? 1 : 0 ,
@@ -103,7 +106,7 @@ namespace CapaPresentacion
                 if (idusuariogenerado != 0)
                 {
 
-                    dgvdata.Rows.Add(new object[] {"",idusuariogenerado,txtdocumento.Text,txtnombrecompleto.Text,txtcorreo.Text,txtclave.Text,
+                    dgvdata.Rows.Add(new object[] {"",idusuariogenerado,txtdocumento.Text,txtnombrecompleto.Text,txtcorreo.Text,"",
                 ((OpcionCombo)cborol.SelectedItem).Valor.ToString(),
                 ((OpcionCombo)cborol.SelectedItem).Texto.ToString(),
                 ((OpcionCombo)cboestado.SelectedItem).Valor.ToString(),
@@ -129,7 +132,6 @@ namespace CapaPresentacion
                     row.Cells["Documento"].Value = txtdocumento.Text;
                     row.Cells["NombreCompleto"].Value = txtnombrecompleto.Text;
                     row.Cells["Correo"].Value = txtcorreo.Text;
-                    row.Cells["Clave"].Value = txtclave.Text;
                     row.Cells["IdRol"].Value = ((OpcionCombo)cborol.SelectedItem).Valor.ToString();
                     row.Cells["Rol"].Value = ((OpcionCombo)cborol.SelectedItem).Texto.ToString();
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
@@ -198,8 +200,9 @@ namespace CapaPresentacion
                     txtdocumento.Text = dgvdata.Rows[indice].Cells["Documento"].Value.ToString();
                     txtnombrecompleto.Text = dgvdata.Rows[indice].Cells["NombreCompleto"].Value.ToString();
                     txtcorreo.Text = dgvdata.Rows[indice].Cells["Correo"].Value.ToString();
-                    txtclave.Text = dgvdata.Rows[indice].Cells["Clave"].Value.ToString();
-                    txtconfirmarclave.Text = dgvdata.Rows[indice].Cells["Clave"].Value.ToString();
+                    // Left empty: saving without typing a password keeps the current one
+                    txtclave.Text = "";
+                    txtconfirmarclave.Text = "";
 
 
                     foreach (OpcionCombo oc in cborol.Items) {
@@ -302,11 +305,8 @@ namespace CapaPresentacion
 
         private void txtnombrecompleto_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir control (backspace), letras y espacio
-            if (!char.IsControl(e.KeyChar) && !char.IsLetter(e.KeyChar) && e.KeyChar != ' ')
-            {
-                e.Handled = true; // bloquea el carácter
-            }
+            // Names accept any character (accents, apostrophes, hyphens, periods, digits)
+            e.Handled = false;
         }
 
         private void txtclave_KeyPress(object sender, KeyPressEventArgs e)

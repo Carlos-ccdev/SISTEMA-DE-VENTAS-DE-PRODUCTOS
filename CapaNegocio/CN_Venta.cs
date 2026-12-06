@@ -22,11 +22,6 @@ namespace CapaNegocio
             return objcd_venta.SumarStock(idproducto, cantidad);
         }
 
-        public int ObtenerCorrelativo()
-        {
-            return objcd_venta.ObtenerCorrelativo();
-        }
-
         //public int RegistrarVenta(Venta obj, DataGridView dgvdata)
         //{
         //    DataTable detalleVenta = new DataTable();

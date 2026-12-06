@@ -27,11 +27,18 @@ namespace CapaPresentacion
 
         private void btningresar_Click(object sender, EventArgs e)
         {
-            Usuario ousuario = new CN_Usuario().Listar()
-                .Where(u => string.Equals(u.Documento, txtdocumento.Text, StringComparison.OrdinalIgnoreCase)
-                         && u.Clave == txtclave.Text
-                         && u.Estado == true)   // 🔹 Solo permite usuarios ACTIVOS
-                .FirstOrDefault();
+            Usuario ousuario;
+            try
+            {
+                // Solo permite usuarios activos
+                ousuario = new CN_Usuario().Login(txtdocumento.Text, txtclave.Text);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo iniciar sesión: " + ex.Message,
+                                "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             if (ousuario != null)
             {

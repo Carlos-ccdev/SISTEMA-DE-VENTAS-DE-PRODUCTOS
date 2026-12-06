@@ -22,7 +22,7 @@ namespace CapaDatos
                 {
 
                     StringBuilder query = new StringBuilder();
-                    query.AppendLine("select u.IdUsuario,u.Documento,u.NombreCompleto,u.Correo,u.Clave,u.Estado,r.IdRol,r.Descripcion from usuario u");
+                    query.AppendLine("select u.IdUsuario,u.Documento,u.NombreCompleto,u.Correo,u.Estado,r.IdRol,r.Descripcion from usuario u");
                     query.AppendLine("inner join rol r on r.IdRol = u.IdRol");
 
 
@@ -41,7 +41,6 @@ namespace CapaDatos
                                 Documento = dr["Documento"].ToString(),
                                 NombreCompleto = dr["NombreCompleto"].ToString(),
                                 Correo = dr["Correo"].ToString(),
-                                Clave = dr["Clave"].ToString(),
                                 Estado = Convert.ToBoolean(dr["Estado"]),
                                 oRol = new Rol() { IdRol = Convert.ToInt32(dr["IdRol"]) ,Descripcion = dr["Descripcion"].ToString() }
                             });
@@ -62,6 +61,68 @@ namespace CapaDatos
 
         }
 
+
+        // Only the typed document is read, including its stored password, for the login check.
+        public List<Usuario> BuscarPorDocumento(string documento)
+        {
+            List<Usuario> lista = new List<Usuario>();
+
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            {
+                string query = "SELECT u.IdUsuario,u.Documento,u.NombreCompleto,u.Correo,u.Clave,u.Estado,r.IdRol,r.Descripcion " +
+                               "FROM USUARIO u INNER JOIN ROL r ON r.IdRol = u.IdRol WHERE UPPER(u.Documento) = UPPER(@Documento)";
+                SqlCommand cmd = new SqlCommand(query, oconexion);
+                cmd.Parameters.Add("@Documento", SqlDbType.VarChar, 50).Value = documento;
+
+                oconexion.Open();
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+                        lista.Add(new Usuario()
+                        {
+                            IdUsuario = Convert.ToInt32(dr["IdUsuario"]),
+                            Documento = dr["Documento"].ToString(),
+                            NombreCompleto = dr["NombreCompleto"].ToString(),
+                            Correo = dr["Correo"].ToString(),
+                            Clave = dr["Clave"].ToString(),
+                            Estado = Convert.ToBoolean(dr["Estado"]),
+                            oRol = new Rol() { IdRol = Convert.ToInt32(dr["IdRol"]), Descripcion = dr["Descripcion"].ToString() }
+                        });
+                    }
+                }
+            }
+
+            return lista;
+        }
+
+        public string ObtenerClave(int idUsuario)
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT Clave FROM USUARIO WHERE IdUsuario = @IdUsuario", oconexion);
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuario);
+
+                oconexion.Open();
+                return Convert.ToString(cmd.ExecuteScalar());
+            }
+        }
+
+        // Replaces the stored value only if it has not changed since it was read.
+        public void ActualizarClave(int idUsuario, string claveAnterior, string claveNueva)
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE USUARIO SET Clave = @Nueva WHERE IdUsuario = @IdUsuario AND Clave = @Anterior", oconexion);
+                cmd.Parameters.Add("@Nueva", SqlDbType.VarChar, 200).Value = claveNueva;
+                cmd.Parameters.Add("@Anterior", SqlDbType.VarChar, 200).Value = claveAnterior;
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuario);
+
+                oconexion.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         public bool ExisteCorreo(string correo, int idUsuario = 0)
         {

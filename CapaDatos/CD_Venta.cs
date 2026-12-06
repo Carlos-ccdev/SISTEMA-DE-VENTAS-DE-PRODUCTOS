@@ -12,33 +12,6 @@ namespace CapaDatos
     public class CD_Venta
     {
 
-        public int ObtenerCorrelativo()
-        {
-            int idcorrelativo = 0;
-
-            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
-            {
-
-                try
-                {
-                    StringBuilder query = new StringBuilder();
-                    query.AppendLine("select count(*) + 1 from VENTA");
-                    SqlCommand cmd = new SqlCommand(query.ToString(), oconexion);
-                    cmd.CommandType = CommandType.Text;
-
-                    oconexion.Open();
-
-                    idcorrelativo = Convert.ToInt32(cmd.ExecuteScalar());
-
-                }
-                catch (Exception ex)
-                {
-                    idcorrelativo = 0;
-                }
-            }
-            return idcorrelativo;
-        }
-
         public bool RestarStock(int idproducto, int cantidad)
         {
             bool respuesta = true;
@@ -108,14 +81,15 @@ namespace CapaDatos
 
                     cmd.Parameters.AddWithValue("IdUsuario", obj.oUsuario.IdUsuario);
                     cmd.Parameters.AddWithValue("TipoDocumento", obj.TipoDocumento);
-                    cmd.Parameters.AddWithValue("NumeroDocumento", obj.NumeroDocumento);
+                    // The sale number is assigned by the database inside the sale transaction
+                    cmd.Parameters.Add("NumeroDocumento", SqlDbType.VarChar, 50).Direction = ParameterDirection.Output;
                     cmd.Parameters.AddWithValue("DocumentoCliente", obj.DocumentoCliente);
                     cmd.Parameters.AddWithValue("NombreCliente", obj.NombreCliente);
                     cmd.Parameters.AddWithValue("MontoPago", obj.MontoPago);
                     cmd.Parameters.AddWithValue("MontoCambio", obj.MontoCambio);
                     cmd.Parameters.AddWithValue("MontoTotal", obj.MontoTotal);
                     cmd.Parameters.AddWithValue("MetodoPago", obj.MetodoPago);
-                    cmd.Parameters.AddWithValue("NumeroTransaccion", (object)obj.NumeroTransaccion ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("NumeroTransaccion",(object)obj.NumeroTransaccion ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("DetalleVenta", DetalleVenta);
 
                     cmd.Parameters.Add("Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
@@ -133,6 +107,7 @@ namespace CapaDatos
                     if (Respuesta)
                     {
                         obj.IdVenta = Convert.ToInt32(cmd.Parameters["IdVenta"].Value);
+                        obj.NumeroDocumento = cmd.Parameters["NumeroDocumento"].Value.ToString();
                     }
                 }
             }

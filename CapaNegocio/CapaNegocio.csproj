@@ -59,6 +59,7 @@
     <Compile Include="CN_Usuario.cs" />
     <Compile Include="CN_Venta.cs" />
     <Compile Include="CN__Producto.cs" />
+    <Compile Include="PasswordHasher.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

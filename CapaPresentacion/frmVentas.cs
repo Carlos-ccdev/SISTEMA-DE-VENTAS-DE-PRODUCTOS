@@ -449,22 +449,11 @@ namespace CapaPresentacion
                     }
                 }
 
-                // Obtener correlativo
-                int idcorrelativo = new CN_Venta().ObtenerCorrelativo();
-                if (idcorrelativo == 0)
-                {
-                    MessageBox.Show("Error generando número documento.", "Error");
-                    return;
-                }
-
-                string numeroDocumento = idcorrelativo.ToString("D5");
-
                 // Crear objeto venta
                 Venta oVenta = new Venta()
                 {
                     oUsuario = _Usuario,
                     TipoDocumento = ((OpcionCombo)cbotipodocumento.SelectedItem).Texto,
-                    NumeroDocumento = numeroDocumento,
                     DocumentoCliente = txtdocumentocliente.Text,
                     NombreCliente = txtnombrecliente.Text,
                     MontoTotal = total,
@@ -498,7 +487,7 @@ namespace CapaPresentacion
 
                 if (ventaRegistrada)
                 {
-                    MessageBox.Show("Venta registrada.\nN°: " + numeroDocumento, "Éxito");
+                    MessageBox.Show("Venta registrada.\nN°: " + oVenta.NumeroDocumento, "Éxito");
                     LimpiarFormulario();
                 }
                 else

@@ -1,0 +1,23 @@
+# Sellable release
+Objective: make the system installable and usable by a customer. Branch: fix/mvp-stabilization. Delivery: ask-on-risk (local commits only). No test runner: verify with MSBuild in a scratch copy.
+
+## Specs
+- S1: `database/000_install.sql` creates the full database from scratch on a clean SQL Server, equivalent to the current schema including patches 001-004, with required seed data (roles, permissions, catalogs the app needs) and no users or business data.
+- S2: The connection is configurable on the customer PC without recompiling; a failed connection offers to configure it instead of crashing.
+- S3: When no user exists, first start asks to create the administrator. No default password ships. (Accepted recommendation.)
+- S4: Unhandled errors show a readable message and are logged; the app does not just close.
+- S5: Backup and restore of the database from the app.
+- S6: Void or return a sale. Rules pending the user.
+- S7: Cash closing. Rules pending the user.
+- S8: Installer. Depends on S1-S3.
+
+## Tasks
+- T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
+- T2 (S2-S4) delegated: pending
+- T3 (S5): pending, after T2 (shared project file)
+- T4 (S6), T5 (S7): blocked on user rules
+- T6 (S8): pending
+
+## Log
+- L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
+- L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.

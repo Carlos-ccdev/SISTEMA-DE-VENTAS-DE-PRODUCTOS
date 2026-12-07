@@ -19,6 +19,13 @@ namespace CapaPresentacion
         public frmClientes()
         {
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            FormLayout.Maintenance(this, label10, dgvdata, btnlimpiarbuscador,
+                label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
         }
 
         private void frmClientes_Load(object sender, EventArgs e)

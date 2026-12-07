@@ -22,6 +22,19 @@ namespace CapaPresentacion
         public frmDetalleCompra()
         {
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 504), 12);
+            FormLayout.StretchInside(txtusuario, txtnombreproveedor);
+            FormLayout.PinRight(txtnumerodocumento);
+            layout.Set(Fit.Wide | Fit.Tall, label10, dgvdata);
+            layout.Set(Fit.Wide, groupBox1, groupBox2);
+            layout.Set(Fit.Right, label26, txtbusqueda, btnbuscar, btnborrar);
+            layout.Set(Fit.Bottom, label1, txtmontototal);
+            layout.Set(Fit.Right | Fit.Bottom, btndescargar);
         }
 
         private void btnbuscar_Click(object sender, EventArgs e)

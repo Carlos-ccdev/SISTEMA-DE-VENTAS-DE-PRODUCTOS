@@ -15,9 +15,20 @@ namespace CapaPresentacion
 {
     public partial class frmNegocio : Form
     {
+        private FormLayout layout;
+
         public frmNegocio()
         {
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            Rectangle design = new Rectangle(label1.Left, 0, label1.Width, Math.Max(label1.Bottom, groupBox1.Bottom + 133));
+            layout = new FormLayout(this, design, design.Size, 0);
+            layout.Set(Fit.CenterX | Fit.CenterY, label9, groupBox1);
+            layout.Set(Fit.CenterX | Fit.Tall, label1);
         }
 
         public Image ByteToImage(byte[] imageBytes) {
@@ -48,7 +59,7 @@ namespace CapaPresentacion
 
         private void AddPaymentQrSection()
         {
-            GroupBox group = new GroupBox() { Text = "QR de cobro", Location = new Point(groupBox1.Left, groupBox1.Bottom + 8), Size = new Size(groupBox1.Width, 125), BackColor = Color.White, Anchor = groupBox1.Anchor };
+            GroupBox group = new GroupBox() { Text = "QR de cobro", BackColor = Color.White };
             PictureBox preview = new PictureBox() { Location = new Point(18, 20), Size = new Size(100, 95), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
             Button upload = new Button() { Text = "Subir mi QR", Location = new Point(242, 50), Size = new Size(180, 30) };
 
@@ -87,6 +98,9 @@ namespace CapaPresentacion
             group.Controls.Add(upload);
             Controls.Add(group);
             group.BringToFront();
+
+            Rectangle data = layout.DesignOf(groupBox1);
+            layout.Add(group, new Rectangle(data.Left, data.Bottom + 8, data.Width, 125), Fit.CenterX | Fit.CenterY);
         }
 
         private void btnsubir_Click(object sender, EventArgs e)

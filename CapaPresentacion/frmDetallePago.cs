@@ -5,6 +5,7 @@ using ClosedXML.Excel;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -15,7 +16,17 @@ namespace CapaPresentacion
         public frmDetallePago()
         {
             InitializeComponent();
+            SetUpLayout();
             this.Load += frmDetallePago_Load;
+        }
+
+        private void SetUpLayout()
+        {
+            Rectangle design = new Rectangle(0, 0, label1.Right + 13, label1.Bottom + 6);
+            FormLayout layout = new FormLayout(this, design, new Size(1120, 528), 0);
+            layout.Set(Fit.Wide, label10);
+            layout.Set(Fit.Wide | Fit.Tall, label1, dgvdata);
+            layout.Set(Fit.Right, label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
         }
 
         private void frmDetallePago_Load(object sender, EventArgs e)

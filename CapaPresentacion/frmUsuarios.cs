@@ -19,8 +19,15 @@ namespace CapaPresentacion
         public frmUsuarios()
         {
             InitializeComponent();
+            SetUpLayout();
         }
 
+
+        private void SetUpLayout()
+        {
+            FormLayout.Maintenance(this, label10, dgvdata, btnlimpiarbuscador,
+                label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
+        }
 
         private void frmUsuarios_Load(object sender, EventArgs e)
         {
@@ -333,5 +340,164 @@ namespace CapaPresentacion
         }
 
         
+    }
+
+    // How a control follows the extra space of its form
+    [Flags]
+    internal enum Fit
+    {
+        None = 0,
+        Right = 1,
+        Bottom = 2,
+        Wide = 4,
+        Tall = 8,
+        CenterX = 16,
+        CenterY = 32
+    }
+
+    // Places the controls of a docked child form from their design bounds every time the form is resized.
+    // "content" is the design area that must fill (or be centered in) the form, "minimum" is the
+    // smallest size it accepts before the form shows scroll bars.
+    internal sealed class FormLayout
+    {
+        private readonly Form form;
+        private readonly Rectangle content;
+        private readonly Size minimum;
+        private readonly int margin;
+        private readonly Dictionary<Control, Rectangle> bounds = new Dictionary<Control, Rectangle>();
+        private readonly Dictionary<Control, Fit> fits = new Dictionary<Control, Fit>();
+        private bool applying;
+
+        public FormLayout(Form form, Rectangle content, Size minimum, int margin)
+        {
+            this.form = form;
+            this.content = content;
+            // Never ask for more than the design itself, which font scaling may have shrunk
+            minimum = new Size(Math.Min(minimum.Width, content.Width), Math.Min(minimum.Height, content.Height));
+            this.minimum = minimum;
+            this.margin = margin;
+
+            foreach (Control control in form.Controls)
+            {
+                if (control.Dock != DockStyle.None)
+                    continue;
+
+                control.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                bounds[control] = control.Bounds;
+                fits[control] = Fit.None;
+
+                if (control is DataGridView grid)
+                    FillColumns(grid);
+            }
+
+            form.AutoScroll = true;
+            form.AutoScrollMinSize = new Size(minimum.Width + 2 * margin, minimum.Height + 2 * margin);
+            form.Layout += (s, e) => Apply();
+        }
+
+        // List screens: input panel docked on the left, header with the search bar and a grid
+        public static void Maintenance(Form form, Control header, DataGridView grid, Control lastSearchControl,
+            params Control[] search)
+        {
+            int shift = header.Right - 16 - lastSearchControl.Right;
+            foreach (Control control in search)
+                control.Left += shift;
+
+            Rectangle design = new Rectangle(0, 0, header.Right + 12, grid.Bottom + 12);
+            int inputsBottom = form.Controls.Cast<Control>()
+                .Where(c => c != grid && c.Dock == DockStyle.None)
+                .Max(c => c.Bottom);
+
+            FormLayout layout = new FormLayout(form, design, new Size(1120, inputsBottom + 8), 0);
+            layout.Set(Fit.Wide, header);
+            layout.Set(Fit.Wide | Fit.Tall, grid);
+            layout.Set(Fit.Right, search);
+        }
+
+        // For fields inside a group box that grows with the form
+        public static void StretchInside(params Control[] controls)
+        {
+            foreach (Control control in controls)
+                control.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        }
+
+        public static void PinRight(params Control[] controls)
+        {
+            foreach (Control control in controls)
+                control.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        }
+
+        public void Set(Fit fit, params Control[] controls)
+        {
+            foreach (Control control in controls)
+                fits[control] = fit;
+        }
+
+        // For controls created at runtime
+        public void Add(Control control, Rectangle design, Fit fit)
+        {
+            bounds[control] = design;
+            fits[control] = fit;
+            Apply();
+        }
+
+        public Rectangle DesignOf(Control control) => bounds[control];
+
+        private void Apply()
+        {
+            if (applying)
+                return;
+
+            applying = true;
+            Size client;
+            int passes = 0;
+            do
+            {
+                // A scroll bar that appears or disappears changes the client size
+                client = form.ClientSize;
+                int extraWidth = Math.Max(client.Width - 2 * margin, minimum.Width) - content.Width;
+                int extraHeight = Math.Max(client.Height - 2 * margin, minimum.Height) - content.Height;
+                Point scroll = form.AutoScrollPosition;
+
+                foreach (KeyValuePair<Control, Rectangle> item in bounds)
+                {
+                    Fit fit = fits[item.Key];
+                    Rectangle r = item.Value;
+                    r.Offset(scroll.X + margin - content.X, scroll.Y + margin - content.Y);
+
+                    if (fit.HasFlag(Fit.Right)) r.X += extraWidth;
+                    if (fit.HasFlag(Fit.Bottom)) r.Y += extraHeight;
+                    if (fit.HasFlag(Fit.CenterX)) r.X += extraWidth / 2;
+                    if (fit.HasFlag(Fit.CenterY)) r.Y += extraHeight / 2;
+                    if (fit.HasFlag(Fit.Wide)) r.Width += extraWidth;
+                    if (fit.HasFlag(Fit.Tall)) r.Height += extraHeight;
+
+                    item.Key.Bounds = r;
+                }
+            }
+            while (client != form.ClientSize && ++passes < 3);
+            applying = false;
+        }
+
+        // Columns share the spare width and never get narrower than designed
+        private static void FillColumns(DataGridView grid)
+        {
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (!column.Visible)
+                    continue;
+
+                if (column.Width <= 50)
+                {
+                    column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None; // icon buttons
+                    continue;
+                }
+
+                column.MinimumWidth = column.Width;
+                column.FillWeight = column.Width;
+            }
+
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        }
     }
 }

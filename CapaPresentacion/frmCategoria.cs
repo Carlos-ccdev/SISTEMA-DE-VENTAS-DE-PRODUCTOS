@@ -18,6 +18,13 @@ namespace CapaPresentacion
         public frmCategoria()
         {
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            FormLayout.Maintenance(this, label10, dgvdata, btnlimpiarbuscador,
+                label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
         }
 
         private void frmCategoria_Load(object sender, EventArgs e)

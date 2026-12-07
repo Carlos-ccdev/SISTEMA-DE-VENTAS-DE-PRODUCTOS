@@ -23,6 +23,19 @@ namespace CapaPresentacion
         {
             _Usuario = oUsuario;
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 504), 12);
+            FormLayout.StretchInside(txtnombreproveedor);
+            FormLayout.StretchInside(txtproducto);
+            FormLayout.PinRight(label5, label6, label7, txtpreciocompra, txtprecioventa, txtcantidad);
+            layout.Set(Fit.Wide | Fit.Tall, label10, dgvdata);
+            layout.Set(Fit.Wide, groupBox2, groupBox3);
+            layout.Set(Fit.Right, btnagregarproducto);
+            layout.Set(Fit.Right | Fit.Bottom, label1, txttotalpagar, btnregistrar);
         }
 
         private void frmCompras_Load(object sender, EventArgs e)

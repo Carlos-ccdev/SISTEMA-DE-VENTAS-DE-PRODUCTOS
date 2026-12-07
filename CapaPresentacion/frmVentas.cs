@@ -27,17 +27,31 @@ namespace CapaPresentacion
         {
             _Usuario = oUsuario;
             InitializeComponent();
+            SetUpLayout();
         }
 
         public frmVentas(string metodoPago = null)
         {
             InitializeComponent();
             _MetodoPago = metodoPago;
+            SetUpLayout();
         }
 
         // ============================
         // LOAD
         // ============================
+
+        private void SetUpLayout()
+        {
+            FormLayout layout = new FormLayout(this, label10.Bounds, label10.Size, 8);
+            FormLayout.StretchInside(txtnombrecliente);
+            FormLayout.StretchInside(txtproducto);
+            FormLayout.PinRight(label5, label6, label7, txtprecio, txtstock, txtcantidad);
+            layout.Set(Fit.Wide | Fit.Tall, label10, dgvdata);
+            layout.Set(Fit.Wide, groupBox2, groupBox3);
+            layout.Set(Fit.Right, btnagregarproducto, cbometodopago, label1, txttotalpagar, label13, txtpagocon,
+                label16, txtcambio, btnpagarqr, btncrearventa);
+        }
 
         private void frmVentas_Load(object sender, EventArgs e)
         {

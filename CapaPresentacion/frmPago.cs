@@ -48,7 +48,16 @@ namespace CapaPresentacion
             {
                 btncrearventa.Visible = false; // Sales are charged from frmVentas
                 AddTransactionField();
+                CenterLookupLayout();
             }
+        }
+
+        // The lookup screen has no grid: the whole block stays centered
+        private void CenterLookupLayout()
+        {
+            FormLayout layout = new FormLayout(this, label10.Bounds, label10.Size, 8);
+            foreach (Control control in Controls)
+                layout.Set(Fit.CenterX | Fit.CenterY, control);
         }
 
         // Turns the form into a modal screen that shows the QR and asks for the transaction number.

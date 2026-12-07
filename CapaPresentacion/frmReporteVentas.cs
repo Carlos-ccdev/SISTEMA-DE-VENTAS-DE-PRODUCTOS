@@ -18,9 +18,22 @@ namespace CapaPresentacion
     {
         private Label totalsLabel;
 
+        private FormLayout layout;
+
         public frmReporteVentas()
         {
             InitializeComponent();
+            SetUpLayout();
+        }
+
+        private void SetUpLayout()
+        {
+            dgvdata.Height -= 24; // room for the totals under the grid
+            Rectangle design = new Rectangle(0, 0, label1.Right + 13, label1.Bottom + 6);
+            layout = new FormLayout(this, design, new Size(1120, 528), 0);
+            layout.Set(Fit.Wide, label10);
+            layout.Set(Fit.Wide | Fit.Tall, label1, dgvdata);
+            layout.Set(Fit.Right, label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
         }
 
         private void frmReporteVentas_Load(object sender, EventArgs e)
@@ -34,6 +47,8 @@ namespace CapaPresentacion
             cbobusqueda.SelectedIndex = 0;
 
             totalsLabel = ReportTotals.AddLabel(this, btnexportar);
+            Rectangle grid = layout.DesignOf(dgvdata);
+            layout.Add(totalsLabel, new Rectangle(grid.Left, grid.Bottom + 4, 0, 0), Fit.Bottom);
             UpdateTotals();
         }
 

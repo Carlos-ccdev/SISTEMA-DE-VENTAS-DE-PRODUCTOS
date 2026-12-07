@@ -7,7 +7,7 @@ Desarrollé un sistema de ventas para tienda de productos electrónicos en C# co
 
 * C# (.NET - Windows Forms)
 * SQL Server
-* iTextSharp (Generación de PDF)
+* PDFsharp 1.50 y HtmlRenderer (Generación de PDF)
 * AForge.NET (Captura de cámara para pagos QR)
 
 ---

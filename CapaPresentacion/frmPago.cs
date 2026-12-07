@@ -64,6 +64,7 @@ namespace CapaPresentacion
         {
             label9.Text = "Consultar pago";
             pictureBox1.Visible = false; // The business QR is only shown while charging
+            pictureBox2.Visible = false; // No payment stores a receipt photo
 
             paymentBox = new GroupBox()
             {

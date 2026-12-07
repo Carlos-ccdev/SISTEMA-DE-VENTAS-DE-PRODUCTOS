@@ -40,12 +40,15 @@ namespace CapaPresentacion
             Visible = false
         };
         private readonly ToolTip voidedDetail = new ToolTip();
-        private readonly Button btnanular = new Button
+        // Same look as the other action buttons; only the icon marks it as destructive
+        private readonly FontAwesome.Sharp.IconButton btnanular = new FontAwesome.Sharp.IconButton
         {
             Text = "Anular venta",
-            FlatStyle = FlatStyle.Flat,
-            BackColor = Color.Firebrick,
-            ForeColor = Color.White,
+            IconChar = FontAwesome.Sharp.IconChar.Ban,
+            IconColor = Color.Firebrick,
+            IconSize = 17,
+            TextImageRelation = TextImageRelation.ImageBeforeText,
+            UseVisualStyleBackColor = true,
             Enabled = false
         };
 
@@ -71,19 +74,21 @@ namespace CapaPresentacion
             layout.Set(Fit.Bottom, label5, txtmontopago, label6, txtmontototal, label1, txtmontocambio);
             layout.Set(Fit.Right | Fit.Bottom, btndescargar, btnimprimir);
 
-            // Title row: the voided notice, and the button for administrators at its right
+            // The voided notice sits in the title row; the button for administrators shares the search row
             Rectangle title = layout.DesignOf(label9);
-            Rectangle button = new Rectangle(layout.DesignOf(btnimprimir).Right - 130, title.Top - 3, 130, 34);
             Controls.Add(voidedNotice);
             voidedNotice.BringToFront();
-            layout.Add(voidedNotice, Rectangle.FromLTRB(title.Right + 16, title.Top, button.Left - 12, title.Top + 28), Fit.Wide);
+            layout.Add(voidedNotice,
+                Rectangle.FromLTRB(title.Right + 16, title.Top, layout.DesignOf(btnborrar).Right, title.Top + 28), Fit.Wide);
+            Rectangle searchRow = layout.DesignOf(btnbuscar);
+            Rectangle button = new Rectangle(layout.DesignOf(groupBox1).Left, searchRow.Top, 140, searchRow.Height);
 
             if (_administrator != null)
             {
                 btnanular.Click += (s, e) => VoidSale();
                 Controls.Add(btnanular);
                 btnanular.BringToFront();
-                layout.Add(btnanular, button, Fit.Right);
+                layout.Add(btnanular, button, Fit.None);
             }
         }
 

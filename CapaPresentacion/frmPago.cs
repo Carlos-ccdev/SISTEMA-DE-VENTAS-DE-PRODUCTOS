@@ -28,6 +28,7 @@ namespace CapaPresentacion
         private TextBox txtPaymentTransaction;
         private GroupBox paymentBox;
         private DocumentSearch search;
+        private readonly Label paymentNote = new Label { AutoSize = true, BackColor = Color.White };
 
         public frmPago(Usuario usuario, Venta venta, bool chargeMode = false)
         {
@@ -97,6 +98,10 @@ namespace CapaPresentacion
                 label10.Bottom - btndescargar.Height - 12);
             pictureBox2.SetBounds(paymentBox.Left, paymentBox.Bottom + 8, paymentBox.Width,
                 btndescargar.Top - paymentBox.Bottom - 16);
+
+            paymentNote.Location = new Point(pictureBox2.Left, pictureBox2.Top);
+            Controls.Add(paymentNote);
+            paymentNote.BringToFront();
 
             FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 560), 12);
             layout.Set(Fit.Wide | Fit.Tall, label10, pictureBox2);
@@ -185,7 +190,7 @@ namespace CapaPresentacion
         {
             if (MetodoPago == "Efectivo")
             {
-                pictureBox2.Image = GenerateImageWithText("Pago Realizado en Efectivo");
+                paymentNote.Text = "Pago realizado en efectivo.";
                 btnCapturarFoto.Enabled = false;
             }
             else if (MetodoPago == "QR")
@@ -194,19 +199,6 @@ namespace CapaPresentacion
             }
         }
 
-        private Image GenerateImageWithText(string text)
-        {
-            Bitmap bitmap = new Bitmap(200, 50); // Ajusta el tamaño de la imagen según sea necesario
-            using (Graphics g = Graphics.FromImage(bitmap))
-            {
-                g.Clear(Color.White); // Fondo blanco
-                using (Font font = new Font("Arial", 12))
-                {
-                    g.DrawString(text, font, Brushes.Black, new PointF(10, 10));
-                }
-            }
-            return bitmap;
-        }
 
         // Evento para asegurarse de detener la cámara cuando se cierra el formulario
         private void frmPago_FormClosing(object sender, FormClosingEventArgs e)
@@ -290,7 +282,7 @@ namespace CapaPresentacion
                     }
                     else if (_pago.MetodoPago == "Efectivo")
                     {
-                        pictureBox2.Image = GenerateImageWithText("Pago Realizado en Efectivo");
+                        paymentNote.Text = "Pago realizado en efectivo.";
                     }
                 }
             }
@@ -354,7 +346,7 @@ namespace CapaPresentacion
             }
             else if (_pago.MetodoPago == "Efectivo")
             {
-                pictureBox2.Image = GenerateImageWithText("Pago Realizado en Efectivo");
+                paymentNote.Text = "Pago realizado en efectivo.";
             }
 
             btndescargar.Enabled = true;
@@ -373,6 +365,7 @@ namespace CapaPresentacion
             paymentBox.Text = "Información Pago";
             paymentBox.ForeColor = SystemColors.ControlText;
             pictureBox2.Image = null;
+            paymentNote.Text = "";
             btndescargar.Enabled = false;
         }
 

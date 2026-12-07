@@ -305,7 +305,7 @@ namespace CapaPresentacion
             this.submenupago.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.submenupago.Name = "submenupago";
             this.submenupago.Size = new System.Drawing.Size(151, 26);
-            this.submenupago.Text = "QR";
+            this.submenupago.Text = "Consultar pago";
             this.submenupago.Click += new System.EventHandler(this.submenupago_Click);
             // 
             // menureportes

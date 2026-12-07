@@ -18,16 +18,41 @@ namespace CapaPresentacion
         public frmDetallePago()
         {
             InitializeComponent();
-            gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
+            gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata, UpdateTotals);
             SetUpLayout();
             this.Load += frmDetallePago_Load;
 
             search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
-                LoadPayment, () => dgvdata.Rows.Clear()) { IsActive = SearchesByNumber };
+                LoadPayment, ClearRows) { IsActive = SearchesByNumber };
             gridSearch.HandlesEnter = () => !SearchesByNumber();
         }
 
         private readonly DocumentSearch search;
+
+        private FormLayout layout;
+        private Label totalsLabel;
+
+        private void ClearRows()
+        {
+            dgvdata.Rows.Clear();
+            UpdateTotals();
+        }
+
+        // Totals of the visible rows only, so they follow the filters
+        private void UpdateTotals()
+        {
+            // The column list fires its first change before the label exists
+            if (totalsLabel == null)
+                return;
+
+            var rows = dgvdata.Rows.Cast<DataGridViewRow>().Where(r => r.Visible).ToList();
+            Func<string, decimal> totalOf = method => rows
+                .Where(r => method == null || Convert.ToString(r.Cells["MetodoPago"].Value) == method)
+                .Sum(r => Convert.ToDecimal(r.Cells["MontoTotal"].Value));
+
+            totalsLabel.Text = $"Efectivo: {totalOf("Efectivo"):0.00}     QR: {totalOf("QR"):0.00}     " +
+                $"TOTAL: {totalOf(null):0.00}     Pagos: {rows.Count}";
+        }
 
         private bool SearchesByNumber()
         {
@@ -37,7 +62,8 @@ namespace CapaPresentacion
         private void SetUpLayout()
         {
             Rectangle design = new Rectangle(0, 0, label1.Right + 13, label1.Bottom + 6);
-            FormLayout layout = new FormLayout(this, design, new Size(1120, 528), 0);
+            dgvdata.Height -= 24; // room for the totals under the grid
+            layout = new FormLayout(this, design, new Size(1120, 528), 0);
             layout.Set(Fit.Wide, label10);
             layout.Set(Fit.Wide | Fit.Tall, label1, dgvdata);
             layout.Set(Fit.Right, label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
@@ -54,6 +80,11 @@ namespace CapaPresentacion
             // The payment number is internal: people search by the number printed on the receipt
             cbobusqueda.SelectedIndex = dgvdata.Columns["NumeroDocumento"].Index;
             cbometodopago.SelectedIndex = 0;
+
+            totalsLabel = ReportTotals.AddLabel(this, btnexportar);
+            Rectangle grid = layout.DesignOf(dgvdata);
+            layout.Add(totalsLabel, new Rectangle(grid.Left, grid.Bottom + 4, 0, 0), Fit.Bottom);
+            UpdateTotals();
         }
 
         private void btnbuscarreporte_Click(object sender, EventArgs e)
@@ -77,6 +108,7 @@ namespace CapaPresentacion
                 AddRow(rp);
 
             gridSearch.Apply();
+            UpdateTotals();
         }
 
         private void AddRow(ReportePago rp)
@@ -112,6 +144,8 @@ namespace CapaPresentacion
             dgvdata.Rows.Clear();
             if (payment != null)
                 AddRow(payment);
+
+            UpdateTotals();
         }
 
         private void btncomprobante_Click(object sender, EventArgs e)
@@ -148,6 +182,8 @@ namespace CapaPresentacion
             txtbusqueda.Text = "";
             foreach (DataGridViewRow row in dgvdata.Rows)
                 row.Visible = true;
+
+            UpdateTotals();
         }
 
         private void btnexportar_Click(object sender, EventArgs e)

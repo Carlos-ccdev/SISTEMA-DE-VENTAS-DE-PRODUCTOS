@@ -49,8 +49,7 @@ namespace CapaPresentacion
             else
             {
                 btncrearventa.Visible = false; // Sales are charged from frmVentas
-                AddTransactionField();
-                CenterLookupLayout();
+                SetUpLookupLayout();
                 // The lookup starts empty instead of showing today's date and a zero total
                 ClearPayment();
                 search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
@@ -58,12 +57,51 @@ namespace CapaPresentacion
             }
         }
 
-        // The lookup screen has no grid: the whole block stays centered
-        private void CenterLookupLayout()
+        // Same structure as the sale detail screen: search, information blocks and actions at the bottom
+        private void SetUpLookupLayout()
         {
-            FormLayout layout = new FormLayout(this, label10.Bounds, label10.Size, 8);
-            foreach (Control control in Controls)
-                layout.Set(Fit.CenterX | Fit.CenterY, control);
+            label9.Text = "Consultar pago";
+            pictureBox1.Visible = false; // The business QR is only shown while charging
+
+            GroupBox paymentBox = new GroupBox()
+            {
+                Text = "Información Pago",
+                BackColor = Color.White,
+                Font = groupBox1.Font,
+                Bounds = new Rectangle(groupBox2.Left, groupBox2.Bottom + 8, groupBox2.Width, groupBox1.Height)
+            };
+
+            // Reuses the label and field positions of the sale block
+            label1.Location = label3.Location;
+            txttotalpagar.Location = txtfecha.Location;
+            txttotalpagar.ReadOnly = true;
+            Label transactionLabel = new Label()
+            {
+                Text = "Método / Transacción:",
+                AutoSize = true,
+                Location = label4.Location,
+                Font = label4.Font
+            };
+            txtPaymentTransaction = new TextBox()
+            {
+                ReadOnly = true,
+                Bounds = txttipodocumento.Bounds,
+                Font = txttipodocumento.Font
+            };
+            paymentBox.Controls.AddRange(new Control[] { label1, txttotalpagar, transactionLabel, txtPaymentTransaction });
+            Controls.Add(paymentBox);
+            paymentBox.BringToFront();
+
+            btndescargar.Location = new Point(groupBox2.Right - btndescargar.Width,
+                label10.Bottom - btndescargar.Height - 12);
+            pictureBox2.SetBounds(paymentBox.Left, paymentBox.Bottom + 8, paymentBox.Width,
+                btndescargar.Top - paymentBox.Bottom - 16);
+
+            FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 560), 12);
+            layout.Set(Fit.Wide | Fit.Tall, label10, pictureBox2);
+            layout.Set(Fit.Wide, groupBox1, groupBox2, paymentBox);
+            layout.Set(Fit.Right, label26, txtbusqueda, btnbuscar, btnborrar);
+            layout.Set(Fit.Right | Fit.Bottom, btndescargar);
         }
 
         // Turns the form into a modal screen that shows the QR and asks for the transaction number.
@@ -350,27 +388,6 @@ namespace CapaPresentacion
             {
                 detail.ExportPdf(_pago.NumeroDocumento);
             }
-        }
-
-        // Read-only field for the bank transaction number of the payment found
-        private void AddTransactionField()
-        {
-            Label label = new Label()
-            {
-                Text = "Número de Transacción:",
-                AutoSize = true,
-                Location = new Point(500, label15.Top),
-                Font = label15.Font
-            };
-            txtPaymentTransaction = new TextBox()
-            {
-                ReadOnly = true,
-                Location = new Point(500, txtnombrecliente.Top),
-                Width = 250,
-                Font = txtnombrecliente.Font
-            };
-            groupBox2.Controls.Add(label);
-            groupBox2.Controls.Add(txtPaymentTransaction);
         }
 
         private void txtbusqueda_KeyPress(object sender, KeyPressEventArgs e)

@@ -40,3 +40,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L10: "si aplica los cambios de la tabla, este es para vender a un unico local ya si hay mas sucursales ya seria otro tipo de sistema"
 - L11: T9 verified, no blockers. Open: sale PDF prints an empty document line for general sales; client deletion does not detect sales because VENTA.IdCliente is never filled (pre-existing).
 - L12: "si me gustaria que corrijas esos detalles usando subagentes no olvides tu rol orquestador donde hay cosas que no se deberian eliminar si tuvieran alguna asociacion importante o datos que se pudieran perder y tambien me gustaria que revises la coherencia en general del sistema como tal"
+- L13: T10 independent verification passed (UI not run). Patch 007 applied to DBSISTEMA after backup DBSISTEMA_antes_007_20261207_175551.bak.

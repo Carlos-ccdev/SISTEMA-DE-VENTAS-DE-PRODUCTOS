@@ -17,8 +17,11 @@ namespace CapaPresentacion
     {
         private readonly GridSearch gridSearch;
 
-        public frmPermiso()
+        private readonly int actingUserId;
+
+        public frmPermiso(int actingUserId)
         {
+            this.actingUserId = actingUserId;
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             SetUpLayout();
@@ -194,7 +197,7 @@ namespace CapaPresentacion
                         IdPermiso = Convert.ToInt32(txtid.Text)
                     };
 
-                    bool respuesta = new CN_Permiso().Eliminar(objpermiso, out mensaje);
+                    bool respuesta = new CN_Permiso().Eliminar(objpermiso, actingUserId, out mensaje);
 
                     if (respuesta)
                     {

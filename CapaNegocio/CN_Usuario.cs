@@ -324,9 +324,9 @@ namespace CapaNegocio
         }
 
 
-        public bool Eliminar(Usuario obj, out string Mensaje)
+        public bool Eliminar(Usuario obj, int actingUserId, out string Mensaje)
         {
-            return objcd_usuario.Eliminar(obj, out Mensaje);
+            return objcd_usuario.Eliminar(obj, actingUserId, out Mensaje);
         }
 
     }

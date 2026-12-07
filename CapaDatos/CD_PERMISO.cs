@@ -217,7 +217,7 @@ namespace CapaDatos
         }
 
         // Método para eliminar un permiso existente
-        public bool Eliminar(Permiso obj, out string Mensaje)
+        public bool Eliminar(Permiso obj, int actingUserId, out string Mensaje)
         {
             bool respuesta = false;
             Mensaje = string.Empty;
@@ -228,6 +228,7 @@ namespace CapaDatos
                 {
                     SqlCommand cmd = new SqlCommand("SP_ELIMINARPERMISO", oconexion);
                     cmd.Parameters.AddWithValue("IdPermiso", obj.IdPermiso);
+                    cmd.Parameters.AddWithValue("IdUsuarioActual", actingUserId);
                     cmd.Parameters.Add("Respuesta", SqlDbType.Bit).Direction = ParameterDirection.Output;
                     cmd.Parameters.Add("Mensaje", SqlDbType.VarChar, 500).Direction = ParameterDirection.Output;
                     cmd.CommandType = CommandType.StoredProcedure;

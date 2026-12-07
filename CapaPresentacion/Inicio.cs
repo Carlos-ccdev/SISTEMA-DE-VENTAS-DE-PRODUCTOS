@@ -234,7 +234,7 @@ namespace CapaPresentacion
 
         private void submenuusuario_Click(object sender, EventArgs e)
         {
-            AbrirFormulario(menuusuarios, new frmUsuarios());
+            AbrirFormulario(menuusuarios, new frmUsuarios(usuarioActual.IdUsuario));
         }
 
         private void submenurol_Click(object sender, EventArgs e)
@@ -264,7 +264,7 @@ namespace CapaPresentacion
 
         private void submenupermiso_Click(object sender, EventArgs e)
         {
-            AbrirFormulario(menuusuarios, new frmPermiso());
+            AbrirFormulario(menuusuarios, new frmPermiso(usuarioActual.IdUsuario));
         }
 
         private void submenureportepago_Click(object sender, EventArgs e)

@@ -89,7 +89,7 @@ namespace CapaNegocio
         }
 
         // Método para eliminar un permiso existente
-        public bool Eliminar(Permiso obj, out string Mensaje)
+        public bool Eliminar(Permiso obj, int actingUserId, out string Mensaje)
         {
             Mensaje = string.Empty;
 
@@ -100,7 +100,7 @@ namespace CapaNegocio
                 return false;
             }
 
-            return objcd_permiso.Eliminar(obj, out Mensaje); // Llamar a la capa de datos para eliminar
+            return objcd_permiso.Eliminar(obj, actingUserId, out Mensaje); // Llamar a la capa de datos para eliminar
         }
     }
 }

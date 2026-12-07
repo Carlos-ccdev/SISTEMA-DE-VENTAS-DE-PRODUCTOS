@@ -58,7 +58,10 @@ namespace CapaDatos
                 "AND OBJECT_ID('dbo.usp_AnularVenta', 'P') IS NOT NULL " +
                 "AND OBJECT_ID('dbo.usp_RegistrarCierreCaja', 'P') IS NOT NULL THEN 1 ELSE 0 END, " +
                 "CASE WHEN COL_LENGTH('dbo.COMPRA', 'Anulada') IS NOT NULL " +
-                "AND OBJECT_ID('dbo.usp_AnularCompra', 'P') IS NOT NULL THEN 1 ELSE 0 END";
+                "AND OBJECT_ID('dbo.usp_AnularCompra', 'P') IS NOT NULL THEN 1 ELSE 0 END, " +
+                "CASE WHEN (SELECT COUNT(*) FROM sys.parameters WHERE name = '@IdUsuarioActual' " +
+                "AND object_id IN (OBJECT_ID('dbo.SP_ELIMINARUSUARIO'), OBJECT_ID('dbo.SP_ELIMINARPERMISO'))) = 2 " +
+                "THEN 1 ELSE 0 END";
 
             List<string> pending = new List<string>();
 
@@ -74,6 +77,8 @@ namespace CapaDatos
                         pending.Add("005_void_and_cash_closing.sql");
                     if (reader.GetInt32(1) == 0)
                         pending.Add("006_void_purchase.sql");
+                    if (reader.GetInt32(2) == 0)
+                        pending.Add("007_delete_protection.sql");
                 }
             }
 

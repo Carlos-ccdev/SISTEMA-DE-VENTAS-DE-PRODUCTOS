@@ -219,7 +219,9 @@ namespace CapaPresentacion
             Texto_Html = Texto_Html.Replace("@numerodocumento", WebUtility.HtmlEncode(txtnumerodocumento.Text));
 
 
-            Texto_Html = Texto_Html.Replace("@doccliente", WebUtility.HtmlEncode(txtdoccliente.Text));
+            Texto_Html = Texto_Html.Replace("@lineadocumento", string.IsNullOrWhiteSpace(txtdoccliente.Text)
+                ? string.Empty
+                : "<b>Documento:</b> " + WebUtility.HtmlEncode(txtdoccliente.Text));
             Texto_Html = Texto_Html.Replace("@nombrecliente", WebUtility.HtmlEncode(txtnombrecliente.Text));
             Texto_Html = Texto_Html.Replace("@fecharegistro", WebUtility.HtmlEncode(txtfecha.Text));
             Texto_Html = Texto_Html.Replace("@usuarioregistro", WebUtility.HtmlEncode(txtusuario.Text));

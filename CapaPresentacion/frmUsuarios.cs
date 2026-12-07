@@ -17,8 +17,11 @@ namespace CapaPresentacion
     {
         private readonly GridSearch gridSearch;
 
-        public frmUsuarios()
+        private readonly int actingUserId;
+
+        public frmUsuarios(int actingUserId)
         {
+            this.actingUserId = actingUserId;
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             AddShowPasswordOption();
@@ -275,7 +278,7 @@ namespace CapaPresentacion
                         IdUsuario = Convert.ToInt32(txtid.Text)
                     };
 
-                    bool respuesta = new CN_Usuario().Eliminar(objusuario, out mensaje);
+                    bool respuesta = new CN_Usuario().Eliminar(objusuario, actingUserId, out mensaje);
 
                     if (respuesta)
                     {

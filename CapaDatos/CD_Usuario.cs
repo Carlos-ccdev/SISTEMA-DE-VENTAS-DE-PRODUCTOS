@@ -297,7 +297,7 @@ namespace CapaDatos
         }
 
 
-        public bool Eliminar(Usuario obj, out string Mensaje)
+        public bool Eliminar(Usuario obj, int actingUserId, out string Mensaje)
         {
             bool respuesta = false;
             Mensaje = string.Empty;
@@ -312,22 +312,9 @@ namespace CapaDatos
 
                     oconexion.Open();
 
-                    // The procedure does not check these two and would fail with a raw constraint error
-                    SqlCommand history = new SqlCommand(
-                        "SELECT CASE WHEN EXISTS (SELECT 1 FROM VENTA WHERE IdUsuarioAnulacion = @IdUsuario) " +
-                        "OR EXISTS (SELECT 1 FROM COMPRA WHERE IdUsuarioAnulacion = @IdUsuario) " +
-                        "OR EXISTS (SELECT 1 FROM CIERRE_CAJA WHERE IdUsuario = @IdUsuario) THEN 1 ELSE 0 END", oconexion);
-                    history.Parameters.AddWithValue("@IdUsuario", obj.IdUsuario);
-
-                    if ((int)history.ExecuteScalar() == 1)
-                    {
-                        Mensaje = "No se puede eliminar el usuario porque tiene ventas o compras anuladas o cierres de caja registrados. " +
-                                  "Puede marcarlo como No Activo.";
-                        return false;
-                    }
-
                     SqlCommand cmd = new SqlCommand("SP_ELIMINARUSUARIO", oconexion);
                     cmd.Parameters.AddWithValue("IdUsuario", obj.IdUsuario);
+                    cmd.Parameters.AddWithValue("IdUsuarioActual", actingUserId);
                     cmd.Parameters.Add("Respuesta", SqlDbType.Int).Direction = ParameterDirection.Output;
                     cmd.Parameters.Add("Mensaje", SqlDbType.VarChar,500).Direction = ParameterDirection.Output;
                     cmd.CommandType = CommandType.StoredProcedure;

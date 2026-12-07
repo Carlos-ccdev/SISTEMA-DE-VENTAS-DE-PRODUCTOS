@@ -102,7 +102,7 @@ namespace CapaDatos
             if (!IsOnline(name))
                 return false;
 
-            // The checks after the base tables are markers of patches 001-006: an older backup
+            // The checks after the base tables are markers of patches 001-007: an older backup
             // restores without errors but the application cannot work on it.
             string catalog = Quoted(name);
             DataTable table = Query(
@@ -116,6 +116,9 @@ namespace CapaDatos
                 "OR (t.name = 'NEGOCIO' AND c.name = 'ImagenQR') " +
                 "OR (t.name = 'VENTA' AND c.name IN ('Anulada', 'IdCierre')) " +
                 "OR (t.name = 'COMPRA' AND c.name = 'Anulada')) = 5 " +
+                "AND (SELECT COUNT(*) FROM " + catalog + ".sys.parameters a JOIN " + catalog + ".sys.procedures p " +
+                "ON p.object_id = a.object_id WHERE a.name = '@IdUsuarioActual' " +
+                "AND p.name IN ('SP_ELIMINARUSUARIO', 'SP_ELIMINARPERMISO')) = 2 " +
                 "THEN 1 ELSE 0 END;");
 
             return Convert.ToInt32(table.Rows[0][0]) == 1;

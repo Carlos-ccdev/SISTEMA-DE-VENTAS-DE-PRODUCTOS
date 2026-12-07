@@ -1,5 +1,5 @@
-﻿-- Fresh installation of the whole database, equivalent to the schema after patches 001-006.
--- Do NOT run patches 001-006 afterwards. They are only for upgrading older installations.
+﻿-- Fresh installation of the whole database, equivalent to the schema after patches 001-007.
+-- Do NOT run patches 001-007 afterwards. They are only for upgrading older installations.
 -- Run on a clean SQL Server 2014 or later:  sqlcmd -S <server> -E -I -f 65001 -b -i 000_install.sql
 -- Stops without changes if DBSISTEMA already contains tables.
 -- No users are created: the application asks for the administrator on first start.
@@ -293,32 +293,39 @@ END
 
 GO
 
-CREATE PROC [dbo].[RolEliminar](
-    @IdRol int, 
-    @Respuesta bit output,
-    @Mensaje varchar(500) output
+CREATE PROCEDURE dbo.RolEliminar
+(
+    @IdRol INT,
+    @Respuesta BIT OUTPUT,
+    @Mensaje VARCHAR(500) OUTPUT
 )
 AS
 BEGIN
-    SET @Respuesta = 0
-    SET @Mensaje = ''
-    DECLARE @pasoreglas bit = 1
+    SET NOCOUNT ON;
+    SET @Respuesta = 0;
+    SET @Mensaje = '';
 
-    -- Aquí puedes agregar cualquier validación adicional necesaria para asegurarte de que no haya dependencias que impidan la eliminación
-    IF EXISTS (SELECT * FROM USUARIO WHERE IdRol = @IdRol)
+    IF EXISTS (SELECT 1 FROM dbo.USUARIO WHERE IdRol = @IdRol)
     BEGIN
-        SET @pasoreglas = 0
-        SET @Respuesta = 0
-        SET @Mensaje = @Mensaje + 'No se puede eliminar el rol porque está asociado a un usuario.\n'
-    END
+        SET @Mensaje = 'No se puede eliminar el rol porque tiene usuarios. Cambie primero el rol de esos usuarios.';
+        RETURN;
+    END;
 
-    IF (@pasoreglas = 1)
+    -- The permissions are never removed as a side effect
+    IF EXISTS (SELECT 1 FROM dbo.PERMISO WHERE IdRol = @IdRol)
     BEGIN
-        DELETE FROM Rol WHERE IdRol = @IdRol
-        SET @Respuesta = 1
-    END
-END
+        SET @Mensaje = 'No se puede eliminar el rol porque tiene permisos asignados. Elimine primero sus permisos.';
+        RETURN;
+    END;
 
+    BEGIN TRY
+        DELETE FROM dbo.ROL WHERE IdRol = @IdRol;
+        SET @Respuesta = 1;
+    END TRY
+    BEGIN CATCH
+        SET @Mensaje = ERROR_MESSAGE();
+    END CATCH
+END;
 GO
 CREATE PROC [dbo].[RolRegistrar](
     @Descripcion varchar(50),
@@ -542,33 +549,27 @@ END
 
 GO
 
-create procedure sp_EliminarCategoria(
-@IdCategoria int,
-@Resultado bit output,
-@Mensaje varchar(500) output
+CREATE PROCEDURE dbo.sp_EliminarCategoria
+(
+    @IdCategoria INT,
+    @Resultado BIT OUTPUT,
+    @Mensaje VARCHAR(500) OUTPUT
 )
-as
-begin
-	SET @Resultado = 1
-	IF NOT EXISTS (
-	 select *  from CATEGORIA c
-	 inner join PRODUCTO p on p.IdCategoria = c.IdCategoria
-	 where c.IdCategoria = @IdCategoria
-	)
-	begin
-	 delete top(1) from CATEGORIA where IdCategoria = @IdCategoria
-	end
-	ELSE
-	begin
-		SET @Resultado = 0
-		set @Mensaje = 'La categoria se encuentara relacionada a un producto'
-	end
+AS
+BEGIN
+    SET @Resultado = 0;
 
-end
+    IF EXISTS (SELECT 1 FROM dbo.PRODUCTO WHERE IdCategoria = @IdCategoria)
+    BEGIN
+        SET @Mensaje = 'No se puede eliminar la categoría porque tiene productos. Puede marcarla como No Activo.';
+        RETURN;
+    END;
 
-
+    DELETE FROM dbo.CATEGORIA WHERE IdCategoria = @IdCategoria;
+    SET @Resultado = 1;
+END;
 GO
-create PROC [dbo].[sp_EliminarCliente]
+CREATE PROCEDURE dbo.sp_EliminarCliente
 (
     @IdCliente INT,
     @Resultado INT OUTPUT,
@@ -577,69 +578,104 @@ create PROC [dbo].[sp_EliminarCliente]
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET XACT_ABORT ON;
+    SET @Resultado = 0;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CLIENTE WHERE IdCliente = @IdCliente)
+    BEGIN
+        SET @Mensaje = 'El cliente no existe.';
+        RETURN;
+    END;
+
+    -- Sales without IdCliente keep the client only as text: match the document, or the name
+    -- when the sale has no document. "Cliente general" is not a registered person.
+    IF EXISTS (SELECT 1 FROM dbo.VENTA WHERE IdCliente = @IdCliente)
+       OR EXISTS (
+            SELECT 1
+            FROM dbo.CLIENTE c
+            CROSS JOIN dbo.VENTA v
+            LEFT JOIN dbo.PAGO p ON p.IdVenta = v.IdVenta
+            CROSS APPLY (VALUES
+                (LTRIM(RTRIM(ISNULL(v.DocumentoCliente, ''))), LTRIM(RTRIM(ISNULL(v.NombreCliente, '')))),
+                (LTRIM(RTRIM(ISNULL(p.DocumentoCliente, ''))), LTRIM(RTRIM(ISNULL(p.NombreCliente, ''))))
+            ) s (Document, Name)
+            WHERE c.IdCliente = @IdCliente
+              AND v.IdCliente IS NULL
+              AND ((s.Document <> '' AND s.Document = LTRIM(RTRIM(c.Documento)))
+                   OR (s.Document = '' AND s.Name NOT IN ('', 'Cliente general')
+                       AND s.Name = LTRIM(RTRIM(c.NombreCompleto)))))
+    BEGIN
+        SET @Mensaje = 'No se puede eliminar el cliente porque tiene ventas registradas. Puede marcarlo como No Activo.';
+        RETURN;
+    END;
 
     BEGIN TRY
-        BEGIN TRAN;
+        DELETE FROM dbo.CLIENTE WHERE IdCliente = @IdCliente;
 
-        IF NOT EXISTS (SELECT 1 FROM CLIENTE WHERE IdCliente = @IdCliente)
-        BEGIN
-            SET @Resultado = 0;
-            SET @Mensaje = 'El cliente no existe.';
-        END
-        ELSE IF EXISTS (SELECT 1 FROM VENTA WHERE IdCliente = @IdCliente)
-        BEGIN
-            SET @Resultado = 0;
-            SET @Mensaje = 'No se puede eliminar: el cliente tiene ventas registradas.';
-        END
-        ELSE
-        BEGIN
-            DELETE FROM CLIENTE WHERE IdCliente = @IdCliente;
-            SET @Resultado = 1;
-            SET @Mensaje = 'Cliente eliminado definitivamente.';
-        END
-
-        COMMIT TRAN;
+        SET @Resultado = 1;
+        SET @Mensaje = 'Cliente eliminado definitivamente.';
     END TRY
     BEGIN CATCH
-        ROLLBACK TRAN;
-        SET @Resultado = 0;
         SET @Mensaje = ERROR_MESSAGE();
     END CATCH
-END
-
+END;
 GO
 
-CREATE PROCEDURE SP_ELIMINARPERMISO
+CREATE PROCEDURE dbo.SP_ELIMINARPERMISO
+(
     @IdPermiso INT,
     @Respuesta BIT OUTPUT,
-    @Mensaje VARCHAR(500) OUTPUT
+    @Mensaje VARCHAR(500) OUTPUT,
+    @IdUsuarioActual INT = NULL
+)
 AS
 BEGIN
     SET NOCOUNT ON;
-    BEGIN TRY
-        IF EXISTS (SELECT 1 FROM PERMISO WHERE IdPermiso = @IdPermiso)
-        BEGIN
-            DELETE FROM PERMISO WHERE IdPermiso = @IdPermiso;
+    SET XACT_ABORT ON;
+    SET @Respuesta = 0;
+    SET @Mensaje = '';
 
-            SET @Respuesta = 1;
-            SET @Mensaje = 'Permiso eliminado correctamente';
-        END
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- Serialized with user deletion, so two sessions cannot remove the last two administrators
+        EXEC sp_getapplock @Resource = 'ADMINISTRATOR', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+
+        DECLARE @IdRol INT, @Menu VARCHAR(100);
+        SELECT @IdRol = IdRol, @Menu = NombreMenu FROM dbo.PERMISO WHERE IdPermiso = @IdPermiso;
+
+        IF @@ROWCOUNT = 0
+            SET @Mensaje = 'El permiso no existe.';
+        -- Administrators are the users with the menuusuarios permission
+        ELSE IF @Menu = 'menuusuarios'
+             AND NOT EXISTS (SELECT 1 FROM dbo.PERMISO WHERE IdRol = @IdRol AND NombreMenu = 'menuusuarios' AND IdPermiso <> @IdPermiso)
+             AND EXISTS (SELECT 1 FROM dbo.USUARIO WHERE IdUsuario = @IdUsuarioActual AND IdRol = @IdRol)
+            SET @Mensaje = 'No puede quitar el permiso de administrador de su propio rol.';
+        ELSE IF @Menu = 'menuusuarios'
+             AND EXISTS (SELECT 1 FROM dbo.USUARIO WHERE IdRol = @IdRol AND Estado = 1)
+             AND NOT EXISTS (SELECT 1 FROM dbo.USUARIO u INNER JOIN dbo.PERMISO p ON p.IdRol = u.IdRol
+                             WHERE u.Estado = 1 AND p.NombreMenu = 'menuusuarios' AND p.IdPermiso <> @IdPermiso)
+            SET @Mensaje = 'No se puede eliminar el permiso porque el sistema quedaría sin administrador.';
         ELSE
         BEGIN
-            SET @Respuesta = 0;
-            SET @Mensaje = 'El permiso no existe';
-        END
+            DELETE FROM dbo.PERMISO WHERE IdPermiso = @IdPermiso;
+            SET @Respuesta = 1;
+            SET @Mensaje = 'Permiso eliminado correctamente.';
+        END;
+
+        COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
+        IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
+
         SET @Respuesta = 0;
         SET @Mensaje = ERROR_MESSAGE();
     END CATCH
 END;
-
 GO
 
-CREATE PROC [dbo].[SP_EliminarProducto](
+CREATE PROCEDURE dbo.SP_EliminarProducto
+(
     @IdProducto INT,
     @Respuesta INT OUTPUT,
     @Mensaje VARCHAR(500) OUTPUT
@@ -650,154 +686,111 @@ BEGIN
     SET @Respuesta = 0;
     SET @Mensaje = '';
 
-    -- Validar existencia
-    IF NOT EXISTS(SELECT 1 FROM PRODUCTO WHERE IdProducto = @IdProducto)
+    IF NOT EXISTS (SELECT 1 FROM dbo.PRODUCTO WHERE IdProducto = @IdProducto)
     BEGIN
-        SET @Mensaje = 'El producto no existe';
+        SET @Mensaje = 'El producto no existe.';
         RETURN;
-    END
+    END;
 
-    -- Validar que no esté referenciado (ejemplo en detalle de compras o ventas)
-    IF EXISTS(SELECT 1 FROM DETALLE_COMPRA WHERE IdProducto = @IdProducto)
-       OR EXISTS(SELECT 1 FROM DETALLE_VENTA WHERE IdProducto = @IdProducto)
+    -- Voided movements count too: they are part of the history
+    IF EXISTS (SELECT 1 FROM dbo.DETALLE_COMPRA WHERE IdProducto = @IdProducto)
+       OR EXISTS (SELECT 1 FROM dbo.DETALLE_VENTA WHERE IdProducto = @IdProducto)
     BEGIN
-        SET @Mensaje = 'No se puede eliminar el producto porque está asociado a movimientos';
+        SET @Mensaje = 'No se puede eliminar el producto porque tiene compras o ventas registradas. Puede marcarlo como No Activo.';
         RETURN;
-    END
+    END;
+
+    IF EXISTS (SELECT 1 FROM dbo.PRODUCTO WHERE IdProducto = @IdProducto AND Stock > 0)
+    BEGIN
+        SET @Mensaje = 'No se puede eliminar el producto porque tiene stock. Puede marcarlo como No Activo.';
+        RETURN;
+    END;
 
     BEGIN TRY
-        DELETE FROM PRODUCTO WHERE IdProducto = @IdProducto;
+        DELETE FROM dbo.PRODUCTO WHERE IdProducto = @IdProducto;
 
         SET @Respuesta = 1;
-        SET @Mensaje = 'Producto eliminado correctamente';
+        SET @Mensaje = 'Producto eliminado correctamente.';
     END TRY
     BEGIN CATCH
         SET @Mensaje = ERROR_MESSAGE();
-        SET @Respuesta = 0;
     END CATCH
-END
+END;
 GO
 
-create procedure sp_EliminarProveedor(
-@IdProveedor int,
-@Resultado bit output,
-@Mensaje varchar(500) output
+CREATE PROCEDURE dbo.sp_EliminarProveedor
+(
+    @IdProveedor INT,
+    @Resultado BIT OUTPUT,
+    @Mensaje VARCHAR(500) OUTPUT
 )
-as
-begin
-	SET @Resultado = 1
-	IF NOT EXISTS (
-	 select *  from PROVEEDOR p
-	 inner join COMPRA c on p.IdProveedor = c.IdProveedor
-	 where p.IdProveedor = @IdProveedor
-	)
-	begin
-	 delete top(1) from PROVEEDOR where IdProveedor = @IdProveedor
-	end
-	ELSE
-	begin
-		SET @Resultado = 0
-		set @Mensaje = 'El proveedor se encuentara relacionado a una compra'
-	end
+AS
+BEGIN
+    SET @Resultado = 0;
 
-end
+    -- Voided purchases count too: they are part of the history
+    IF EXISTS (SELECT 1 FROM dbo.COMPRA WHERE IdProveedor = @IdProveedor)
+    BEGIN
+        SET @Mensaje = 'No se puede eliminar el proveedor porque tiene compras registradas. Puede marcarlo como No Activo.';
+        RETURN;
+    END;
 
-
+    DELETE FROM dbo.PROVEEDOR WHERE IdProveedor = @IdProveedor;
+    SET @Resultado = 1;
+END;
 GO
 
-CREATE PROCEDURE [dbo].[SP_ELIMINARUSUARIO]
+CREATE PROCEDURE dbo.SP_ELIMINARUSUARIO
 (
     @IdUsuario INT,
     @Respuesta BIT OUTPUT,
-    @Mensaje   VARCHAR(500) OUTPUT
+    @Mensaje VARCHAR(500) OUTPUT,
+    @IdUsuarioActual INT = NULL
 )
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET XACT_ABORT ON; -- rollback automático si ocurre un error grave
-
+    SET XACT_ABORT ON;
     SET @Respuesta = 0;
     SET @Mensaje = '';
 
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        ---------------------------------------
-        -- VALIDACIÓN DE EXISTENCIA
-        ---------------------------------------
-        IF NOT EXISTS (SELECT 1 FROM Usuario WHERE IdUsuario = @IdUsuario)
-        BEGIN
+        -- Serialized with permission deletion, so two sessions cannot remove the last two administrators
+        EXEC sp_getapplock @Resource = 'ADMINISTRATOR', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+
+        IF NOT EXISTS (SELECT 1 FROM dbo.USUARIO WHERE IdUsuario = @IdUsuario)
             SET @Mensaje = 'El usuario especificado no existe.';
-            ROLLBACK TRANSACTION;
-            RETURN;
-        END
-
-        ---------------------------------------
-        -- VALIDAR RELACIONES (COMPRA / VENTA)
-        ---------------------------------------
-        DECLARE @Pasoreglas BIT = 1;
-
-        IF EXISTS (
-            SELECT 1
-            FROM Compra C
-            INNER JOIN Usuario U ON U.IdUsuario = C.IdUsuario
-            WHERE U.IdUsuario = @IdUsuario
-        )
-        BEGIN
-            SET @Pasoreglas = 0;
-            SET @Mensaje = @Mensaje + 'No se puede eliminar porque el usuario está relacionado a una COMPRA. ';
-        END
-
-        IF EXISTS (
-            SELECT 1
-            FROM Venta V
-            INNER JOIN Usuario U ON U.IdUsuario = V.IdUsuario
-            WHERE U.IdUsuario = @IdUsuario
-        )
-        BEGIN
-            SET @Pasoreglas = 0;
-            SET @Mensaje = @Mensaje + 'No se puede eliminar porque el usuario está relacionado a una VENTA. ';
-        END
-
-        ---------------------------------------
-        -- VALIDAR REGLAS Y ELIMINAR
-        ---------------------------------------
-        IF @Pasoreglas = 1
-        BEGIN
-            DELETE FROM Usuario WHERE IdUsuario = @IdUsuario;
-
-            IF @@ROWCOUNT = 0
-            BEGIN
-                SET @Mensaje = 'No se eliminó ningún registro (posiblemente ya fue eliminado).';
-                ROLLBACK TRANSACTION;
-                RETURN;
-            END
-
-            SET @Respuesta = 1;
-            SET @Mensaje = 'Usuario eliminado correctamente.';
-            COMMIT TRANSACTION;
-        END
+        ELSE IF @IdUsuario = @IdUsuarioActual
+            SET @Mensaje = 'No puede eliminar su propio usuario.';
+        -- Administrators are the users with the menuusuarios permission
+        ELSE IF EXISTS (SELECT 1 FROM dbo.USUARIO u INNER JOIN dbo.PERMISO p ON p.IdRol = u.IdRol
+                        WHERE u.IdUsuario = @IdUsuario AND u.Estado = 1 AND p.NombreMenu = 'menuusuarios')
+             AND NOT EXISTS (SELECT 1 FROM dbo.USUARIO u INNER JOIN dbo.PERMISO p ON p.IdRol = u.IdRol
+                             WHERE u.IdUsuario <> @IdUsuario AND u.Estado = 1 AND p.NombreMenu = 'menuusuarios')
+            SET @Mensaje = 'No se puede eliminar el último administrador del sistema.';
+        ELSE IF EXISTS (SELECT 1 FROM dbo.VENTA WHERE IdUsuario = @IdUsuario OR IdUsuarioAnulacion = @IdUsuario)
+             OR EXISTS (SELECT 1 FROM dbo.COMPRA WHERE IdUsuario = @IdUsuario OR IdUsuarioAnulacion = @IdUsuario)
+             OR EXISTS (SELECT 1 FROM dbo.CIERRE_CAJA WHERE IdUsuario = @IdUsuario)
+            SET @Mensaje = 'No se puede eliminar el usuario porque tiene ventas, compras, anulaciones o cierres de caja registrados. Puede marcarlo como No Activo.';
         ELSE
         BEGIN
-            ROLLBACK TRANSACTION;
-            SET @Respuesta = 0;
-        END
+            DELETE FROM dbo.USUARIO WHERE IdUsuario = @IdUsuario;
+            SET @Respuesta = 1;
+            SET @Mensaje = 'Usuario eliminado correctamente.';
+        END;
 
+        COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
         IF XACT_STATE() <> 0
             ROLLBACK TRANSACTION;
 
-        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        DECLARE @ErrorNumber INT = ERROR_NUMBER();
-
-        SET @Mensaje = CONCAT('Error al eliminar usuario: ', @ErrorMessage, ' (Código ', @ErrorNumber, ')');
         SET @Respuesta = 0;
-
-        -- THROW; -- descomentar si deseas que el error se propague al sistema
+        SET @Mensaje = ERROR_MESSAGE();
     END CATCH
-END
-
+END;
 GO
 CREATE PROC [dbo].[sp_ModificarCliente]
 (
@@ -1549,10 +1542,21 @@ BEGIN
             RETURN;
         END;
 
+        -- The client is linked only on an unambiguous match, so that it cannot be deleted later
+        DECLARE @Document VARCHAR(50) = LTRIM(RTRIM(ISNULL(@DocumentoCliente, '')));
+        DECLARE @Name VARCHAR(200) = LTRIM(RTRIM(ISNULL(@NombreCliente, '')));
+        DECLARE @IdCliente INT;
+
+        SELECT @IdCliente = CASE WHEN COUNT(*) = 1 THEN MIN(IdCliente) END
+        FROM CLIENTE
+        WHERE (@Document <> '' AND LTRIM(RTRIM(Documento)) = @Document)
+           OR (@Document = '' AND @Name NOT IN ('', 'Cliente general')
+               AND LTRIM(RTRIM(ISNULL(Documento, ''))) = '' AND LTRIM(RTRIM(NombreCompleto)) = @Name);
+
         INSERT INTO VENTA(IdUsuario, TipoDocumento, NumeroDocumento, DocumentoCliente, NombreCliente,
-                          MontoPago, MontoCambio, MontoTotal, MetodoPago, FechaRegistro)
+                          MontoPago, MontoCambio, MontoTotal, MetodoPago, FechaRegistro, IdCliente)
         VALUES(@IdUsuario, @TipoDocumento, @NumeroDocumento, @DocumentoCliente, @NombreCliente,
-               @MontoPago, @MontoCambio, @MontoTotal, @MetodoPago, GETDATE());
+               @MontoPago, @MontoCambio, @MontoTotal, @MetodoPago, GETDATE(), @IdCliente);
 
         SET @NuevoIdVenta = SCOPE_IDENTITY();
         SET @IdVenta = @NuevoIdVenta;
@@ -1585,7 +1589,6 @@ BEGIN
 
     END CATCH
 END;
-
 GO
 
 CREATE PROCEDURE dbo.usp_AnularVenta

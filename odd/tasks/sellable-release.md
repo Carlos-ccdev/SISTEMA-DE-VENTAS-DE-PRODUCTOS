@@ -36,3 +36,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L8: "si agrega la anulacion de compras con las mismas reglas"
 - L9: T8 (S10) committed in 4b82f7f; independent verification passed on a temporary database; UI not run; 006 not yet applied to DBSISTEMA. Backups taken before 006 are rejected by in-app restore.
 - L10: "si aplica los cambios de la tabla, este es para vender a un unico local ya si hay mas sucursales ya seria otro tipo de sistema"
+- L11: T9 verified, no blockers. Open: sale PDF prints an empty document line for general sales; client deletion does not detect sales because VENTA.IdCliente is never filled (pre-existing).

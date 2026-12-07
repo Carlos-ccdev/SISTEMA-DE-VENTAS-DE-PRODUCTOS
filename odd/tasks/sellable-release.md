@@ -16,7 +16,7 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
 - T3 (S5) delegated: committed, build passed, SQL exercised on a test database, app not run; independent verification pending
 - T4 (S6), T5 (S7): blocked on user rules
-- T6 (S8) delegated: in progress, parallel with T3 (disjoint surfaces)
+- T6 (S8) delegated: script committed, not compiled (no Inno Setup) and not run; licence texts incomplete; verification pending
 
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"

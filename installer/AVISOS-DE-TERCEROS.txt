@@ -1,0 +1,58 @@
+AVISOS DE TERCEROS - Sistema de Ventas
+
+Componentes de terceros distribuidos con la aplicación. Los datos proceden de los
+metadatos (.nuspec) de cada paquete NuGet. Los archivos de licencia o de avisos
+que el paquete incluye se copian en las subcarpetas de esta carpeta.
+
+PDFsharp 1.50.5147
+  Autor: empira Software GmbH
+  Licencia: MIT
+  URL de licencia del paquete: http://www.pdfsharp.net/PDFsharp_License.ashx
+
+HtmlRenderer.Core 1.5.2 y HtmlRenderer.PdfSharp 1.5.2
+  Autor: Arthur Teplitzki
+  Licencia: BSD-3-Clause (https://licenses.nuget.org/BSD-3-Clause)
+  Proyecto: https://codeplexarchive.org/project/HtmlRenderer
+
+AForge 2.2.5, AForge.Video 2.2.5, AForge.Video.DirectShow 2.2.5
+  Autor: AForge.NET
+  Licencia: http://www.aforgenet.com/framework/license.html
+
+ClosedXML 0.95.4
+  Autores: Francois Botha, Aleksei Pankratev, Manuel de Leon, Amir Ghezelbash
+  Licencia: MIT (https://licenses.nuget.org/MIT)
+  Proyecto: https://github.com/ClosedXML/ClosedXML
+
+DocumentFormat.OpenXml 2.7.2
+  Autor: Microsoft
+  Copyright 2017 (c) Microsoft Corporation. All rights reserved.
+  El paquete no muestra una expresión de licencia.
+
+ExcelNumberFormat 1.0.10
+  Autores: ExcelNumberFormat developers
+  Licencia: MIT (https://licenses.nuget.org/MIT)
+  Proyecto: https://github.com/andersnm/ExcelNumberFormat
+
+FontAwesome.Sharp 5.15.3
+  Autores: Awesome Incremented and Contributors
+  Copyright © Awesome Incremented 2015-2020
+  Licencia: Apache-2.0 (https://licenses.nuget.org/Apache-2.0)
+
+Microsoft.Bcl.HashCode 6.0.0, System.Buffers 4.6.1, System.Memory 4.6.3,
+System.Numerics.Vectors 4.6.1, System.Runtime.CompilerServices.Unsafe 6.1.2
+  Autor: Microsoft
+  © Microsoft Corporation. All rights reserved.
+  Licencia: MIT (https://licenses.nuget.org/MIT)
+  Proyecto: https://github.com/dotnet/maintenance-packages
+
+System.Collections.Immutable 10.0.0, System.Formats.Nrbf 10.0.0,
+System.Reflection.Metadata 10.0.0, System.Resources.Extensions 10.0.0
+  Autor: Microsoft
+  © Microsoft Corporation. All rights reserved.
+  Licencia: MIT (https://licenses.nuget.org/MIT)
+  Proyecto: https://dot.net/
+
+System.IO.Packaging 4.0.0
+  Autor: Microsoft
+  © Microsoft Corporation.  All rights reserved.
+  Licencia: ver System.IO.Packaging\dotnet_library_license.txt

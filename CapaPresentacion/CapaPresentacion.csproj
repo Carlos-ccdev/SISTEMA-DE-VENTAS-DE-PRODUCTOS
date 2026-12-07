@@ -261,8 +261,12 @@
     <None Include="app.manifest" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilidades\DocumentSearch.cs" />
+    <Compile Include="Utilidades\GridSearch.cs" />
     <Compile Include="Utilidades\OpcionCombo.cs" />
     <Compile Include="Utilidades\PdfExporter.cs" />
+    <Compile Include="Utilidades\ProductSearch.cs" />
+    <Compile Include="Utilidades\SuggestionList.cs" />
+    <Compile Include="Utilidades\TextMatch.cs" />
     <EmbeddedResource Include="frmCategoria.resx">
       <DependentUpon>frmCategoria.cs</DependentUpon>
     </EmbeddedResource>

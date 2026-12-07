@@ -28,6 +28,7 @@ namespace CapaPresentacion
             _Usuario = oUsuario;
             InitializeComponent();
             SetUpLayout();
+            productSearch = SetUpProductSearch();
         }
 
         public frmVentas(string metodoPago = null)
@@ -35,11 +36,23 @@ namespace CapaPresentacion
             InitializeComponent();
             _MetodoPago = metodoPago;
             SetUpLayout();
+            productSearch = SetUpProductSearch();
         }
 
         // ============================
         // LOAD
         // ============================
+
+        private ProductSearch productSearch;
+
+        private ProductSearch SetUpProductSearch()
+        {
+            return new ProductSearch(txtcodproducto, product =>
+            {
+                txtcodproducto.BackColor = Color.Honeydew;
+                CargarProductoSeleccionado(product);
+            });
+        }
 
         private void SetUpLayout()
         {
@@ -139,6 +152,12 @@ namespace CapaPresentacion
             try
             {
                 if (e.KeyData != Keys.Enter) return;
+
+                if (productSearch.TryPickSelected())
+                {
+                    e.SuppressKeyPress = true;
+                    return;
+                }
 
                 Producto oProducto = new CN__Producto()
                     .Listar()

@@ -359,7 +359,6 @@
             this.txtbusqueda.Name = "txtbusqueda";
             this.txtbusqueda.Size = new System.Drawing.Size(201, 22);
             this.txtbusqueda.TabIndex = 239;
-            this.txtbusqueda.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtbusqueda_KeyPress);
             // 
             // cbobusqueda
             // 

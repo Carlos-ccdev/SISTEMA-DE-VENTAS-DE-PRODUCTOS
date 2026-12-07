@@ -16,9 +16,12 @@ namespace CapaPresentacion
 {
     public partial class frmClientes : Form
     {
+        private readonly GridSearch gridSearch;
+
         public frmClientes()
         {
             InitializeComponent();
+            gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             SetUpLayout();
         }
 
@@ -233,19 +236,7 @@ namespace CapaPresentacion
 
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            string columnaFiltro = ((OpcionCombo)cbobusqueda.SelectedItem).Valor.ToString();
-
-            if (dgvdata.Rows.Count > 0)
-            {
-                foreach (DataGridViewRow row in dgvdata.Rows)
-                {
-
-                    if (row.Cells[columnaFiltro].Value.ToString().Trim().ToUpper().Contains(txtbusqueda.Text.Trim().ToUpper()))
-                        row.Visible = true;
-                    else
-                        row.Visible = false;
-                }
-            }
+            gridSearch.Apply(true);
         }
 
         private void btnlimpiarbuscador_Click(object sender, EventArgs e)

@@ -22,9 +22,12 @@ namespace CapaPresentacion
 
         private FormLayout layout;
 
+        private readonly GridSearch gridSearch;
+
         public frmReporteCompras()
         {
             InitializeComponent();
+            gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata, UpdateTotals);
             SetUpLayout();
         }
 
@@ -68,6 +71,10 @@ namespace CapaPresentacion
 
         private void UpdateTotals()
         {
+            // The column list fires its first change before the label exists
+            if (totalsLabel == null)
+                return;
+
             // The supplier is part of the key because different suppliers can share a document number
             ReportTotals.Show(totalsLabel, dgvdata, "TipoDocumento", "NumeroDocumento", "DocumentoProveedor");
         }
@@ -113,6 +120,7 @@ namespace CapaPresentacion
 
             }
 
+            gridSearch.Apply();
             UpdateTotals();
 
             
@@ -161,21 +169,7 @@ namespace CapaPresentacion
 
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            string columnaFiltro = ((OpcionCombo)cbobusqueda.SelectedItem).Valor.ToString();
-
-            if (dgvdata.Rows.Count > 0)
-            {
-                foreach (DataGridViewRow row in dgvdata.Rows)
-                {
-
-                    if (row.Cells[columnaFiltro].Value.ToString().Trim().ToUpper().Contains(txtbusqueda.Text.Trim().ToUpper()))
-                        row.Visible = true;
-                    else
-                        row.Visible = false;
-                }
-            }
-
-            UpdateTotals();
+            gridSearch.Apply(true);
         }
 
         private void btnlimpiarbuscador_Click(object sender, EventArgs e)
@@ -187,15 +181,6 @@ namespace CapaPresentacion
             }
 
             UpdateTotals();
-        }
-
-        private void txtbusqueda_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            // Letters, digits, control keys, spaces and the punctuation used in names and dates
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar) && " /-.,'&()".IndexOf(e.KeyChar) < 0)
-            {
-                e.Handled = true; // Bloquea el carácter no permitido
-            }
         }
     }
 }

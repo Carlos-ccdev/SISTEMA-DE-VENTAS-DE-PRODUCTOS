@@ -13,14 +13,18 @@ namespace CapaPresentacion
 {
     public partial class frmDetallePago : Form
     {
+        private readonly GridSearch gridSearch;
+
         public frmDetallePago()
         {
             InitializeComponent();
+            gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             SetUpLayout();
             this.Load += frmDetallePago_Load;
 
             search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
                 LoadPayment, () => dgvdata.Rows.Clear()) { IsActive = SearchesByNumber };
+            gridSearch.HandlesEnter = () => !SearchesByNumber();
         }
 
         private readonly DocumentSearch search;
@@ -71,6 +75,8 @@ namespace CapaPresentacion
 
             foreach (ReportePago rp in lista)
                 AddRow(rp);
+
+            gridSearch.Apply();
         }
 
         private void AddRow(ReportePago rp)
@@ -131,13 +137,7 @@ namespace CapaPresentacion
                 return;
             }
 
-            string columnaFiltro = ((OpcionCombo)cbobusqueda.SelectedItem).Valor.ToString();
-
-            foreach (DataGridViewRow row in dgvdata.Rows)
-            {
-                string value = row.Cells[columnaFiltro].Value?.ToString() ?? "";
-                row.Visible = value.Trim().ToUpper().Contains(txtbusqueda.Text.Trim().ToUpper());
-            }
+            gridSearch.Apply(true);
 
             if (!dgvdata.Rows.Cast<DataGridViewRow>().Any(r => r.Visible))
                 MessageBox.Show("No se encontraron resultados en la lista", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);

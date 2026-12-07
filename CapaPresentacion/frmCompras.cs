@@ -24,6 +24,21 @@ namespace CapaPresentacion
             _Usuario = oUsuario;
             InitializeComponent();
             SetUpLayout();
+            productSearch = SetUpProductSearch();
+        }
+
+        private ProductSearch productSearch;
+
+        private ProductSearch SetUpProductSearch()
+        {
+            return new ProductSearch(txtcodproducto, product =>
+            {
+                txtcodproducto.Text = product.Codigo;
+                txtcodproducto.BackColor = Color.Honeydew;
+                txtidproducto.Text = product.IdProducto.ToString();
+                txtproducto.Text = product.Nombre;
+                txtpreciocompra.Select();
+            });
         }
 
         private void SetUpLayout()
@@ -94,6 +109,12 @@ namespace CapaPresentacion
         private void txtcodproducto_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyData == Keys.Enter) {
+
+                if (productSearch.TryPickSelected())
+                {
+                    e.SuppressKeyPress = true;
+                    return;
+                }
 
                 Producto oProducto = new CN__Producto().Listar().Where(p => p.Codigo == txtcodproducto.Text && p.Estado == true).FirstOrDefault();
 

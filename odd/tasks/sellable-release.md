@@ -15,8 +15,8 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
 - T3 (S5) delegated: committed, build passed, SQL exercised on a test database, app not run; verifier blocker (old-schema restore accepted) fixed, query rechecked; UI restore not run
-- T4 (S6) delegated: committed, build and SQL tests passed, app not run; verification pending
-- T5 (S7) delegated: committed, same evidence as T4; verification pending
+- T4 (S6) delegated: committed, build and SQL tests passed, app not run; independent verification passed on a temporary database; UI not run
+- T5 (S7) delegated: committed, same evidence as T4; independent verification passed on a temporary database; UI not run
 verifier blocker (database check always failed) fixed, exit codes rechecked with sqlcmd
 
 ## Log
@@ -25,3 +25,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L3: "continua con solucionar los bloqueantes que faltan no olvides tu rol orquestador". Assumption: the installer requires SQL Server already present and does not download it.
 - L4: Internal sale codes, no tax integration. User approved "Nota de venta" with the proposed layout (0247409). PDF rendering not checked.
 - L5: "si haz la anulacion de la venta para que sea uso diario y lo de cierre de caja tmabien si se puede usa sub agente no olvides tu rol orquestador"
+- L6: Verifier advisories: first closing includes all history; "1,500" read as 1.50 (not run); deleting a user with closings or voids shows a raw FK error; installer does not ship 005; refunds after a closing show as shortage. Applying 005 to DBSISTEMA awaits the user.

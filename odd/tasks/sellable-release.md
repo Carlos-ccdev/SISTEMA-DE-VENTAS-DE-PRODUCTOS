@@ -23,6 +23,8 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 
 - S10: Void a whole purchase with the same rules as S6 (administrator only, mandatory reason, marked and never deleted, excluded from totals and marked in reports, detail, search, PDF, Excel). Stock is subtracted; rejected entirely if any product lacks that stock. Assumption: product purchase and sale prices are not reverted.
 
+- S11: Single-location product. Client name required; document optional (when filled: digits, optionally a hyphen complement like 1234567-1A); phone optional (digits only, 7 to 15); email optional (when filled, valid). Empty values never count as duplicates. Sales can be made to a generic "Cliente general" without registering a client. Existing records are not rewritten and stay editable.
+
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
@@ -33,3 +35,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L7: "si aplica el plan con subagentes no olvides tu rol orquestador"
 - L8: "si agrega la anulacion de compras con las mismas reglas"
 - L9: T8 (S10) committed in 4b82f7f; independent verification passed on a temporary database; UI not run; 006 not yet applied to DBSISTEMA. Backups taken before 006 are rejected by in-app restore.
+- L10: "si aplica los cambios de la tabla, este es para vender a un unico local ya si hay mas sucursales ya seria otro tipo de sistema"

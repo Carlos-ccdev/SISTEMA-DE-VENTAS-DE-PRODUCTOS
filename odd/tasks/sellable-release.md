@@ -14,7 +14,7 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 ## Tasks
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
-- T3 (S5) delegated: in progress
+- T3 (S5) delegated: committed, build passed, SQL exercised on a test database, app not run; independent verification pending
 - T4 (S6), T5 (S7): blocked on user rules
 - T6 (S8) delegated: in progress, parallel with T3 (disjoint surfaces)
 

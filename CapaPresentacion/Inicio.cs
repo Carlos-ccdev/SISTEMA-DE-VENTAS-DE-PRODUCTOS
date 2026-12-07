@@ -49,6 +49,17 @@ namespace CapaPresentacion
             lblbusiness.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             paneltoptitulo.Controls.Add(lblbusiness);
             lblbusiness.BringToFront();
+
+            // Inside the administrator menu, so only users with that permission reach it
+            IconMenuItem submenurespaldo = new IconMenuItem { Name = "submenurespaldo", Text = "Respaldo", IconChar = IconChar.None };
+            submenurespaldo.Click += submenurespaldo_Click;
+            menuusuarios.DropDownItems.Add(submenurespaldo);
+        }
+
+        private void submenurespaldo_Click(object sender, EventArgs e)
+        {
+            using (BackupDialog dialog = new BackupDialog())
+                dialog.ShowDialog(this);
         }
 
         private void Inicio_Load(object sender, EventArgs e)

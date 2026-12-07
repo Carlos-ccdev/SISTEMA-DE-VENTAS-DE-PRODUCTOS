@@ -8,7 +8,6 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -53,8 +52,9 @@ namespace CapaPresentacion
 
         private void frmUsuarios_Load(object sender, EventArgs e)
         {
-            // Matches the NombreCompleto column size
-            txtnombrecompleto.MaxLength = 50;
+            txtdocumento.MaxLength = InputRules.ShortText;
+            txtnombrecompleto.MaxLength = InputRules.ShortText;
+            txtcorreo.MaxLength = InputRules.ShortText;
 
             cboestado.Items.Add(new OpcionCombo() { Valor = 1 , Texto = "Activo" });
             cboestado.Items.Add(new OpcionCombo() { Valor = 0 , Texto = "No Activo" });
@@ -103,11 +103,6 @@ namespace CapaPresentacion
 
         private void btnguardar_Click(object sender, EventArgs e)
         {
-            if (!EsCorreoValido(txtcorreo.Text))
-            {
-                MessageBox.Show("Correo electrónico no válido."/*,"Error", MessageBoxButtons.OK, MessageBoxIcon.Warning*/);
-                return;
-            }
             if (txtclave.Text != txtconfirmarclave.Text)
             {
                 MessageBox.Show("Las contraseñas no coinciden.");
@@ -135,7 +130,7 @@ namespace CapaPresentacion
                 if (idusuariogenerado != 0)
                 {
 
-                    dgvdata.Rows.Add(new object[] {"",idusuariogenerado,txtdocumento.Text,txtnombrecompleto.Text,txtcorreo.Text,"",
+                    dgvdata.Rows.Add(new object[] {"",idusuariogenerado,objusuario.Documento,objusuario.NombreCompleto,objusuario.Correo,"",
                 ((OpcionCombo)cborol.SelectedItem).Valor.ToString(),
                 ((OpcionCombo)cborol.SelectedItem).Texto.ToString(),
                 ((OpcionCombo)cboestado.SelectedItem).Valor.ToString(),
@@ -158,9 +153,9 @@ namespace CapaPresentacion
                 {
                     DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
-                    row.Cells["Documento"].Value = txtdocumento.Text;
-                    row.Cells["NombreCompleto"].Value = txtnombrecompleto.Text;
-                    row.Cells["Correo"].Value = txtcorreo.Text;
+                    row.Cells["Documento"].Value = objusuario.Documento;
+                    row.Cells["NombreCompleto"].Value = objusuario.NombreCompleto;
+                    row.Cells["Correo"].Value = objusuario.Correo;
                     row.Cells["IdRol"].Value = ((OpcionCombo)cborol.SelectedItem).Valor.ToString();
                     row.Cells["Rol"].Value = ((OpcionCombo)cborol.SelectedItem).Texto.ToString();
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
@@ -338,13 +333,6 @@ namespace CapaPresentacion
         {
             // Passwords accept any character, including symbols
         }
-        internal static bool EsCorreoValido(string correo)
-        {
-            string patron = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
-            return Regex.IsMatch(correo, patron);
-        }
-
-        
     }
 
     // How a control follows the extra space of its form

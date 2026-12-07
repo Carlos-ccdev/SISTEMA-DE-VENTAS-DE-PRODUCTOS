@@ -18,51 +18,50 @@ namespace CapaNegocio
             return objcd_Categoria.Listar();
         }
 
+        // Normalizes the description and returns what is wrong with it
+        private string Validate(Categoria obj)
+        {
+            obj.Descripcion = CN_Texto.Code(obj.Descripcion);
+
+            if (obj.Descripcion.Length == 0)
+                return "Es necesario la descripcion de la Categoria\n";
+
+            string mensaje = InputRules.TooLong(obj.Descripcion, InputRules.ShortText, "La descripción");
+
+            List<Categoria> records = Listar();
+            string descripcion = obj.Descripcion;
+            mensaje += InputRules.Unique(ref descripcion,
+                records.FirstOrDefault(x => x.IdCategoria == obj.IdCategoria)?.Descripcion,
+                records.Where(x => x.IdCategoria != obj.IdCategoria).Select(x => x.Descripcion),
+                "Ya existe una categoría con esa descripción\n");
+            obj.Descripcion = descripcion;
+
+            return mensaje;
+        }
+
         public int Registrar(Categoria obj, out string Mensaje)
         {
-            Mensaje = string.Empty;
-
-
-            if (obj.Descripcion == "")
-            {
-                Mensaje += "Es necesario la descripcion de la Categoria\n";
-            }
+            Mensaje = Validate(obj);
 
             if (Mensaje != string.Empty)
             {
                 return 0;
             }
-            else
-            {
-                return objcd_Categoria.Registrar(obj, out Mensaje);
-            }
 
-
+            return objcd_Categoria.Registrar(obj, out Mensaje);
         }
-
 
         public bool Editar(Categoria obj, out string Mensaje)
         {
-
-            Mensaje = string.Empty;
-
-            if (obj.Descripcion == "")
-            {
-                Mensaje += "Es necesario la descripcion de la Categoria\n";
-            }
+            Mensaje = Validate(obj);
 
             if (Mensaje != string.Empty)
             {
                 return false;
             }
-            else
-            {
-                return objcd_Categoria.Editar(obj, out Mensaje);
-            }
 
-
+            return objcd_Categoria.Editar(obj, out Mensaje);
         }
-
 
         public bool Eliminar(Categoria obj, out string Mensaje)
         {

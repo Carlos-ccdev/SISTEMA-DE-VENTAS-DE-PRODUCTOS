@@ -32,6 +32,8 @@ namespace CapaPresentacion
 
         private void frmRol_Load(object sender, EventArgs e)
         {
+            txtdescripcion.MaxLength = InputRules.ShortText;
+
 
             // Cargar los roles en el DataGridView
             CargarRoles();
@@ -79,7 +81,7 @@ namespace CapaPresentacion
                 if (idrolGenerado != 0)
                 {
                     dgvdata.Rows.Add(new object[] {
-                        "", idrolGenerado, txtdescripcion.Text,
+                        "", idrolGenerado, objRol.Descripcion,
                        
                     });
 
@@ -98,7 +100,7 @@ namespace CapaPresentacion
                 {
                     DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
-                    row.Cells["Descripcion"].Value = txtdescripcion.Text;
+                    row.Cells["Descripcion"].Value = objRol.Descripcion;
                    
 
                     Limpiar();

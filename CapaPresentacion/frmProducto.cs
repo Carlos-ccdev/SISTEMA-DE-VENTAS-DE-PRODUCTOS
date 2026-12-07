@@ -21,6 +21,10 @@ namespace CapaPresentacion
         public frmProducto()
         {
             InitializeComponent();
+            // Same lengths as the parameters of the product procedures
+            txtcodigo.MaxLength = CN__Producto.CodeLength;
+            txtnombre.MaxLength = CN__Producto.NameLength;
+            txtdescripcion.MaxLength = CN__Producto.DescriptionLength;
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             SetUpLayout();
         }
@@ -48,7 +52,7 @@ namespace CapaPresentacion
             }
             cbocategoria.DisplayMember = "Texto";
             cbocategoria.ValueMember = "Valor";
-            cbocategoria.SelectedIndex = 0;
+            SelectFirstCategory();
 
 
             foreach (DataGridViewColumn columna in dgvdata.Columns)
@@ -87,6 +91,21 @@ namespace CapaPresentacion
                 });
             }
 
+            if (cbocategoria.Items.Count == 0)
+                WarnNoCategories();
+
+        }
+
+        private void SelectFirstCategory()
+        {
+            if (cbocategoria.Items.Count > 0)
+                cbocategoria.SelectedIndex = 0;
+        }
+
+        private static void WarnNoCategories()
+        {
+            MessageBox.Show("No hay categorías registradas. Registre una categoría antes de guardar productos.",
+                "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
         }
 
         private bool ValidarFormulario()
@@ -115,6 +134,12 @@ namespace CapaPresentacion
 
         private void btnguardar_Click(object sender, EventArgs e)
         {
+            if (cbocategoria.SelectedItem == null)
+            {
+                WarnNoCategories();
+                return;
+            }
+
             if (!ValidarFormulario())
                 return;
              
@@ -140,9 +165,9 @@ namespace CapaPresentacion
                     dgvdata.Rows.Add(new object[] {
                         "",
                        idgenerado,
-                       txtcodigo.Text,
-                       txtnombre.Text,
-                       txtdescripcion.Text,
+                       obj.Codigo,
+                       obj.Nombre,
+                       obj.Descripcion,
                        ((OpcionCombo)cbocategoria.SelectedItem).Valor.ToString(),
                        ((OpcionCombo)cbocategoria.SelectedItem).Texto.ToString(),
                        "0",
@@ -169,9 +194,9 @@ namespace CapaPresentacion
                 {
                     DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
-                    row.Cells["Codigo"].Value = txtcodigo.Text;
-                    row.Cells["Nombre"].Value = txtnombre.Text;
-                    row.Cells["Descripcion"].Value = txtdescripcion.Text;
+                    row.Cells["Codigo"].Value = obj.Codigo;
+                    row.Cells["Nombre"].Value = obj.Nombre;
+                    row.Cells["Descripcion"].Value = obj.Descripcion;
                     row.Cells["IdCategoria"].Value = ((OpcionCombo)cbocategoria.SelectedItem).Valor.ToString();
                     row.Cells["Categoria"].Value = ((OpcionCombo)cbocategoria.SelectedItem).Texto.ToString();
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
@@ -198,7 +223,7 @@ namespace CapaPresentacion
             txtcodigo.Text = "";
             txtnombre.Text = "";
             txtdescripcion.Text = "";
-            cbocategoria.SelectedIndex = 0;
+            SelectFirstCategory();
             cboestado.SelectedIndex = 0;
 
             txtcodigo.Select();
@@ -390,11 +415,7 @@ namespace CapaPresentacion
 
         private void txtcodigo_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir solo números y teclas de control (como borrar)
-            if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
-            {
-                e.Handled = true;
-            }
+            // Codes may contain letters: no characters are blocked.
         }
     }
 }

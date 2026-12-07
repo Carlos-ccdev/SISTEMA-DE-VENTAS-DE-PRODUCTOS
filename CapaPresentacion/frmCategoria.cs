@@ -32,6 +32,8 @@ namespace CapaPresentacion
 
         private void frmCategoria_Load(object sender, EventArgs e)
         {
+            txtdescripcion.MaxLength = InputRules.ShortText;
+
             cboestado.Items.Add(new OpcionCombo() { Valor = 1, Texto = "Activo" });
             cboestado.Items.Add(new OpcionCombo() { Valor = 0, Texto = "No Activo" });
             cboestado.DisplayMember = "Texto";
@@ -86,7 +88,7 @@ namespace CapaPresentacion
                 if (idgenerado != 0)
                 {
 
-                    dgvdata.Rows.Add(new object[] {"",idgenerado,txtdescripcion.Text,
+                    dgvdata.Rows.Add(new object[] {"",idgenerado,obj.Descripcion,
                         ((OpcionCombo)cboestado.SelectedItem).Valor.ToString(),
                         ((OpcionCombo)cboestado.SelectedItem).Texto.ToString()
                     });
@@ -108,7 +110,7 @@ namespace CapaPresentacion
                 {
                     DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
-                    row.Cells["Descripcion"].Value = txtdescripcion.Text;
+                    row.Cells["Descripcion"].Value = obj.Descripcion;
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
                     row.Cells["Estado"].Value = ((OpcionCombo)cboestado.SelectedItem).Texto.ToString();
                     Limpiar();

@@ -23,11 +23,13 @@ namespace CapaPresentacion
         {
             _Usuario = oUsuario;
             InitializeComponent();
+            txtcantidad = quantityBox = QuantityBox.Replace(txtcantidad);
             SetUpLayout();
             productSearch = SetUpProductSearch();
         }
 
         private ProductSearch productSearch;
+        private QuantityBox quantityBox;
 
         private ProductSearch SetUpProductSearch()
         {
@@ -116,7 +118,7 @@ namespace CapaPresentacion
                     return;
                 }
 
-                Producto oProducto = new CN__Producto().Listar().Where(p => p.Codigo == txtcodproducto.Text && p.Estado == true).FirstOrDefault();
+                Producto oProducto = new CN__Producto().Listar().Where(p => p.Estado && CN_Texto.Code(p.Codigo) == CN_Texto.Code(txtcodproducto.Text)).FirstOrDefault();
 
                 if (oProducto != null)
                 {
@@ -137,41 +139,22 @@ namespace CapaPresentacion
 
         private void btnagregarproducto_Click(object sender, EventArgs e)
         {
-            decimal preciocompra = 0;
-
-            decimal precioventa = 0;
-            bool producto_existe = false;
+            decimal preciocompra;
+            decimal precioventa;
 
             if (int.Parse(txtidproducto.Text) == 0)
             {
                 MessageBox.Show("Debe seleccionar un producto", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
-            if (txtcantidad.Value <= 0)
-            {
-                MessageBox.Show("La cantidad debe ser mayor a cero", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                return;
-            }
 
+            int cantidad;
+            if (!quantityBox.TryGet(out cantidad))
+                return;
 
-            if (!decimal.TryParse(txtpreciocompra.Text, out preciocompra))
-            {
-                MessageBox.Show("Precio Compra - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                txtpreciocompra.Select();
+            if (!TryPrice(txtpreciocompra, "Precio Compra", out preciocompra) ||
+                !TryPrice(txtprecioventa, "Precio Venta", out precioventa))
                 return;
-            }
-
-            if (!decimal.TryParse(txtprecioventa.Text, out precioventa))
-            {
-                MessageBox.Show("Precio Venta - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                txtprecioventa.Select();
-                return;
-            }
-            if (preciocompra <= 0 || precioventa <= 0)
-            {
-                MessageBox.Show("Los precios deben ser mayores a 0", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                return;
-            }
 
             if (precioventa < preciocompra)
             {
@@ -188,29 +171,44 @@ namespace CapaPresentacion
             {
                 if (fila.Cells["IdProducto"].Value.ToString() == txtidproducto.Text)
                 {
-                    producto_existe = true;
-                    break;
+                    MessageBox.Show("El producto ya está en la lista. Quítelo para cambiar la cantidad o los precios.",
+                        "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    return;
                 }
             }
 
-            if (!producto_existe) {
-
-                dgvdata.Rows.Add(new object[] {
-                    txtidproducto.Text,
-                    txtproducto.Text,
-                    preciocompra.ToString("0.00"),
-                    precioventa.ToString("0.00"),
-                    txtcantidad.Value.ToString(),
-                    (txtcantidad.Value * preciocompra).ToString("0.00")
-
-                });
-
-                calcularTotal();
-                limpiarProducto();
-                txtcodproducto.Select();
-
+            // Prices have at most 2 decimals and quantities are whole, so the subtotal is exact
+            decimal subtotal = cantidad * preciocompra;
+            if (Convert.ToDecimal(txttotalpagar.Text.Length == 0 ? "0" : txttotalpagar.Text) + subtotal > CN_Venta.MaxAmount)
+            {
+                MessageBox.Show("El total de la compra supera el máximo permitido (" + CN_Venta.MaxAmount.ToString("0.00") + ").",
+                    "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
             }
-            
+
+            dgvdata.Rows.Add(new object[] {
+                txtidproducto.Text,
+                txtproducto.Text,
+                preciocompra.ToString("0.00"),
+                precioventa.ToString("0.00"),
+                cantidad.ToString(),
+                subtotal.ToString("0.00")
+            });
+
+            calcularTotal();
+            limpiarProducto();
+            txtcodproducto.Select();
+        }
+
+        private bool TryPrice(TextBox box, string name, out decimal price)
+        {
+            if (Amount.TryParse(box.Text, out price) && price > 0)
+                return true;
+
+            MessageBox.Show(name + " - Ingrese un monto entre 0.01 y " + CN_Venta.MaxAmount.ToString("0.00") +
+                ", con máximo 2 decimales y sin separador de miles.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            box.Select();
+            return false;
         }
 
         private void limpiarProducto()
@@ -221,7 +219,7 @@ namespace CapaPresentacion
             txtproducto.Text = "";
             txtpreciocompra.Text = "";
             txtprecioventa.Text = "";
-            txtcantidad.Value = 1;
+            quantityBox.Reset();
         }
 
         private void calcularTotal()
@@ -272,51 +270,12 @@ namespace CapaPresentacion
 
         private void txtpreciocompra_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (Char.IsDigit(e.KeyChar))
-            {
-                e.Handled = false;
-            }
-            else {
-                if (txtpreciocompra.Text.Trim().Length == 0 && e.KeyChar.ToString() == ".")
-                {
-                    e.Handled = true;
-                }
-                else {
-                    if (Char.IsControl(e.KeyChar) || e.KeyChar.ToString() == ".")
-                    {
-                        e.Handled = false;
-                    }
-                    else {
-                        e.Handled = true;
-                    }
-                }
-            }
+            e.Handled = !Amount.IsAllowedKey(e.KeyChar);
         }
 
         private void txtprecioventa_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (Char.IsDigit(e.KeyChar))
-            {
-                e.Handled = false;
-            }
-            else
-            {
-                if (txtprecioventa.Text.Trim().Length == 0 && e.KeyChar.ToString() == ".")
-                {
-                    e.Handled = true;
-                }
-                else
-                {
-                    if (Char.IsControl(e.KeyChar) || e.KeyChar.ToString() == ".")
-                    {
-                        e.Handled = false;
-                    }
-                    else
-                    {
-                        e.Handled = true;
-                    }
-                }
-            }
+            e.Handled = !Amount.IsAllowedKey(e.KeyChar);
         }
 
         private void btnregistrar_Click(object sender, EventArgs e)

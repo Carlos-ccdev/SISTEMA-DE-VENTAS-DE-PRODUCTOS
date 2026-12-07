@@ -158,7 +158,7 @@ namespace CapaPresentacion
 
             Button cancel = new Button() { Text = "Cancelar", Location = new Point(670, 340), Size = new Size(120, 44), TabIndex = 2, DialogResult = DialogResult.Cancel };
 
-            txtTransactionNumber.TextChanged += (s, e) => btncrearventa.Enabled = txtTransactionNumber.Text.Trim().Length > 0;
+            txtTransactionNumber.TextChanged += (s, e) => btncrearventa.Enabled = CN_Texto.Code(txtTransactionNumber.Text).Length > 0;
             Controls.AddRange(new Control[] { instructions, txtTransactionNumber, cancel });
             AcceptButton = btncrearventa;
             CancelButton = cancel;
@@ -299,7 +299,7 @@ namespace CapaPresentacion
         // Confirms the charge; only reachable in charge mode
         private void btncrearventa_Click(object sender, EventArgs e)
         {
-            TransactionNumber = txtTransactionNumber.Text.Trim();
+            TransactionNumber = CN_Texto.Code(txtTransactionNumber.Text);
             PagoExitoso = true;
             DialogResult = DialogResult.OK;
         }

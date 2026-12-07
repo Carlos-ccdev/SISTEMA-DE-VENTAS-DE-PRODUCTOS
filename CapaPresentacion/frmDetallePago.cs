@@ -91,6 +91,12 @@ namespace CapaPresentacion
 
         private void btnbuscarreporte_Click(object sender, EventArgs e)
         {
+            if (txtfechainicio.Value.Date > txtfechafin.Value.Date)
+            {
+                MessageBox.Show("La fecha de inicio no puede ser posterior a la fecha fin.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
             // The first option means no filter
             string paymentMethod = cbometodopago.SelectedIndex > 0 ? cbometodopago.Text : "";
             List<ReportePago> lista = new List<ReportePago>();

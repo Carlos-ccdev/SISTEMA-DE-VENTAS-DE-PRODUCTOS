@@ -14,6 +14,9 @@ namespace CapaNegocio
     {
         private CD_Venta objcd_venta = new CD_Venta();
 
+        // Largest value of the DECIMAL(10,2) money columns
+        public const decimal MaxAmount = 99999999.99m;
+
         public bool RestarStock(int idproducto, int cantidad) {
             return objcd_venta.RestarStock(idproducto, cantidad);
         }
@@ -55,6 +58,32 @@ namespace CapaNegocio
 
         public bool Registrar(Venta obj, DataTable DetalleVenta, out string Mensaje)
         {
+            decimal total = 0;
+            foreach (DataRow line in DetalleVenta.Rows)
+            {
+                decimal price = line.Field<decimal>("PrecioVenta");
+                int quantity = line.Field<int>("Cantidad");
+                decimal subtotal = line.Field<decimal>("SubTotal");
+
+                if (price < 0.01m || price > MaxAmount || decimal.Round(price, 2) != price ||
+                    quantity <= 0 || subtotal != price * quantity)
+                {
+                    Mensaje = "Hay un producto con precio, cantidad o subtotal no válido.";
+                    return false;
+                }
+
+                total += subtotal;
+            }
+
+            if (total <= 0 || total > MaxAmount || obj.MontoTotal != total)
+            {
+                Mensaje = "El total de la venta no es válido.";
+                return false;
+            }
+
+            if (obj.NumeroTransaccion != null)
+                obj.NumeroTransaccion = CN_Texto.Code(obj.NumeroTransaccion);
+
             return objcd_venta.Registrar(obj, DetalleVenta, out Mensaje);
         }
 

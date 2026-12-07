@@ -8,7 +8,6 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -33,6 +32,11 @@ namespace CapaPresentacion
 
         private void frmProveedores_Load(object sender, EventArgs e)
         {
+            txtdocumento.MaxLength = InputRules.ShortText;
+            txtrazonsocial.MaxLength = InputRules.ShortText;
+            txtcorreo.MaxLength = InputRules.ShortText;
+            txttelefono.MaxLength = InputRules.ShortText;
+
 
             cboestado.Items.Add(new OpcionCombo() { Valor = 1, Texto = "Activo" });
             cboestado.Items.Add(new OpcionCombo() { Valor = 0, Texto = "No Activo" });
@@ -85,7 +89,7 @@ namespace CapaPresentacion
                 if (idgenerado != 0)
                 {
 
-                    dgvdata.Rows.Add(new object[] {"",idgenerado,txtdocumento.Text,txtrazonsocial.Text,txtcorreo.Text,txttelefono.Text,
+                    dgvdata.Rows.Add(new object[] {"",idgenerado,obj.Documento,obj.RazonSocial,obj.Correo,obj.Telefono,
                         ((OpcionCombo)cboestado.SelectedItem).Valor.ToString(),
                         ((OpcionCombo)cboestado.SelectedItem).Texto.ToString()
                     });
@@ -107,10 +111,10 @@ namespace CapaPresentacion
                 {
                     DataGridViewRow row = FindRowById(txtid.Text);
                     row.Cells["Id"].Value = txtid.Text;
-                    row.Cells["Documento"].Value = txtdocumento.Text;
-                    row.Cells["RazonSocial"].Value = txtrazonsocial.Text;
-                    row.Cells["Correo"].Value = txtcorreo.Text;
-                    row.Cells["Telefono"].Value = txttelefono.Text;
+                    row.Cells["Documento"].Value = obj.Documento;
+                    row.Cells["RazonSocial"].Value = obj.RazonSocial;
+                    row.Cells["Correo"].Value = obj.Correo;
+                    row.Cells["Telefono"].Value = obj.Telefono;
                     row.Cells["EstadoValor"].Value = ((OpcionCombo)cboestado.SelectedItem).Valor.ToString();
                     row.Cells["Estado"].Value = ((OpcionCombo)cboestado.SelectedItem).Texto.ToString();
                     Limpiar();
@@ -270,12 +274,6 @@ namespace CapaPresentacion
             {
                 e.Handled = true;
             }
-        }
-
-        private bool EsCorreoValido(string correo)
-        {
-            string patron = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
-            return Regex.IsMatch(correo, patron);
         }
 
         private void txtcorreo_Leave(object sender, EventArgs e)

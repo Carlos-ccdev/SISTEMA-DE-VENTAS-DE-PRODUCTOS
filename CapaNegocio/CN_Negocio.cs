@@ -22,22 +22,30 @@ namespace CapaNegocio
 
         public bool GuardarDatos(Negocio obj, out string Mensaje)
         {
+            obj.Nombre = CN_Texto.Clean(obj.Nombre);
+            obj.RUC = CN_Texto.Code(obj.RUC);
+            obj.Direccion = CN_Texto.Clean(obj.Direccion);
+
             Mensaje = string.Empty;
 
-            if (obj.Nombre == "")
+            if (obj.Nombre.Length == 0)
             {
                 Mensaje += "Es necesario el nombre\n";
             }
 
-            if (obj.RUC == "")
+            if (obj.RUC.Length == 0)
             {
                 Mensaje += "Es necesario el numero de RUC\n";
             }
 
-            if (obj.Direccion == "")
+            if (obj.Direccion.Length == 0)
             {
                 Mensaje += "Es necesario la direccion\n";
             }
+
+            Mensaje += InputRules.TooLong(obj.Nombre, InputRules.BusinessName, "El nombre");
+            Mensaje += InputRules.TooLong(obj.RUC, InputRules.BusinessName, "El RUC");
+            Mensaje += InputRules.TooLong(obj.Direccion, InputRules.Address, "La dirección");
 
             if (Mensaje != string.Empty)
             {

@@ -81,6 +81,12 @@ namespace CapaPresentacion
 
         private void btnbuscarresultado_Click(object sender, EventArgs e)
         {
+            if (txtfechainicio.Value.Date > txtfechafin.Value.Date)
+            {
+                MessageBox.Show("La fecha de inicio no puede ser posterior a la fecha fin.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
             int idproveedor = Convert.ToInt32(((OpcionCombo)cboproveedor.SelectedItem).Valor.ToString());
 
             List<ReporteCompra> lista = new List<ReporteCompra>();

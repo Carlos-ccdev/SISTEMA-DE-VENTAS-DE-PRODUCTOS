@@ -8,6 +8,45 @@ using CapaDatos;
 using CapaEntidad;
 namespace CapaNegocio
 {
+    // Input rules shared by the maintenance screens and their business classes
+    public static class InputRules
+    {
+        // Each limit is the smaller of the column size and the procedure parameter
+        public const int ShortText = 50;
+        public const int ClientPhone = 20;
+        public const int BusinessName = 60; // also the RUC
+        public const int Address = 150;
+
+        internal static string TooLong(string value, int max, string field) =>
+            value.Length > max ? field + " admite como máximo " + max + " caracteres\n" : string.Empty;
+
+        internal static string Email(string value) =>
+            System.Text.RegularExpressions.Regex.IsMatch(value, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\z")
+                ? string.Empty
+                : "Correo electrónico no válido\n";
+
+        // A document the record already had is accepted, so older rows stay editable
+        internal static string Document(string value, string stored, string field) =>
+            value.All(char.IsLetterOrDigit) || value == CN_Texto.Code(stored)
+                ? string.Empty
+                : field + " solo admite letras y números\n";
+
+        // Duplicates ignore case and outer spaces. When older rows already collide, a record that
+        // keeps its own value gets it back exactly as stored, so it can still be saved.
+        internal static string Unique(ref string value, string stored, IEnumerable<string> others, string message)
+        {
+            string key = CN_Texto.Code(value);
+            if (!others.Any(other => CN_Texto.Code(other) == key))
+                return string.Empty;
+
+            if (stored == null || CN_Texto.Code(stored) != key)
+                return message;
+
+            value = stored;
+            return string.Empty;
+        }
+    }
+
     public class CN_Usuario
     {
 
@@ -57,12 +96,14 @@ namespace CapaNegocio
         // Active user whose document and password match, or null. Failures count towards the lock.
         private Usuario Authenticate(string documento, string clave)
         {
-            if (SecondsLocked > 0 || string.IsNullOrEmpty(documento) || string.IsNullOrEmpty(clave))
+            documento = CN_Texto.Clean(documento);
+
+            if (SecondsLocked > 0 || documento.Length == 0 || string.IsNullOrEmpty(clave))
                 return null;
 
             Usuario usuario = objcd_usuario.BuscarPorDocumento(documento)
                 .FirstOrDefault(u => u.Estado
-                    && string.Equals(u.Documento, documento, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(CN_Texto.Clean(u.Documento), documento, StringComparison.OrdinalIgnoreCase)
                     && PasswordHasher.Verify(clave, u.Clave));
 
             if (usuario != null)
@@ -154,13 +195,6 @@ namespace CapaNegocio
                 return false;
             }
 
-            // The login screen only accepts letters and digits in the document
-            if (!string.IsNullOrEmpty(obj.Documento) && !obj.Documento.All(char.IsLetterOrDigit))
-            {
-                Mensaje = "El usuario solo admite letras y números";
-                return false;
-            }
-
             if (obj.Clave != confirmacion)
             {
                 Mensaje = "Las contraseñas no coinciden";
@@ -179,30 +213,55 @@ namespace CapaNegocio
             return Registrar(obj, out Mensaje) != 0;
         }
 
+        // Normalizes the typed fields and returns what is wrong with them. Passwords are not touched.
+        private string Validate(Usuario obj)
+        {
+            obj.Documento = CN_Texto.Code(obj.Documento);
+            obj.NombreCompleto = CN_Texto.Clean(obj.NombreCompleto);
+            obj.Correo = CN_Texto.Email(obj.Correo);
+
+            string mensaje = string.Empty;
+
+            if (obj.Documento.Length == 0)
+                mensaje += "Es necesario el nombre de usuario\n";
+
+            if (obj.NombreCompleto.Length == 0)
+                mensaje += "Es necesario el nombre completo del usuario\n";
+
+            if (obj.Correo.Length == 0)
+                mensaje += "Es necesario el Correo del usuario\n";
+            else
+                mensaje += InputRules.Email(obj.Correo);
+
+            mensaje += InputRules.TooLong(obj.Documento, InputRules.ShortText, "El usuario");
+            mensaje += InputRules.TooLong(obj.NombreCompleto, InputRules.ShortText, "El nombre completo");
+            mensaje += InputRules.TooLong(obj.Correo, InputRules.ShortText, "El correo");
+
+            List<Usuario> users = Listar();
+            Usuario stored = users.FirstOrDefault(u => u.IdUsuario == obj.IdUsuario);
+            List<Usuario> others = users.Where(u => u.IdUsuario != obj.IdUsuario).ToList();
+
+            mensaje += InputRules.Document(obj.Documento, stored?.Documento, "El usuario");
+
+            string correo = obj.Correo;
+            mensaje += InputRules.Unique(ref correo, stored?.Correo, others.Select(u => u.Correo), "El correo ya está registrado\n");
+            obj.Correo = correo;
+
+            string documento = obj.Documento;
+            mensaje += InputRules.Unique(ref documento, stored?.Documento, others.Select(u => u.Documento), "El usuario ya está registrado\n");
+            obj.Documento = documento;
+
+            return mensaje;
+        }
+
         public int Registrar(Usuario obj, out string Mensaje)
         {
-            Mensaje = string.Empty;
-
-            if (string.IsNullOrWhiteSpace(obj.Documento))
-                Mensaje += "Es necesario el nombre de usuario\n";
-
-            if (string.IsNullOrWhiteSpace(obj.NombreCompleto))
-                Mensaje += "Es necesario el nombre completo del usuario\n";
-
-            if (string.IsNullOrWhiteSpace(obj.Correo))
-                Mensaje += "Es necesario el Correo del usuario\n";
+            Mensaje = Validate(obj);
 
             if (string.IsNullOrWhiteSpace(obj.Clave))
                 Mensaje += "Es necesario la clave del usuario\n";
             else
                 Mensaje += ValidatePassword(obj.Clave);
-
-            ////Validación de duplicados
-            if (objcd_usuario.ExisteCorreo(obj.Correo, obj.IdUsuario))
-                Mensaje += "El correo ya está registrado\n";
-
-            if (objcd_usuario.ExisteDocumento(obj.Documento, obj.IdUsuario))
-                Mensaje += "El usuario ya está registrado\n";
 
             // Si hubo errores en las validaciones
             if (Mensaje != string.Empty)
@@ -221,27 +280,11 @@ namespace CapaNegocio
         public bool Editar(Usuario obj, out string Mensaje)
         {
 
-            Mensaje = string.Empty;
-
-            if (string.IsNullOrWhiteSpace(obj.Documento))
-                Mensaje += "Es necesario el nombre de usuario\n";
-
-            if (string.IsNullOrWhiteSpace(obj.NombreCompleto))
-                Mensaje += "Es necesario el nombre completo del usuario\n";
-
-            if (string.IsNullOrWhiteSpace(obj.Correo))
-                Mensaje += "Es necesario el Correo del usuario\n";
+            Mensaje = Validate(obj);
 
             // An empty password keeps the current one
             if (!string.IsNullOrEmpty(obj.Clave))
                 Mensaje += ValidatePassword(obj.Clave);
-
-            // Validación de duplicados
-            if (objcd_usuario.ExisteCorreo(obj.Correo, obj.IdUsuario))
-                Mensaje += "El correo ya está registrado\n";
-
-            if (objcd_usuario.ExisteDocumento(obj.Documento, obj.IdUsuario))
-                Mensaje += "El usuario ya está registrado\n";
 
             // Si hubo errores en las validaciones
             if (Mensaje != string.Empty)

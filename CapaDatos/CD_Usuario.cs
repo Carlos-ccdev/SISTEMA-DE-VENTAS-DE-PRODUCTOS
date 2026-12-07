@@ -82,7 +82,7 @@ namespace CapaDatos
             using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
             {
                 string query = "SELECT u.IdUsuario,u.Documento,u.NombreCompleto,u.Correo,u.Clave,u.Estado,r.IdRol,r.Descripcion " +
-                               "FROM USUARIO u INNER JOIN ROL r ON r.IdRol = u.IdRol WHERE UPPER(u.Documento) = UPPER(@Documento)";
+                               "FROM USUARIO u INNER JOIN ROL r ON r.IdRol = u.IdRol WHERE UPPER(LTRIM(RTRIM(u.Documento))) = UPPER(@Documento)";
                 SqlCommand cmd = new SqlCommand(query, oconexion);
                 cmd.Parameters.Add("@Documento", SqlDbType.VarChar, 50).Value = documento;
 
@@ -310,13 +310,26 @@ namespace CapaDatos
                 {
 
 
+                    oconexion.Open();
+
+                    // The procedure does not check these two and would fail with a raw constraint error
+                    SqlCommand history = new SqlCommand(
+                        "SELECT CASE WHEN EXISTS (SELECT 1 FROM VENTA WHERE IdUsuarioAnulacion = @IdUsuario) " +
+                        "OR EXISTS (SELECT 1 FROM CIERRE_CAJA WHERE IdUsuario = @IdUsuario) THEN 1 ELSE 0 END", oconexion);
+                    history.Parameters.AddWithValue("@IdUsuario", obj.IdUsuario);
+
+                    if ((int)history.ExecuteScalar() == 1)
+                    {
+                        Mensaje = "No se puede eliminar el usuario porque tiene ventas anuladas o cierres de caja registrados. " +
+                                  "Puede marcarlo como No Activo.";
+                        return false;
+                    }
+
                     SqlCommand cmd = new SqlCommand("SP_ELIMINARUSUARIO", oconexion);
                     cmd.Parameters.AddWithValue("IdUsuario", obj.IdUsuario);
                     cmd.Parameters.Add("Respuesta", SqlDbType.Int).Direction = ParameterDirection.Output;
                     cmd.Parameters.Add("Mensaje", SqlDbType.VarChar,500).Direction = ParameterDirection.Output;
                     cmd.CommandType = CommandType.StoredProcedure;
-
-                    oconexion.Open();
 
                     cmd.ExecuteNonQuery();
 

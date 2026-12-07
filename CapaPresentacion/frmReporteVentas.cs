@@ -67,6 +67,12 @@ namespace CapaPresentacion
 
         private void btnbuscarreporte_Click(object sender, EventArgs e)
         {
+            if (txtfechainicio.Value.Date > txtfechafin.Value.Date)
+            {
+                MessageBox.Show("La fecha de inicio no puede ser posterior a la fecha fin.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
             List<ReporteVenta> lista = new List<ReporteVenta>();
 
             dgvdata.Rows.Clear();

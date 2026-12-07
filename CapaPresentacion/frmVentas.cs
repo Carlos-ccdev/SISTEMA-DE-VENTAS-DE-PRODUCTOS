@@ -27,6 +27,7 @@ namespace CapaPresentacion
         {
             _Usuario = oUsuario;
             InitializeComponent();
+            txtcantidad = quantityBox = QuantityBox.Replace(txtcantidad);
             SetUpLayout();
             productSearch = SetUpProductSearch();
         }
@@ -35,6 +36,7 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             _MetodoPago = metodoPago;
+            txtcantidad = quantityBox = QuantityBox.Replace(txtcantidad);
             SetUpLayout();
             productSearch = SetUpProductSearch();
         }
@@ -44,6 +46,7 @@ namespace CapaPresentacion
         // ============================
 
         private ProductSearch productSearch;
+        private QuantityBox quantityBox;
 
         private ProductSearch SetUpProductSearch()
         {
@@ -160,7 +163,7 @@ namespace CapaPresentacion
 
                 Producto oProducto = new CN__Producto()
                     .Listar()
-                    .Where(p => p.Codigo == txtcodproducto.Text && p.Estado)
+                    .Where(p => p.Estado && CN_Texto.Code(p.Codigo) == CN_Texto.Code(txtcodproducto.Text))
                     .FirstOrDefault();
 
                 if (oProducto != null)
@@ -201,15 +204,17 @@ namespace CapaPresentacion
                 }
 
                 // 3) Validar precio
-                if (!decimal.TryParse(txtprecio.Text, out decimal precio))
+                if (!Amount.TryParse(txtprecio.Text, out decimal precio) || precio <= 0)
                 {
-                    MessageBox.Show("Precio inválido.", "Error");
+                    MessageBox.Show("El producto no tiene un precio de venta válido. Registre una compra para asignarle precio.", "Error");
                     txtprecio.Select();
                     return;
                 }
 
                 // 4) Validar stock
-                if (Convert.ToInt32(txtstock.Text) < Convert.ToInt32(txtcantidad.Value))
+                if (!quantityBox.TryGet(out int cantidad)) return;
+
+                if (Convert.ToInt32(txtstock.Text) < cantidad)
                 {
                     MessageBox.Show("La cantidad supera al stock.", "Error");
                     return;
@@ -225,14 +230,22 @@ namespace CapaPresentacion
                     }
                 }
 
+                decimal subtotal = cantidad * precio;
+                decimal.TryParse(txttotalpagar.Text, out decimal totalActual);
+                if (totalActual + subtotal > CN_Venta.MaxAmount)
+                {
+                    MessageBox.Show("El total de la venta supera el máximo permitido (" + CN_Venta.MaxAmount.ToString("0.00") + ").", "Error");
+                    return;
+                }
+
                 // 6) Add row (stock is deducted by usp_RegistrarVenta when the sale is confirmed)
                 dgvdata.Rows.Add(new object[]
                 {
                     txtidproducto.Text,
                     txtproducto.Text,
                     precio.ToString("0.00"),
-                    txtcantidad.Value.ToString(),
-                    (txtcantidad.Value * precio).ToString("0.00")
+                    cantidad.ToString(),
+                    subtotal.ToString("0.00")
                 });
 
                 // Habilitar pagos
@@ -296,19 +309,12 @@ namespace CapaPresentacion
         #region Validaciones UI
         private void txtprecio_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir números, control y punto
-            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar) || e.KeyChar == '.')
-                e.Handled = false;
-            else
-                e.Handled = true;
+            e.Handled = !Amount.IsAllowedKey(e.KeyChar);
         }
 
         private void txtpagocon_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar) || e.KeyChar == '.')
-                e.Handled = false;
-            else
-                e.Handled = true;
+            e.Handled = !Amount.IsAllowedKey(e.KeyChar);
         }
 
         private void calcularcambio()
@@ -320,7 +326,7 @@ namespace CapaPresentacion
                 txtpagocon.Text = "0";
             }
 
-            if (!decimal.TryParse(txtpagocon.Text, out decimal pagacon))
+            if (!Amount.TryParse(txtpagocon.Text, out decimal pagacon))
             {
                 MessageBox.Show("El valor ingresado en 'Paga con' no es un número válido.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -366,7 +372,7 @@ namespace CapaPresentacion
             txtproducto.Text = "";
             txtprecio.Text = "";
             txtstock.Text = "";
-            txtcantidad.Value = 1;
+            quantityBox.Reset();
         }
 
 
@@ -450,11 +456,9 @@ namespace CapaPresentacion
 
                 if (metodoPago == "Efectivo")
                 {
-                    // AllowDecimalPoint rejects group separators, so "50.5" is never read as 505
-                    if (!decimal.TryParse(txtpagocon.Text.Trim(), System.Globalization.NumberStyles.AllowDecimalPoint,
-                            System.Globalization.CultureInfo.CurrentCulture, out amountPaid))
+                    if (!Amount.TryParse(txtpagocon.Text, out amountPaid))
                     {
-                        MessageBox.Show("Ingrese un monto de pago válido.", "Error");
+                        MessageBox.Show("Ingrese un monto de pago válido, con máximo 2 decimales y sin separador de miles.", "Error");
                         txtpagocon.Select();
                         return;
                     }

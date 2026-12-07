@@ -1,9 +1,9 @@
 using CapaEntidad;
 using CapaNegocio;
+using CapaPresentacion.Utilidades;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -182,15 +182,9 @@ namespace CapaPresentacion
             Notify(message, MessageBoxIcon.Information);
         }
 
-        // Accepts a comma or a point as the decimal separator, never as a thousands separator
-        private static bool TryAmount(string text, out decimal amount)
-        {
-            string separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
-            return decimal.TryParse(text.Replace(",", separator).Replace(".", separator),
-                       NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowDecimalPoint,
-                       CultureInfo.CurrentCulture, out amount)
-                   && amount <= 9999999999m && decimal.Round(amount, 2) == amount;
-        }
+        // The till columns are DECIMAL(12,2)
+        private static bool TryAmount(string text, out decimal amount) =>
+            Amount.TryParse(text, out amount, 9999999999m);
 
         private static string Money(decimal amount) => amount.ToString("0.00");
 

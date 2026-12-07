@@ -40,7 +40,7 @@ namespace CapaPresentacion.Modales
             cbobusqueda.ValueMember = "Valor";
             cbobusqueda.SelectedIndex = 0;
 
-            List<Producto> lista = new CN__Producto().Listar();
+            List<Producto> lista = new CN__Producto().Listar().Where(p => p.Estado).ToList();
 
             foreach (Producto item in lista)
             {

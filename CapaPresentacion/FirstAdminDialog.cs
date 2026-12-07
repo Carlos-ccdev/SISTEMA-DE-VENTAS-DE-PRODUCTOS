@@ -20,10 +20,9 @@ namespace CapaPresentacion
             : base("Crear administrador",
                    "Todavía no hay usuarios. Cree la cuenta del administrador para empezar a usar el sistema.")
         {
-            // Lengths match the USUARIO columns
-            txtDocument = AddField("Usuario:", 50);
-            txtName = AddField("Nombre completo:", 50);
-            txtEmail = AddField("Correo:", 50);
+            txtDocument = AddField("Usuario:", InputRules.ShortText);
+            txtName = AddField("Nombre completo:", InputRules.ShortText);
+            txtEmail = AddField("Correo:", InputRules.ShortText);
             txtPassword = AddField("Contraseña (mínimo 8, letras y números):");
             txtConfirm = AddField("Confirmar contraseña:");
             txtPassword.PasswordChar = txtConfirm.PasswordChar = '*';
@@ -40,12 +39,6 @@ namespace CapaPresentacion
 
         private void Create()
         {
-            if (!frmUsuarios.EsCorreoValido(txtEmail.Text))
-            {
-                Warn("Correo electrónico no válido.");
-                return;
-            }
-
             Usuario user = new Usuario()
             {
                 Documento = txtDocument.Text,

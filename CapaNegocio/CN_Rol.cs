@@ -20,44 +20,49 @@ namespace CapaNegocio
             return objcd_rol.Listar();
         }
 
-        // Método para registrar un nuevo rol
+        // Normalizes the description and returns what is wrong with it
+        private string Validate(Rol obj)
+        {
+            obj.Descripcion = CN_Texto.Code(obj.Descripcion);
+
+            if (obj.Descripcion.Length == 0)
+                return "Es necesario la descripción del rol.\n";
+
+            string mensaje = InputRules.TooLong(obj.Descripcion, InputRules.ShortText, "La descripción");
+
+            List<Rol> records = Listar();
+            string descripcion = obj.Descripcion;
+            mensaje += InputRules.Unique(ref descripcion,
+                records.FirstOrDefault(x => x.IdRol == obj.IdRol)?.Descripcion,
+                records.Where(x => x.IdRol != obj.IdRol).Select(x => x.Descripcion),
+                "Ya existe un rol con esa descripción\n");
+            obj.Descripcion = descripcion;
+
+            return mensaje;
+        }
+
         public int Registrar(Rol obj, out string Mensaje)
         {
-            Mensaje = string.Empty;
-
-            if (string.IsNullOrWhiteSpace(obj.Descripcion))
-            {
-                Mensaje += "Es necesario la descripción del rol.\n";
-            }
+            Mensaje = Validate(obj);
 
             if (Mensaje != string.Empty)
             {
                 return 0;
             }
-            else
-            {
-                return objcd_rol.Registrar(obj, out Mensaje);
-            }
+
+            return objcd_rol.Registrar(obj, out Mensaje);
         }
 
-        // Método para editar un rol existente
         public bool Editar(Rol obj, out string Mensaje)
         {
-            Mensaje = string.Empty;
-
-            if (string.IsNullOrWhiteSpace(obj.Descripcion))
-            {
-                Mensaje += "Es necesario la descripción del rol.\n";
-            }
+            Mensaje = Validate(obj);
 
             if (Mensaje != string.Empty)
             {
                 return false;
             }
-            else
-            {
-                return objcd_rol.Editar(obj, out Mensaje);
-            }
+
+            return objcd_rol.Editar(obj, out Mensaje);
         }
 
         // Método para eliminar un rol

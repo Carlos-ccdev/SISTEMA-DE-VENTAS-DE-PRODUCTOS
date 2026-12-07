@@ -283,6 +283,8 @@
     <Compile Include="Utilidades\ProductSearch.cs" />
     <Compile Include="Utilidades\SuggestionList.cs" />
     <Compile Include="Utilidades\TextMatch.cs" />
+    <Compile Include="Utilidades\Amount.cs" />
+    <Compile Include="Utilidades\QuantityBox.cs" />
     <EmbeddedResource Include="frmCategoria.resx">
       <DependentUpon>frmCategoria.cs</DependentUpon>
     </EmbeddedResource>

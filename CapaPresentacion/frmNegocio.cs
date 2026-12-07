@@ -42,6 +42,10 @@ namespace CapaPresentacion
 
         private void frmNegocio_Load(object sender, EventArgs e)
         {
+            txtnombre.MaxLength = InputRules.BusinessName;
+            txtruc.MaxLength = InputRules.BusinessName;
+            txtdireccion.MaxLength = InputRules.Address;
+
             bool obtenido = true;
             byte[] byteimage = new CN_Negocio().ObtenerLogo(out obtenido);
 
@@ -145,10 +149,15 @@ namespace CapaPresentacion
 
             bool respuesta = new CN_Negocio().GuardarDatos(obj, out mensaje);
 
-            if(respuesta)
+            if (respuesta)
+            {
+                txtnombre.Text = obj.Nombre;
+                txtruc.Text = obj.RUC;
+                txtdireccion.Text = obj.Direccion;
                 MessageBox.Show("Los cambios fueron guardados", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             else
-                MessageBox.Show("No se pudo guardar los cambios", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MessageBox.Show("No se pudo guardar los cambios\n" + mensaje,"Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
         }
     }

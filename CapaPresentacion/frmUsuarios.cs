@@ -490,6 +490,9 @@ namespace CapaPresentacion
                 column.FillWeight = column.Width;
             }
 
+            // An auto-sized header throws InvalidOperationException when the mouse is over the grid
+            // while the filled columns are being resized
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
     }

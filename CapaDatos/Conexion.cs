@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
 using System.IO;
@@ -47,22 +48,36 @@ namespace CapaDatos
             }
         }
 
-        // False when the database lacks patch 005 (sale voiding and cash closing)
-        public static bool HasCurrentSchema()
+        // Patch files the database still lacks, in the order they must run; empty when up to date
+        public static List<string> PendingPatches()
         {
             const string query =
                 "SELECT CASE WHEN COL_LENGTH('dbo.VENTA', 'Anulada') IS NOT NULL " +
                 "AND COL_LENGTH('dbo.VENTA', 'IdCierre') IS NOT NULL " +
                 "AND OBJECT_ID('dbo.CIERRE_CAJA', 'U') IS NOT NULL " +
                 "AND OBJECT_ID('dbo.usp_AnularVenta', 'P') IS NOT NULL " +
-                "AND OBJECT_ID('dbo.usp_RegistrarCierreCaja', 'P') IS NOT NULL THEN 1 ELSE 0 END";
+                "AND OBJECT_ID('dbo.usp_RegistrarCierreCaja', 'P') IS NOT NULL THEN 1 ELSE 0 END, " +
+                "CASE WHEN COL_LENGTH('dbo.COMPRA', 'Anulada') IS NOT NULL " +
+                "AND OBJECT_ID('dbo.usp_AnularCompra', 'P') IS NOT NULL THEN 1 ELSE 0 END";
+
+            List<string> pending = new List<string>();
 
             using (SqlConnection connection = new SqlConnection(cadena))
             using (SqlCommand command = new SqlCommand(query, connection))
             {
                 connection.Open();
-                return Convert.ToInt32(command.ExecuteScalar()) == 1;
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    reader.Read();
+                    if (reader.GetInt32(0) == 0)
+                        pending.Add("005_void_and_cash_closing.sql");
+                    if (reader.GetInt32(1) == 0)
+                        pending.Add("006_void_purchase.sql");
+                }
             }
+
+            return pending;
         }
 
         public static void Guardar(string connectionString)

@@ -1,5 +1,5 @@
-﻿-- Fresh installation of the whole database, equivalent to the schema after patches 001-005.
--- Do NOT run patches 001-005 afterwards. They are only for upgrading older installations.
+﻿-- Fresh installation of the whole database, equivalent to the schema after patches 001-006.
+-- Do NOT run patches 001-006 afterwards. They are only for upgrading older installations.
 -- Run on a clean SQL Server 2014 or later:  sqlcmd -S <server> -E -I -f 65001 -b -i 000_install.sql
 -- Stops without changes if DBSISTEMA already contains tables.
 -- No users are created: the application asks for the administrator on first start.
@@ -120,7 +120,11 @@ CREATE TABLE dbo.COMPRA
     TipoDocumento VARCHAR(50) NULL,
     NumeroDocumento VARCHAR(50) NULL,
     MontoTotal DECIMAL(10,2) NULL,
-    FechaRegistro DATETIME NULL DEFAULT (GETDATE())
+    FechaRegistro DATETIME NULL DEFAULT (GETDATE()),
+    Anulada BIT NOT NULL CONSTRAINT DF_COMPRA_Anulada DEFAULT (0),
+    FechaAnulacion DATETIME NULL,
+    IdUsuarioAnulacion INT NULL CONSTRAINT FK_COMPRA_USUARIO_ANULACION REFERENCES dbo.USUARIO (IdUsuario),
+    MotivoAnulacion VARCHAR(250) NULL
 );
 
 CREATE TABLE dbo.DETALLE_COMPRA
@@ -1397,7 +1401,8 @@ create PROC sp_ReporteCompras(
  convert(char(10),c.FechaRegistro,103)[FechaRegistro],c.TipoDocumento,c.NumeroDocumento,c.MontoTotal,
  u.NombreCompleto[UsuarioRegistro],
  pr.Documento[DocumentoProveedor],pr.RazonSocial,
- p.Codigo[CodigoProducto],p.Nombre[NombreProducto],ca.Descripcion[Categoria],dc.PrecioCompra,dc.PrecioVenta,dc.Cantidad,dc.MontoTotal[SubTotal]
+ p.Codigo[CodigoProducto],p.Nombre[NombreProducto],ca.Descripcion[Categoria],dc.PrecioCompra,dc.PrecioVenta,dc.Cantidad,dc.MontoTotal[SubTotal],
+ case when c.Anulada = 1 then 'ANULADA' else '' end[Estado]
  from COMPRA c
  inner join USUARIO u on u.IdUsuario = c.IdUsuario
  inner join PROVEEDOR pr on pr.IdProveedor = c.IdProveedor
@@ -1645,6 +1650,105 @@ BEGIN
 
         SET @Resultado = 1;
         SET @Mensaje = 'Venta anulada. El stock fue devuelto.';
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
+
+        SET @Mensaje = ERROR_MESSAGE();
+    END CATCH
+END;
+GO
+
+-- Product purchase and sale prices are not reverted.
+CREATE PROCEDURE dbo.usp_AnularCompra
+(
+    @IdCompra INT,
+    @IdUsuario INT,
+    @Motivo VARCHAR(500),
+    @Resultado BIT OUTPUT,
+    @Mensaje VARCHAR(500) OUTPUT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    SET @Resultado = 0;
+    SET @Motivo = LTRIM(RTRIM(ISNULL(@Motivo, '')));
+
+    IF @Motivo = ''
+    BEGIN
+        SET @Mensaje = 'Indique el motivo de la anulación.';
+        RETURN;
+    END;
+
+    IF LEN(@Motivo) > 250
+    BEGIN
+        SET @Mensaje = 'El motivo no puede superar los 250 caracteres.';
+        RETURN;
+    END;
+
+    -- Administrators are the users with the menuusuarios permission
+    IF NOT EXISTS (SELECT 1 FROM dbo.USUARIO u INNER JOIN dbo.PERMISO p ON p.IdRol = u.IdRol
+                   WHERE u.IdUsuario = @IdUsuario AND u.Estado = 1 AND p.NombreMenu = 'menuusuarios')
+    BEGIN
+        SET @Mensaje = 'Solo un administrador puede anular compras.';
+        RETURN;
+    END;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- The condition and the row lock make a second or concurrent voiding change nothing
+        UPDATE dbo.COMPRA
+        SET Anulada = 1, FechaAnulacion = GETDATE(), IdUsuarioAnulacion = @IdUsuario, MotivoAnulacion = @Motivo
+        WHERE IdCompra = @IdCompra AND Anulada = 0;
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SET @Mensaje = 'La compra no existe o ya está anulada.';
+            RETURN;
+        END;
+
+        -- Grouped, because UPDATE applies only one joined row per product
+        DECLARE @lines TABLE (IdProducto INT NOT NULL PRIMARY KEY, Cantidad INT NOT NULL);
+        INSERT INTO @lines (IdProducto, Cantidad)
+        SELECT IdProducto, SUM(Cantidad) FROM dbo.DETALLE_COMPRA
+        WHERE IdCompra = @IdCompra AND IdProducto IS NOT NULL AND Cantidad IS NOT NULL
+        GROUP BY IdProducto;
+
+        -- The stock condition is evaluated under the update lock, so a concurrent sale cannot
+        -- take the same units between the check and the subtraction
+        UPDATE p
+        SET p.Stock = p.Stock - l.Cantidad
+        FROM dbo.PRODUCTO p
+        INNER JOIN @lines l ON l.IdProducto = p.IdProducto
+        WHERE p.Stock >= l.Cantidad;
+
+        IF @@ROWCOUNT <> (SELECT COUNT(*) FROM @lines)
+        BEGIN
+            ROLLBACK TRANSACTION;
+
+            -- Table variables survive the rollback; the stock read here is the restored one
+            DECLARE @product VARCHAR(100), @stock INT, @needed INT;
+            SELECT TOP 1 @product = p.Nombre, @stock = p.Stock, @needed = l.Cantidad
+            FROM @lines l
+            INNER JOIN dbo.PRODUCTO p ON p.IdProducto = l.IdProducto
+            WHERE p.Stock < l.Cantidad
+            ORDER BY p.Nombre;
+
+            SET @Mensaje = 'No se puede anular la compra: no hay stock suficiente' +
+                ISNULL(' de ' + @product + ' (stock actual ' + CONVERT(VARCHAR(12), @stock) +
+                       ', comprado ' + CONVERT(VARCHAR(12), @needed) + ')', '') + '. No se modificó nada.';
+            RETURN;
+        END;
+
+        COMMIT TRANSACTION;
+
+        SET @Resultado = 1;
+        SET @Mensaje = 'Compra anulada. El stock fue descontado.';
     END TRY
     BEGIN CATCH
         IF XACT_STATE() <> 0

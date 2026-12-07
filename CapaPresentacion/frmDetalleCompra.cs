@@ -17,12 +17,42 @@ namespace CapaPresentacion
 {
     public partial class frmDetalleCompra : Form
     {
-        public frmDetalleCompra()
+        // The purchase on screen, or null
+        private Compra _purchase;
+
+        // Null unless the signed in user may void purchases
+        private readonly Usuario _administrator;
+        private readonly Label voidedNotice = new Label
+        {
+            AutoSize = false,
+            AutoEllipsis = true,
+            UseMnemonic = false,
+            BackColor = Color.White,
+            ForeColor = Color.Firebrick,
+            Font = new Font("Microsoft Sans Serif", 11F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Visible = false
+        };
+        private readonly ToolTip voidedDetail = new ToolTip();
+        // Same look as the other action buttons; only the icon marks it as destructive
+        private readonly FontAwesome.Sharp.IconButton btnanular = new FontAwesome.Sharp.IconButton
+        {
+            Text = "Anular compra",
+            IconChar = FontAwesome.Sharp.IconChar.Ban,
+            IconColor = Color.Firebrick,
+            IconSize = 17,
+            TextImageRelation = TextImageRelation.ImageBeforeText,
+            UseVisualStyleBackColor = true,
+            Enabled = false
+        };
+
+        public frmDetalleCompra(Usuario administrator = null)
         {
             InitializeComponent();
+            _administrator = administrator;
             SetUpLayout();
             search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Purchases(text),
-                LoadPurchase, ClearPurchase);
+                suggestion => LoadPurchase(suggestion.Id), ClearPurchase);
         }
 
         private readonly DocumentSearch search;
@@ -37,6 +67,56 @@ namespace CapaPresentacion
             layout.Set(Fit.Right, label26, txtbusqueda, btnbuscar, btnborrar);
             layout.Set(Fit.Bottom, label1, txtmontototal);
             layout.Set(Fit.Right | Fit.Bottom, btndescargar);
+
+            // The voided notice sits in the title row; the button for administrators shares the search row
+            Rectangle title = layout.DesignOf(label9);
+            Controls.Add(voidedNotice);
+            voidedNotice.BringToFront();
+            layout.Add(voidedNotice,
+                Rectangle.FromLTRB(title.Right + 16, title.Top, layout.DesignOf(btnborrar).Right, title.Top + 28), Fit.Wide);
+            Rectangle searchRow = layout.DesignOf(btnbuscar);
+            Rectangle button = new Rectangle(layout.DesignOf(groupBox1).Left, searchRow.Top, 140, searchRow.Height);
+
+            if (_administrator != null)
+            {
+                btnanular.Click += (s, e) => VoidPurchase();
+                Controls.Add(btnanular);
+                btnanular.BringToFront();
+                layout.Add(btnanular, button, Fit.None);
+            }
+        }
+
+        private void VoidPurchase()
+        {
+            if (_purchase == null)
+                return;
+
+            string reason;
+            using (VoidPurchaseDialog dialog = new VoidPurchaseDialog(_purchase))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+                reason = dialog.Reason;
+            }
+
+            int id = _purchase.IdCompra;
+            string message;
+            bool done = new CN_Compra().Anular(id, _administrator.IdUsuario, reason, out message);
+            MessageBox.Show(message, "Mensaje", MessageBoxButtons.OK, done ? MessageBoxIcon.Information : MessageBoxIcon.Exclamation);
+
+            // Also after a rejection: the purchase may have been voided from another computer
+            LoadPurchase(id);
+        }
+
+        private void ShowVoidState()
+        {
+            bool voided = _purchase != null && _purchase.Anulada;
+            voidedNotice.Visible = voided;
+            voidedNotice.Text = voided
+                ? $"COMPRA ANULADA el {_purchase.FechaAnulacion:dd/MM/yyyy HH:mm} por {_purchase.UsuarioAnulacion}. Motivo: {_purchase.MotivoAnulacion}"
+                : "";
+            voidedDetail.SetToolTip(voidedNotice, voidedNotice.Text);
+            btnanular.Enabled = _purchase != null && !voided;
         }
 
         private void btnbuscar_Click(object sender, EventArgs e)
@@ -44,10 +124,10 @@ namespace CapaPresentacion
             search.Submit();
         }
 
-        private void LoadPurchase(DocumentSuggestion suggestion)
+        private void LoadPurchase(int purchaseId)
         {
             ClearPurchase();
-            Compra oCompra = new CN_Compra().ObtenerCompra(suggestion.Id);
+            Compra oCompra = new CN_Compra().ObtenerCompra(purchaseId);
 
             if (oCompra.IdCompra != 0) {
 
@@ -65,6 +145,8 @@ namespace CapaPresentacion
                 }
 
                 txtmontototal.Text = oCompra.MontoTotal.ToString("0.00");
+                _purchase = oCompra;
+                ShowVoidState();
 
             }
             else
@@ -91,6 +173,8 @@ namespace CapaPresentacion
             txtnombreproveedor.Text = "";
             dgvdata.Rows.Clear();
             txtmontototal.Text = "0.00";
+            _purchase = null;
+            ShowVoidState();
         }
 
         private void btndescargar_Click(object sender, EventArgs e)
@@ -129,6 +213,15 @@ namespace CapaPresentacion
             Texto_Html = Texto_Html.Replace("@filas", filas);
             Texto_Html = Texto_Html.Replace("@montototal", WebUtility.HtmlEncode(txtmontototal.Text));
 
+            // Last, so a reason that contains a placeholder is not replaced
+            string voided = _purchase != null && _purchase.Anulada
+                ? "<div style=\"color:#C00000;text-align:center;border:2px solid #C00000;padding:6px\">" +
+                  "<span style=\"font-size:24px;font-weight:bold\">ANULADA</span><br />" +
+                  WebUtility.HtmlEncode($"{_purchase.FechaAnulacion:dd/MM/yyyy HH:mm} - {_purchase.UsuarioAnulacion} - Motivo: {_purchase.MotivoAnulacion}") +
+                  "</div>"
+                : "";
+            Texto_Html = Texto_Html.Replace("@anulada", voided);
+
             SaveFileDialog savefile = new SaveFileDialog();
             savefile.FileName = string.Format("Compra_{0}.pdf", txtnumerodocumento.Text);
             savefile.Filter = "Pdf Files|*.pdf";
@@ -144,6 +237,34 @@ namespace CapaPresentacion
                 catch (Exception ex) {
                     MessageBox.Show($"Error al generar el documento: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
+            }
+        }
+
+        private sealed class VoidPurchaseDialog : SetupDialog
+        {
+            private readonly TextBox reason;
+
+            public string Reason => reason.Text.Trim();
+
+            public VoidPurchaseDialog(Compra purchase)
+                : base("Anular compra",
+                       $"Se anulará la compra {purchase.NumeroDocumento} por {purchase.MontoTotal:0.00}. El stock se descuenta " +
+                       "del inventario, los precios de los productos no cambian y la anulación no se puede deshacer.")
+            {
+                StartPosition = FormStartPosition.CenterParent;
+                ShowInTaskbar = false;
+
+                reason = AddField("Motivo (obligatorio):", 250);
+
+                Button accept = new Button { Text = "Anular compra" };
+                accept.Click += (s, e) =>
+                {
+                    if (Reason.Length > 0)
+                        DialogResult = DialogResult.OK;
+                    else
+                        Warn("Indique el motivo de la anulación.");
+                };
+                AddButtons(accept);
             }
         }
 

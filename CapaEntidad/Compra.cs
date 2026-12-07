@@ -16,5 +16,9 @@ namespace CapaEntidad
         public decimal MontoTotal { get; set; }
         public List<Detalle_Compra> oDetalleCompra { get; set; }
         public string FechaRegistro { get; set; }
+        public bool Anulada { get; set; }
+        public DateTime? FechaAnulacion { get; set; }
+        public string UsuarioAnulacion { get; set; }
+        public string MotivoAnulacion { get; set; }
     }
 }

@@ -30,7 +30,7 @@ FROM (
 GROUP BY m.Method;
 
 SELECT ISNULL(SUM(MontoTotal), 0), COUNT(*)
-FROM COMPRA WHERE FechaRegistro >= @month AND FechaRegistro < @tomorrow;
+FROM COMPRA WHERE FechaRegistro >= @month AND FechaRegistro < @tomorrow AND Anulada = 0;
 
 SELECT COUNT(*), ISNULL(SUM(Stock), 0) FROM PRODUCTO WHERE Estado = 1;
 

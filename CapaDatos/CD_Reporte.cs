@@ -44,6 +44,7 @@ namespace CapaDatos
                             NombreProducto = dr["NombreProducto"].ToString(),
                             Categoria = dr["Categoria"].ToString(),
                             PrecioCompra = dr["PrecioCompra"].ToString(),
+                            Estado = dr["Estado"].ToString(),
                             PrecioVenta = dr["PrecioVenta"].ToString(),
                             Cantidad = dr["Cantidad"].ToString(),
                             SubTotal = dr["SubTotal"].ToString(),

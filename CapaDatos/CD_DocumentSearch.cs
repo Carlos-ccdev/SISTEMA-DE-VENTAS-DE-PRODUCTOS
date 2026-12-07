@@ -27,7 +27,7 @@ namespace CapaDatos
         {
             return Query(
                 "SELECT TOP 15 d.IdCompra AS Id, d.NumeroDocumento, d.TipoDocumento, d.FechaRegistro, pr.RazonSocial AS Party, d.MontoTotal, " +
-                "'' AS PaymentMethod, CAST(0 AS BIT) AS IsVoided FROM COMPRA d INNER JOIN PROVEEDOR pr ON pr.IdProveedor = d.IdProveedor " +
+                "'' AS PaymentMethod, d.Anulada AS IsVoided FROM COMPRA d INNER JOIN PROVEEDOR pr ON pr.IdProveedor = d.IdProveedor " +
                 "WHERE CHARINDEX(@text, d.NumeroDocumento) > 0 " + Order, text);
         }
 

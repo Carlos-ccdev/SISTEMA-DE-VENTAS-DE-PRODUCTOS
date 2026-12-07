@@ -87,6 +87,27 @@ namespace CapaDatos
 
 
 
+        // The database checks the permission and the stock and subtracts it in the same transaction
+        public bool Anular(int purchaseId, int userId, string reason, out string message)
+        {
+            using (SqlConnection connection = new SqlConnection(Conexion.cadena))
+            using (SqlCommand cmd = new SqlCommand("usp_AnularCompra", connection))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@IdCompra", SqlDbType.Int).Value = purchaseId;
+                cmd.Parameters.Add("@IdUsuario", SqlDbType.Int).Value = userId;
+                cmd.Parameters.Add("@Motivo", SqlDbType.VarChar, 500).Value = reason;
+                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
+                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 500).Direction = ParameterDirection.Output;
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+
+                message = cmd.Parameters["@Mensaje"].Value.ToString();
+                return Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
+            }
+        }
+
         public Compra ObtenerCompra(int idCompra) {
             Compra obj = new Compra();
             using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
@@ -99,10 +120,12 @@ namespace CapaDatos
                     query.AppendLine("select c.IdCompra,");
                     query.AppendLine("u.NombreCompleto,");
                     query.AppendLine("pr.Documento,pr.RazonSocial,");
-                    query.AppendLine("c.TipoDocumento,c.NumeroDocumento,c.MontoTotal,convert(char(10), c.FechaRegistro, 103)[FechaRegistro]");
+                    query.AppendLine("c.TipoDocumento,c.NumeroDocumento,c.MontoTotal,convert(char(10), c.FechaRegistro, 103)[FechaRegistro],");
+                    query.AppendLine("c.Anulada,c.FechaAnulacion,c.MotivoAnulacion,a.NombreCompleto AS UsuarioAnulacion");
                     query.AppendLine("from COMPRA c");
                     query.AppendLine("inner join USUARIO u on u.IdUsuario = c.IdUsuario");
                     query.AppendLine("inner join PROVEEDOR pr on pr.IdProveedor = c.IdProveedor");
+                    query.AppendLine("left join USUARIO a on a.IdUsuario = c.IdUsuarioAnulacion");
                     query.AppendLine("where c.IdCompra = @idcompra");
 
 
@@ -124,7 +147,11 @@ namespace CapaDatos
                                 TipoDocumento = dr["TipoDocumento"].ToString(),
                                 NumeroDocumento = dr["NumeroDocumento"].ToString(),
                                 MontoTotal = Convert.ToDecimal(dr["MontoTotal"].ToString()),
-                                FechaRegistro = dr["FechaRegistro"].ToString()
+                                FechaRegistro = dr["FechaRegistro"].ToString(),
+                                Anulada = Convert.ToBoolean(dr["Anulada"]),
+                                FechaAnulacion = dr["FechaAnulacion"] as DateTime?,
+                                UsuarioAnulacion = dr["UsuarioAnulacion"].ToString(),
+                                MotivoAnulacion = dr["MotivoAnulacion"].ToString()
                             };
                         }
 

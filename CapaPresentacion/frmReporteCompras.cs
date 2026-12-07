@@ -28,6 +28,7 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata, UpdateTotals);
+            dgvdata.Columns.Add("Estado", "Estado");
             SetUpLayout();
         }
 
@@ -107,7 +108,7 @@ namespace CapaPresentacion
             }
 
             foreach (ReporteCompra rc in lista) {
-                dgvdata.Rows.Add(new object[] {
+                int row = dgvdata.Rows.Add(new object[] {
                     rc.FechaRegistro,
                     rc.TipoDocumento,
                     rc.NumeroDocumento,
@@ -121,8 +122,11 @@ namespace CapaPresentacion
                     rc.PrecioCompra,
                     rc.PrecioVenta,
                     rc.Cantidad,
-                    rc.SubTotal
+                    rc.SubTotal,
+                    rc.Estado
                 });
+                if (rc.Estado != "")
+                    dgvdata.Rows[row].DefaultCellStyle.ForeColor = Color.Firebrick;
 
             }
 

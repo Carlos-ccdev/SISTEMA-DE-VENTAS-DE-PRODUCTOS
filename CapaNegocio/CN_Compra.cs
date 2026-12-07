@@ -77,6 +77,26 @@ namespace CapaNegocio
         //    return objcd_compra.Registrar(obj,DetalleCompra, out Mensaje);
         //}
 
+        public bool Anular(int purchaseId, int userId, string reason, out string message)
+        {
+            reason = (reason ?? "").Trim();
+            if (reason.Length == 0)
+            {
+                message = "Indique el motivo de la anulación.";
+                return false;
+            }
+
+            try
+            {
+                return objcd_compra.Anular(purchaseId, userId, reason, out message);
+            }
+            catch (Exception ex)
+            {
+                message = "No se pudo anular la compra: " + ex.Message;
+                return false;
+            }
+        }
+
         public Compra ObtenerCompra(int idCompra) {
 
             Compra oCompra = objcd_compra.ObtenerCompra(idCompra);

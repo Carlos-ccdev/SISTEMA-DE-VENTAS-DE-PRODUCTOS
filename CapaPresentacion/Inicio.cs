@@ -295,16 +295,21 @@ namespace CapaPresentacion
             AbrirFormulario(menuusuarios, new frmNegocio());
         }
 
+        // Only administrators (users with the menuusuarios permission) may void documents
+        private Usuario AdministratorOrNull()
+        {
+            bool isAdministrator = new CN_Permiso().Listar(usuarioActual.IdUsuario).Any(p => p.NombreMenu == menuusuarios.Name);
+            return isAdministrator ? usuarioActual : null;
+        }
+
         private void submenuverdetallecompra_Click(object sender, EventArgs e)
         {
-            AbrirFormulario(menureportes, new frmDetalleCompra());
+            AbrirFormulario(menureportes, new frmDetalleCompra(AdministratorOrNull()));
         }
 
         private void submenuverdetalleventa_Click(object sender, EventArgs e)
         {
-            // Only administrators (users with the menuusuarios permission) may void a sale
-            bool isAdministrator = new CN_Permiso().Listar(usuarioActual.IdUsuario).Any(p => p.NombreMenu == menuusuarios.Name);
-            AbrirFormulario(menureportes, new frmDetalleVenta(isAdministrator ? usuarioActual : null));
+            AbrirFormulario(menureportes, new frmDetalleVenta(AdministratorOrNull()));
         }
 
       

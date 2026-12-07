@@ -221,7 +221,7 @@ namespace CapaPresentacion
 
     // Totals of the visible detail rows, shared by the sales and purchase reports.
     // MontoTotal is never summed because it repeats on every product line of a document.
-    // Voided sales stay listed but are not counted.
+    // Voided documents stay listed but are not counted.
     internal static class ReportTotals
     {
         public static Label AddLabel(Form form, Control leftNeighbor)
@@ -240,7 +240,6 @@ namespace CapaPresentacion
 
         public static void Show(Label label, DataGridView grid, params string[] documentKeyColumns)
         {
-            // Only the sales report has the Estado column
             List<DataGridViewRow> rows = grid.Rows.Cast<DataGridViewRow>()
                 .Where(r => r.Visible && !(grid.Columns.Contains("Estado") && Convert.ToString(r.Cells["Estado"].Value) == "ANULADA"))
                 .ToList();

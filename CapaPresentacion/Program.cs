@@ -46,11 +46,12 @@ namespace CapaPresentacion
                 {
                     bool hasUsers = new CN_Usuario().ExistenUsuarios();
 
-                    if (!new CN_Conexion().EsquemaActualizado())
+                    List<string> pending = new CN_Conexion().ParchesPendientes();
+                    if (pending.Count > 0)
                     {
                         MessageBox.Show("La base de datos no está actualizada para esta versión del sistema.\n\n" +
-                            "Haga un respaldo, ejecute el archivo 005_void_and_cash_closing.sql sobre la base de datos " +
-                            "y vuelva a abrir el sistema.", "Actualización pendiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            "Haga un respaldo, ejecute sobre la base de datos, en este orden:\n\n" +
+                            string.Join("\n", pending) + "\n\ny vuelva a abrir el sistema.","Actualización pendiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
 

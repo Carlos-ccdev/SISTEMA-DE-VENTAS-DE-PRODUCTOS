@@ -27,6 +27,10 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 
 - S12: Records with important associations or whose removal would lose data cannot be deleted (a readable message says why and suggests deactivating). The sale PDF shows no empty client document line.
 
+- S13: An administrator can change a product sale price without registering a purchase; a price below purchase price or not above zero is rejected.
+- S14: After registering a sale the user is offered the sale note PDF, also without report permissions.
+- S15: Editing or deactivating users, changing roles or editing permissions can never leave the system without an active administrator or remove your own administrator access.
+
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
@@ -41,3 +45,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L11: T9 verified, no blockers. Open: sale PDF prints an empty document line for general sales; client deletion does not detect sales because VENTA.IdCliente is never filled (pre-existing).
 - L12: "si me gustaria que corrijas esos detalles usando subagentes no olvides tu rol orquestador donde hay cosas que no se deberian eliminar si tuvieran alguna asociacion importante o datos que se pudieran perder y tambien me gustaria que revises la coherencia en general del sistema como tal"
 - L13: T10 independent verification passed (UI not run). Patch 007 applied to DBSISTEMA after backup DBSISTEMA_antes_007_20261207_175551.bak.
+- L14: "si corrige esas tres cosas usando subagentes"

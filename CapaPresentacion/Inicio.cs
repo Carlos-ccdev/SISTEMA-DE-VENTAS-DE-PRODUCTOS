@@ -88,10 +88,10 @@ namespace CapaPresentacion
         {
             Form formulario = FormularioActivo;
             FormularioActivo = null;
+            // The dashboard covers the screen before it closes, so the panel is never blank
+            ShowDashboard();
             if (formulario != null)
                 formulario.Close();
-
-            ShowDashboard();
         }
 
         private void ShowDashboard()
@@ -101,9 +101,10 @@ namespace CapaPresentacion
             ApplyTheme();
             SetActiveMenu(menuinicio);
 
+            // Filled before it comes to the front
             dashboard.Visible = true;
-            dashboard.BringToFront();
             dashboard.RefreshData(canSeeMoney);
+            dashboard.BringToFront();
         }
 
         private void ApplyTheme()
@@ -172,13 +173,6 @@ namespace CapaPresentacion
 
             Form anterior = FormularioActivo;
             FormularioActivo = null;
-            if (anterior != null)
-            {
-                anterior.Close();
-            }
-
-            dashboard.Visible = false;
-
             FormularioActivo = formulario;
             formulario.TopLevel = false;
             formulario.FormBorderStyle = FormBorderStyle.None;
@@ -186,8 +180,18 @@ namespace CapaPresentacion
             formulario.BackColor = Theme.Accent;
             formulario.FormClosed += Formulario_FormClosed;
 
+            // Added behind the current screen and already at full size: Show loads it out of sight,
+            // and Dock alone would only resize it after it is visible
             contenedor.Controls.Add(formulario);
+            formulario.Bounds = contenedor.ClientRectangle;
             formulario.Show();
+            formulario.BringToFront();
+            formulario.Select();
+
+            // The previous screen is removed only once the new one covers it
+            dashboard.Visible = false;
+            if (anterior != null)
+                anterior.Close();
 
 
         }

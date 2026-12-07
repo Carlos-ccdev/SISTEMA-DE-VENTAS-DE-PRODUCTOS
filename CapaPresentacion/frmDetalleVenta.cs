@@ -28,7 +28,11 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             SetUpLayout();
+            search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
+                suggestion => LoadSale(), ClearSale);
         }
+
+        private readonly DocumentSearch search;
 
         private void SetUpLayout()
         {
@@ -57,7 +61,7 @@ namespace CapaPresentacion
 
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            LoadSale();
+            search.Submit();
         }
 
         private bool LoadSale()
@@ -87,23 +91,30 @@ namespace CapaPresentacion
                 return true;
             }
 
+            ClearSale();
             MessageBox.Show("No se encontraron resultados", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             return false;
         }
 
         private void btnborrar_Click(object sender, EventArgs e)
         {
+            txtbusqueda.Text = "";
+            ClearSale();
+            txtbusqueda.Focus();
+        }
+
+        private void ClearSale()
+        {
+            txtnumerodocumento.Text = "";
             txtfecha.Text = "";
             txttipodocumento.Text = "";
             txtusuario.Text = "";
             txtdoccliente.Text = "";
             txtnombrecliente.Text = "";
-            txtbusqueda.Text = "";
             dgvdata.Rows.Clear();
             txtmontototal.Text = "0.00";
             txtmontopago.Text = "0.00";
             txtmontocambio.Text = "0.00";
-            txtbusqueda.Focus();
         }
 
         private void btndescargar_Click(object sender, EventArgs e)

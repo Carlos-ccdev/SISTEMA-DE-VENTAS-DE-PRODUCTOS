@@ -53,6 +53,7 @@
     <Compile Include="Detalle_Pago.cs" />
     <Compile Include="Detalle_Venta.cs" />
     <Compile Include="Negocio.cs" />
+    <Compile Include="DocumentSuggestion.cs" />
     <Compile Include="Pago.cs" />
     <Compile Include="Permiso.cs" />
     <Compile Include="Producto.cs" />

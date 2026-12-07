@@ -51,6 +51,7 @@
     <Compile Include="CD_Compra.cs" />
     <Compile Include="CD_Dashboard.cs" />
     <Compile Include="CD_Negocio.cs" />
+    <Compile Include="CD_DocumentSearch.cs" />
     <Compile Include="CD_Pago.cs" />
     <Compile Include="CD_Permiso.cs" />
     <Compile Include="CD_Producto.cs" />

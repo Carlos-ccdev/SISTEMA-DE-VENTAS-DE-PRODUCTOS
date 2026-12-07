@@ -21,7 +21,11 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             SetUpLayout();
+            search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Purchases(text),
+                LoadPurchase, ClearPurchase);
         }
+
+        private readonly DocumentSearch search;
 
         private void SetUpLayout()
         {
@@ -37,7 +41,13 @@ namespace CapaPresentacion
 
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            Compra oCompra = new CN_Compra().ObtenerCompra(txtbusqueda.Text);
+            search.Submit();
+        }
+
+        private void LoadPurchase(DocumentSuggestion suggestion)
+        {
+            ClearPurchase();
+            Compra oCompra = new CN_Compra().ObtenerCompra(suggestion.Id);
 
             if (oCompra.IdCompra != 0) {
 
@@ -57,20 +67,30 @@ namespace CapaPresentacion
                 txtmontototal.Text = oCompra.MontoTotal.ToString("0.00");
 
             }
+            else
+            {
+                MessageBox.Show("No se pudo cargar la compra", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            }
 
         }
 
         private void btnborrar_Click(object sender, EventArgs e)
         {
+            txtbusqueda.Text = "";
+            ClearPurchase();
+            txtbusqueda.Focus();
+        }
+
+        private void ClearPurchase()
+        {
+            txtnumerodocumento.Text = "";
             txtfecha.Text = "";
             txttipodocumento.Text = "";
             txtusuario.Text = "";
             txtdocproveedor.Text = "";
             txtnombreproveedor.Text = "";
-            txtbusqueda.Text ="";
             dgvdata.Rows.Clear();
-            txtmontototal.Text = "0.00"; 
-            txtbusqueda.Focus();
+            txtmontototal.Text = "0.00";
         }
 
         private void btndescargar_Click(object sender, EventArgs e)

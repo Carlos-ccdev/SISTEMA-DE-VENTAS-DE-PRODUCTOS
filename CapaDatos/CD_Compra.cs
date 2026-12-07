@@ -87,7 +87,7 @@ namespace CapaDatos
 
 
 
-        public Compra ObtenerCompra(string numero) {
+        public Compra ObtenerCompra(int idCompra) {
             Compra obj = new Compra();
             using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
             {
@@ -103,11 +103,11 @@ namespace CapaDatos
                     query.AppendLine("from COMPRA c");
                     query.AppendLine("inner join USUARIO u on u.IdUsuario = c.IdUsuario");
                     query.AppendLine("inner join PROVEEDOR pr on pr.IdProveedor = c.IdProveedor");
-                    query.AppendLine("where c.NumeroDocumento = @numero");
+                    query.AppendLine("where c.IdCompra = @idcompra");
 
 
                     SqlCommand cmd = new SqlCommand(query.ToString(), oconexion);
-                    cmd.Parameters.AddWithValue("@numero", numero);
+                    cmd.Parameters.AddWithValue("@idcompra", idCompra);
                     cmd.CommandType = CommandType.Text;
 
                     oconexion.Open();

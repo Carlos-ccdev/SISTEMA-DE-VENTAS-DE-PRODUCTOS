@@ -46,9 +46,9 @@ namespace CapaNegocio
         //    return objcd_compra.Registrar(obj,DetalleCompra, out Mensaje);
         //}
 
-        public Compra ObtenerCompra(string numero) {
+        public Compra ObtenerCompra(int idCompra) {
 
-            Compra oCompra = objcd_compra.ObtenerCompra(numero);
+            Compra oCompra = objcd_compra.ObtenerCompra(idCompra);
 
             if (oCompra.IdCompra != 0) {
                 List<Detalle_Compra> oDetalleCompra = objcd_compra.ObtenerDetalleCompra(oCompra.IdCompra);

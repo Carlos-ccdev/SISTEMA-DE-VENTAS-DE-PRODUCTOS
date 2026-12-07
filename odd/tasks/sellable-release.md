@@ -13,7 +13,7 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 
 ## Tasks
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
-- T2 (S2-S4) delegated: pending
+- T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; verification pending
 - T3 (S5): pending, after T2 (shared project file)
 - T4 (S6), T5 (S7): blocked on user rules
 - T6 (S8): pending

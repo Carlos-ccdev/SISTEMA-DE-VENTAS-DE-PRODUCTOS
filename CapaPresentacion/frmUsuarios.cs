@@ -338,7 +338,7 @@ namespace CapaPresentacion
         {
             // Passwords accept any character, including symbols
         }
-        private bool EsCorreoValido(string correo)
+        internal static bool EsCorreoValido(string correo)
         {
             string patron = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
             return Regex.IsMatch(correo, patron);

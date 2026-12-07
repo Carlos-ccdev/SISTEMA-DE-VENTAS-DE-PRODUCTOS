@@ -221,6 +221,16 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Theme.cs" />
+    <Compile Include="SetupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ConnectionSetupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FirstAdminDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Utilidades\ErrorLog.cs" />
     <Compile Include="Inicio.cs">
       <SubType>Form</SubType>
     </Compile>

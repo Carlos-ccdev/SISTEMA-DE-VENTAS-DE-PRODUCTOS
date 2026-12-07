@@ -51,6 +51,22 @@ namespace CapaDatos
             return lista;
         }
 
+        // Access is defined by permissions, so the administrator is the role that manages users
+        // and has the most menus. Returns 0 when no role qualifies; errors are thrown.
+        public int ObtenerIdAdministrador()
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            {
+                string query = "SELECT TOP 1 IdRol FROM PERMISO GROUP BY IdRol " +
+                               "HAVING SUM(CASE WHEN NombreMenu = 'menuusuarios' THEN 1 ELSE 0 END) > 0 " +
+                               "ORDER BY COUNT(DISTINCT NombreMenu) DESC, IdRol";
+                SqlCommand cmd = new SqlCommand(query, oconexion);
+
+                oconexion.Open();
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
         // Método para registrar un nuevo rol
         public int Registrar(Rol obj, out string Mensaje)
         {

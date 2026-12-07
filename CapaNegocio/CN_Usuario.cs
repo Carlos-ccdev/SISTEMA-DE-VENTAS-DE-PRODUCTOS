@@ -140,6 +140,45 @@ namespace CapaNegocio
             return usuario;
         }
 
+        public bool ExistenUsuarios()
+        {
+            return objcd_usuario.ExistenUsuarios();
+        }
+
+        // First start only: creates the administrator when the user table is empty
+        public bool RegistrarPrimerAdministrador(Usuario obj, string confirmacion, out string Mensaje)
+        {
+            if (objcd_usuario.ExistenUsuarios())
+            {
+                Mensaje = "Ya existe un usuario registrado. Cierre y vuelva a abrir el sistema.";
+                return false;
+            }
+
+            // The login screen only accepts letters and digits in the document
+            if (!string.IsNullOrEmpty(obj.Documento) && !obj.Documento.All(char.IsLetterOrDigit))
+            {
+                Mensaje = "El documento solo admite letras y números";
+                return false;
+            }
+
+            if (obj.Clave != confirmacion)
+            {
+                Mensaje = "Las contraseñas no coinciden";
+                return false;
+            }
+
+            int idRol = new CD_Rol().ObtenerIdAdministrador();
+            if (idRol == 0)
+            {
+                Mensaje = "La base de datos no tiene un rol de administrador. Ejecute el script de instalación.";
+                return false;
+            }
+
+            obj.oRol = new Rol() { IdRol = idRol };
+            obj.Estado = true;
+            return Registrar(obj, out Mensaje) != 0;
+        }
+
         public int Registrar(Usuario obj, out string Mensaje)
         {
             Mensaje = string.Empty;

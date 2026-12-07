@@ -62,6 +62,18 @@ namespace CapaDatos
         }
 
 
+        // Errors are thrown: a failed query must never look like an empty table
+        public bool ExistenUsuarios()
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM USUARIO", oconexion);
+
+                oconexion.Open();
+                return (int)cmd.ExecuteScalar() > 0;
+            }
+        }
+
         // Only the typed document is read, including its stored password, for the login check.
         public List<Usuario> BuscarPorDocumento(string documento)
         {

@@ -38,7 +38,11 @@ namespace CapaPresentacion
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells
         };
 
+        // Individual closings, or their totals per period
+        private readonly ComboBox view = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
+
         private CierreCaja current;
+        private List<CierreCaja> closings = new List<CierreCaja>();
 
         public frmCierreCaja(Usuario user)
         {
@@ -73,8 +77,15 @@ namespace CapaPresentacion
             history.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             history.DefaultCellStyle.SelectionBackColor = Theme.AccentSoft;
             history.DefaultCellStyle.SelectionForeColor = Theme.Text;
-            foreach (string header in new[] { "Fecha", "Usuario", "Apertura", "Efectivo", "QR", "Esperado", "Contado", "Diferencia", "Observación" })
-                history.Columns.Add(header, header);
+            view.Items.AddRange(new object[] { "Cada cierre", "Diario", "Semanal", "Mensual" });
+            view.SelectedIndex = 0;
+            view.SelectedIndexChanged += (s, e) => ShowHistory();
+
+            FlowLayoutPanel heading = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            heading.Controls.Add(NewTitle("Historial de cierres"));
+            heading.Controls.Add(new Label { Text = "Ver:", AutoSize = true, Margin = new Padding(20, 10, 3, 0) });
+            view.Margin = new Padding(3, 7, 3, 3);
+            heading.Controls.Add(view);
 
             TableLayoutPanel body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Theme.Surface, ForeColor = Theme.Text, Padding = new Padding(12) };
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
@@ -83,7 +94,7 @@ namespace CapaPresentacion
             body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             body.Controls.Add(inputs, 0, 0);
             body.SetRowSpan(inputs, 2);
-            body.Controls.Add(NewTitle("Historial de cierres"), 1, 0);
+            body.Controls.Add(heading, 1, 0);
             body.Controls.Add(history, 1, 1);
             Controls.Add(body);
 
@@ -100,16 +111,8 @@ namespace CapaPresentacion
             {
                 CN_CierreCaja service = new CN_CierreCaja();
                 current = service.OpenPeriod();
-                List<CierreCaja> closings = service.History();
-
-                history.Rows.Clear();
-                foreach (CierreCaja c in closings)
-                {
-                    history.Rows.Add(c.FechaCierre.ToString("dd/MM/yyyy HH:mm"), c.UsuarioRegistro,
-                        Money(c.MontoApertura), Money(c.VentasEfectivo), Money(c.VentasQR), Money(c.MontoEsperado),
-                        Money(c.MontoContado), Money(c.Diferencia), c.Observacion);
-                }
-                history.ClearSelection();
+                closings = service.History();
+                ShowHistory();
             }
             catch (Exception ex)
             {
@@ -126,6 +129,59 @@ namespace CapaPresentacion
             }
             UpdateFigures();
             return current != null;
+        }
+
+        private void ShowHistory()
+        {
+            history.Columns.Clear();
+
+            if (view.SelectedIndex == 0)
+            {
+                AddColumns("Fecha", "Usuario", "Apertura", "Efectivo", "QR", "Esperado", "Contado", "Diferencia", "Observación");
+                foreach (CierreCaja c in closings)
+                {
+                    history.Rows.Add(c.FechaCierre.ToString("dd/MM/yyyy HH:mm"), c.UsuarioRegistro,
+                        Money(c.MontoApertura), Money(c.VentasEfectivo), Money(c.VentasQR), Money(c.MontoEsperado),
+                        Money(c.MontoContado), Money(c.Diferencia), c.Observacion);
+                }
+            }
+            else
+            {
+                // Opening and counted amounts are not added up: the same cash would be counted many times
+                AddColumns("Período", "Cierres", "Efectivo", "QR", "Total vendido", "Diferencia");
+                foreach (var group in closings.GroupBy(c => PeriodStart(c.FechaCierre)).OrderByDescending(g => g.Key))
+                {
+                    decimal cashSales = group.Sum(c => c.VentasEfectivo);
+                    decimal qrSales = group.Sum(c => c.VentasQR);
+                    history.Rows.Add(PeriodName(group.Key), group.Count(), Money(cashSales), Money(qrSales),
+                        Money(cashSales + qrSales), Money(group.Sum(c => c.Diferencia)));
+                }
+            }
+
+            history.ClearSelection();
+        }
+
+        private void AddColumns(params string[] headers)
+        {
+            foreach (string header in headers)
+                history.Columns.Add(header, header);
+        }
+
+        // A closing belongs to the period of the day it was registered; weeks start on Monday
+        private DateTime PeriodStart(DateTime date)
+        {
+            if (view.SelectedIndex == 2)
+                return date.Date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
+
+            return view.SelectedIndex == 3 ? new DateTime(date.Year, date.Month, 1) : date.Date;
+        }
+
+        private string PeriodName(DateTime start)
+        {
+            if (view.SelectedIndex == 2)
+                return start.ToString("dd/MM") + " - " + start.AddDays(6).ToString("dd/MM/yyyy");
+
+            return start.ToString(view.SelectedIndex == 3 ? "MMMM yyyy" : "dd/MM/yyyy");
         }
 
         private void UpdateFigures()
@@ -176,9 +232,9 @@ namespace CapaPresentacion
             Reload();
 
             // The saved figures are the ones that count
-            DataGridViewRow saved = history.Rows.Cast<DataGridViewRow>().FirstOrDefault();
+            CierreCaja saved = closings.FirstOrDefault();
             if (saved != null)
-                message += "\n\nEfectivo esperado: " + saved.Cells["Esperado"].Value + "\nDiferencia: " + saved.Cells["Diferencia"].Value;
+                message += "\n\nEfectivo esperado: " + Money(saved.MontoEsperado) + "\nDiferencia: " + Money(saved.Diferencia);
             Notify(message, MessageBoxIcon.Information);
         }
 

@@ -20,13 +20,105 @@ namespace CapaNegocio
         }
 
 
-        // Returns the active user whose document and password match, or null.
-        public Usuario Login(string documento, string clave)
+        private const int MaxFailedAttempts = 5;
+        private const int LockSeconds = 30;
+        private const int MinPasswordLength = 8;
+
+        // Shared by every instance: the limit applies to the running application
+        private static int failedAttempts;
+        private static System.Diagnostics.Stopwatch lockTimer;
+
+        // Seconds to wait before another password attempt is accepted, 0 when not locked
+        public static int SecondsLocked
         {
+            get
+            {
+                if (lockTimer == null)
+                    return 0;
+
+                double remaining = LockSeconds - lockTimer.Elapsed.TotalSeconds;
+                if (remaining > 0)
+                    return (int)Math.Ceiling(remaining);
+
+                lockTimer = null;
+                return 0;
+            }
+        }
+
+        // Rule for new or changed passwords only; stored ones are never re-checked at login
+        private static string ValidatePassword(string clave)
+        {
+            if (clave.Length >= MinPasswordLength && clave.Any(char.IsLetter) && clave.Any(char.IsDigit))
+                return string.Empty;
+
+            return "La contraseña debe tener al menos " + MinPasswordLength + " caracteres, con letras y números\n";
+        }
+
+        // Active user whose document and password match, or null. Failures count towards the lock.
+        private Usuario Authenticate(string documento, string clave)
+        {
+            if (SecondsLocked > 0 || string.IsNullOrEmpty(documento) || string.IsNullOrEmpty(clave))
+                return null;
+
             Usuario usuario = objcd_usuario.BuscarPorDocumento(documento)
                 .FirstOrDefault(u => u.Estado
                     && string.Equals(u.Documento, documento, StringComparison.OrdinalIgnoreCase)
                     && PasswordHasher.Verify(clave, u.Clave));
+
+            if (usuario != null)
+            {
+                failedAttempts = 0;
+            }
+            else if (++failedAttempts >= MaxFailedAttempts)
+            {
+                failedAttempts = 0;
+                lockTimer = System.Diagnostics.Stopwatch.StartNew();
+            }
+
+            return usuario;
+        }
+
+        // Lets a user replace their own password after proving the current one
+        public bool CambiarClave(string documento, string claveActual, string claveNueva, string confirmacion, out string Mensaje)
+        {
+            if (string.IsNullOrWhiteSpace(documento) || string.IsNullOrEmpty(claveActual))
+            {
+                Mensaje = "Es necesario el documento y la contraseña actual";
+                return false;
+            }
+
+            Mensaje = ValidatePassword(claveNueva ?? string.Empty);
+            if (claveNueva != confirmacion)
+                Mensaje += "Las contraseñas nuevas no coinciden";
+
+            if (Mensaje != string.Empty)
+                return false;
+
+            Usuario usuario = Authenticate(documento, claveActual);
+            if (usuario == null)
+            {
+                Mensaje = SecondsLocked > 0
+                    ? "Demasiados intentos fallidos. Espere " + SecondsLocked + " segundos."
+                    : "Documento o contraseña actual incorrectos, o el usuario está inactivo.";
+                return false;
+            }
+
+            objcd_usuario.ActualizarClave(usuario.IdUsuario, usuario.Clave, PasswordHasher.Hash(claveNueva));
+
+            // The update is skipped if the stored value changed meanwhile, so confirm it
+            if (!PasswordHasher.Verify(claveNueva, objcd_usuario.ObtenerClave(usuario.IdUsuario)))
+            {
+                Mensaje = "No se pudo cambiar la contraseña. Intente de nuevo.";
+                return false;
+            }
+
+            return true;
+        }
+
+        // Returns the active user whose document and password match, or null.
+        public Usuario Login(string documento, string clave)
+        {
+            Usuario usuario = Authenticate(documento, clave);
 
             if (usuario == null)
                 return null;
@@ -63,8 +155,10 @@ namespace CapaNegocio
 
             if (string.IsNullOrWhiteSpace(obj.Clave))
                 Mensaje += "Es necesario la clave del usuario\n";
+            else
+                Mensaje += ValidatePassword(obj.Clave);
 
-            //// Validación de duplicados
+            ////Validación de duplicados
             if (objcd_usuario.ExisteCorreo(obj.Correo, obj.IdUsuario))
                 Mensaje += "El correo ya está registrado\n";
 
@@ -100,8 +194,8 @@ namespace CapaNegocio
                 Mensaje += "Es necesario el Correo del usuario\n";
 
             // An empty password keeps the current one
-            if (!string.IsNullOrEmpty(obj.Clave) && string.IsNullOrWhiteSpace(obj.Clave))
-                Mensaje += "La clave no puede estar formada solo por espacios\n";
+            if (!string.IsNullOrEmpty(obj.Clave))
+                Mensaje += ValidatePassword(obj.Clave);
 
             // Validación de duplicados
             if (objcd_usuario.ExisteCorreo(obj.Correo, obj.IdUsuario))

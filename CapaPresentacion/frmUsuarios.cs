@@ -19,7 +19,26 @@ namespace CapaPresentacion
         public frmUsuarios()
         {
             InitializeComponent();
+            AddShowPasswordOption();
             SetUpLayout();
+        }
+
+        private readonly CheckBox chkmostrarclave = new CheckBox();
+
+        // Sits on the caption row of the password field, aligned with its right edge
+        private void AddShowPasswordOption()
+        {
+            chkmostrarclave.Text = "Mostrar";
+            chkmostrarclave.AutoSize = true;
+            chkmostrarclave.BackColor = Color.White;
+            chkmostrarclave.TabIndex = txtconfirmarclave.TabIndex;
+            chkmostrarclave.CheckedChanged += (s, e) =>
+                txtclave.PasswordChar = txtconfirmarclave.PasswordChar = chkmostrarclave.Checked ? '\0' : '*';
+
+            Controls.Add(chkmostrarclave);
+            Size size = chkmostrarclave.PreferredSize;
+            chkmostrarclave.Location = new Point(txtclave.Right - size.Width, txtclave.Top - size.Height - 1);
+            chkmostrarclave.BringToFront();
         }
 
 
@@ -167,6 +186,7 @@ namespace CapaPresentacion
             txtcorreo.Text = "";
             txtclave.Text = "";
             txtconfirmarclave.Text = "";
+            chkmostrarclave.Checked = false;
             cborol.SelectedIndex = 0;
             cboestado.SelectedIndex = 0;
 
@@ -210,7 +230,7 @@ namespace CapaPresentacion
                     // Left empty: saving without typing a password keeps the current one
                     txtclave.Text = "";
                     txtconfirmarclave.Text = "";
-
+                    chkmostrarclave.Checked = false;
 
                     foreach (OpcionCombo oc in cborol.Items) {
 
@@ -318,20 +338,12 @@ namespace CapaPresentacion
 
         private void txtclave_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
-            {
-                e.Handled = true; // Bloquea el carácter no permitido
-            }
+            // Passwords accept any character, including symbols
         }
 
         private void txtconfirmarclave_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
-            {
-                e.Handled = true; // Bloquea el carácter no permitido
-            }
+            // Passwords accept any character, including symbols
         }
         private bool EsCorreoValido(string correo)
         {

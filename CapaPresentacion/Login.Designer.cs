@@ -37,6 +37,8 @@
             this.btncancelar = new FontAwesome.Sharp.IconButton();
             this.label5 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.chkmostrarclave = new System.Windows.Forms.CheckBox();
+            this.lnkcambiarclave = new System.Windows.Forms.LinkLabel();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -47,7 +49,7 @@
             this.label1.Location = new System.Drawing.Point(0, 0);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(301, 254);
+            this.label1.Size = new System.Drawing.Size(301, 280);
             this.label1.TabIndex = 0;
             // 
             // txtdocumento
@@ -67,7 +69,6 @@
             this.txtclave.PasswordChar = '*';
             this.txtclave.Size = new System.Drawing.Size(295, 22);
             this.txtclave.TabIndex = 4;
-            this.txtclave.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtclave_KeyPress);
             // 
             // label3
             // 
@@ -149,20 +150,42 @@
             // pictureBox1
             // 
             this.pictureBox1.BackColor = System.Drawing.Color.DodgerBlue;
-            this.pictureBox1.Image = global::CapaPresentacion.Properties.Resources.logocentradoblanco1;
             this.pictureBox1.Location = new System.Drawing.Point(-6, 0);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(307, 254);
+            this.pictureBox1.Size = new System.Drawing.Size(307, 280);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 10;
             this.pictureBox1.TabStop = false;
-            // 
+            //
+            // chkmostrarclave
+            //
+            this.chkmostrarclave.AutoSize = true;
+            this.chkmostrarclave.Location = new System.Drawing.Point(347, 172);
+            this.chkmostrarclave.Name = "chkmostrarclave";
+            this.chkmostrarclave.TabIndex = 5;
+            this.chkmostrarclave.Text = "Mostrar contraseña";
+            this.chkmostrarclave.UseVisualStyleBackColor = true;
+            this.chkmostrarclave.CheckedChanged += new System.EventHandler(this.chkmostrarclave_CheckedChanged);
+            //
+            // lnkcambiarclave
+            //
+            this.lnkcambiarclave.AutoSize = true;
+            this.lnkcambiarclave.Location = new System.Drawing.Point(347, 248);
+            this.lnkcambiarclave.Name = "lnkcambiarclave";
+            this.lnkcambiarclave.TabIndex = 9;
+            this.lnkcambiarclave.TabStop = true;
+            this.lnkcambiarclave.Text = "Cambiar contraseña";
+            this.lnkcambiarclave.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkcambiarclave_LinkClicked);
+            //
             // Login
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(719, 254);
+            this.ClientSize = new System.Drawing.Size(719, 280);
+            this.AcceptButton = this.btningresar;
+            this.Controls.Add(this.chkmostrarclave);
+            this.Controls.Add(this.lnkcambiarclave);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label5);
             this.Controls.Add(this.btncancelar);
@@ -194,5 +217,7 @@
         private FontAwesome.Sharp.IconButton btncancelar;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.CheckBox chkmostrarclave;
+        private System.Windows.Forms.LinkLabel lnkcambiarclave;
     }
 }

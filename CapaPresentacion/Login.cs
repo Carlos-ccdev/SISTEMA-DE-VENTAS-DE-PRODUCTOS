@@ -10,6 +10,7 @@ using System.Windows.Forms;
 
 using CapaNegocio;
 using CapaEntidad;
+using FontAwesome.Sharp;
 
 namespace CapaPresentacion
 {
@@ -19,6 +20,8 @@ namespace CapaPresentacion
         {
             InitializeComponent();
 
+            // Generic icon: each shop shows its own logo and name once configured
+            pictureBox1.Image = IconChar.Store.ToBitmap(Color.White, 160);
             defaultImage = pictureBox1.Image;
             defaultImageBounds = pictureBox1.Bounds;
 
@@ -69,8 +72,36 @@ namespace CapaPresentacion
             this.Close();
         }
 
+        private bool ShowLockMessage()
+        {
+            int seconds = CN_Usuario.SecondsLocked;
+            if (seconds == 0)
+                return false;
+
+            MessageBox.Show("Demasiados intentos fallidos. Espere " + seconds + " segundos e intente de nuevo.",
+                            "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            return true;
+        }
+
+        private void chkmostrarclave_CheckedChanged(object sender, EventArgs e)
+        {
+            txtclave.PasswordChar = chkmostrarclave.Checked ? '\0' : '*';
+        }
+
+        private void lnkcambiarclave_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (ChangePasswordDialog dialog = new ChangePasswordDialog(txtdocumento.Text))
+            {
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    txtclave.Text = "";
+            }
+        }
+
         private void btningresar_Click(object sender, EventArgs e)
         {
+            if (ShowLockMessage())
+                return;
+
             Usuario ousuario;
             try
             {
@@ -93,7 +124,7 @@ namespace CapaPresentacion
 
                 form.FormClosing += frm_closing;
             }
-            else
+            else if (!ShowLockMessage())
             {
                 MessageBox.Show("Usuario o contraseña incorrectos, o el usuario está inactivo.",
                                 "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
@@ -105,6 +136,7 @@ namespace CapaPresentacion
 
             txtdocumento.Text = "";
             txtclave.Text = "";
+            chkmostrarclave.Checked = false;
             ApplyTheme();
             this.Show();
         }
@@ -118,14 +150,96 @@ namespace CapaPresentacion
                 e.Handled = true; // Bloquea el carácter no permitido
             }
         }
+    }
 
-        private void txtclave_KeyPress(object sender, KeyPressEventArgs e)
+    // Lets a user change their own password from the login screen.
+    // Layout panels size everything from the font, so nothing overlaps at higher DPI.
+    internal sealed class ChangePasswordDialog : Form
+    {
+        private readonly TextBox txtDocument = new TextBox();
+        private readonly TextBox txtCurrent = new TextBox { PasswordChar = '*' };
+        private readonly TextBox txtNew = new TextBox { PasswordChar = '*' };
+        private readonly TextBox txtConfirm = new TextBox { PasswordChar = '*' };
+
+        public ChangePasswordDialog(string document)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(6F, 13F);
+            AutoScaleMode = AutoScaleMode.Font;
+
+            Text = "Cambiar contraseña";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            StartPosition = FormStartPosition.CenterParent;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+
+            TableLayoutPanel panel = new TableLayoutPanel
             {
-                e.Handled = true; // Bloquea el carácter no permitido
+                ColumnCount = 1,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(12)
+            };
+
+            txtDocument.Text = document;
+            AddField(panel, "Documento:", txtDocument);
+            AddField(panel, "Contraseña actual:", txtCurrent);
+            AddField(panel, "Contraseña nueva (mínimo 8, letras y números):", txtNew);
+            AddField(panel, "Confirmar contraseña nueva:", txtConfirm);
+
+            CheckBox show = new CheckBox { Text = "Mostrar contraseñas", AutoSize = true };
+            show.CheckedChanged += (s, e) =>
+                txtCurrent.PasswordChar = txtNew.PasswordChar = txtConfirm.PasswordChar = show.Checked ? '\0' : '*';
+            panel.Controls.Add(show);
+
+            Button save = new Button { Text = "Guardar", AutoSize = true };
+            Button cancel = new Button { Text = "Cancelar", AutoSize = true, DialogResult = DialogResult.Cancel };
+            save.Click += (s, e) => Save();
+
+            FlowLayoutPanel buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            panel.Controls.Add(buttons);
+
+            Controls.Add(panel);
+            AcceptButton = save;
+            CancelButton = cancel;
+            ResumeLayout(false);
+            PerformLayout();
+
+            Shown += (s, e) => (txtDocument.Text.Length == 0 ? txtDocument : txtCurrent).Focus();
+        }
+
+        private static void AddField(TableLayoutPanel panel, string caption, TextBox box)
+        {
+            panel.Controls.Add(new Label { Text = caption, AutoSize = true });
+            box.Width = 280;
+            panel.Controls.Add(box);
+        }
+
+        private void Save()
+        {
+            string message;
+            try
+            {
+                if (!new CN_Usuario().CambiarClave(txtDocument.Text, txtCurrent.Text, txtNew.Text, txtConfirm.Text, out message))
+                {
+                    MessageBox.Show(this, message, "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    return;
+                }
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "No se pudo cambiar la contraseña: " + ex.Message,
+                                "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show(this, "Contraseña actualizada.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DialogResult = DialogResult.OK;
         }
     }
 }

@@ -37,8 +37,6 @@ namespace CapaNegocio
 
             if (obj.Correo.Length == 0)
                 mensaje += "Es necesario el Correo del Cliente\n";
-            else
-                mensaje += InputRules.Email(obj.Correo);
 
             mensaje += InputRules.TooLong(obj.Documento, InputRules.ShortText, "El documento");
             mensaje += InputRules.TooLong(obj.NombreCompleto, InputRules.ShortText, "El nombre completo");
@@ -47,6 +45,9 @@ namespace CapaNegocio
 
             List<Cliente> records = Listar();
             Cliente stored = records.FirstOrDefault(x => x.IdCliente == obj.IdCliente);
+            // A stored email left unchanged is accepted, so old records stay editable
+            if (obj.Correo.Length > 0 && obj.Correo != CN_Texto.Email(stored?.Correo))
+                mensaje += InputRules.Email(obj.Correo);
             List<Cliente> others = records.Where(x => x.IdCliente != obj.IdCliente).ToList();
 
             mensaje += InputRules.Document(obj.Documento, stored?.Documento, "El documento");

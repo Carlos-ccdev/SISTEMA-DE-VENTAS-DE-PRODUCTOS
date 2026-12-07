@@ -37,8 +37,6 @@ namespace CapaNegocio
 
             if (obj.Correo.Length == 0)
                 mensaje += "Es necesario el Correo del Proveedor\n";
-            else
-                mensaje += InputRules.Email(obj.Correo);
 
             mensaje += InputRules.TooLong(obj.Documento, InputRules.ShortText, "El documento");
             mensaje += InputRules.TooLong(obj.RazonSocial, InputRules.ShortText, "La razón social");
@@ -47,6 +45,9 @@ namespace CapaNegocio
 
             List<Proveedor> records = Listar();
             Proveedor stored = records.FirstOrDefault(x => x.IdProveedor == obj.IdProveedor);
+            // A stored email left unchanged is accepted, so old records stay editable
+            if (obj.Correo.Length > 0 && obj.Correo != CN_Texto.Email(stored?.Correo))
+                mensaje += InputRules.Email(obj.Correo);
             List<Proveedor> others = records.Where(x => x.IdProveedor != obj.IdProveedor).ToList();
 
             mensaje += InputRules.Document(obj.Documento, stored?.Documento, "El documento");

@@ -25,6 +25,8 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 
 - S11: Single-location product. Client name required; document optional (when filled: digits, optionally a hyphen complement like 1234567-1A); phone optional (digits only, 7 to 15); email optional (when filled, valid). Empty values never count as duplicates. Sales can be made to a generic "Cliente general" without registering a client. Existing records are not rewritten and stay editable.
 
+- S12: Records with important associations or whose removal would lose data cannot be deleted (a readable message says why and suggests deactivating). The sale PDF shows no empty client document line.
+
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
@@ -37,3 +39,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L9: T8 (S10) committed in 4b82f7f; independent verification passed on a temporary database; UI not run; 006 not yet applied to DBSISTEMA. Backups taken before 006 are rejected by in-app restore.
 - L10: "si aplica los cambios de la tabla, este es para vender a un unico local ya si hay mas sucursales ya seria otro tipo de sistema"
 - L11: T9 verified, no blockers. Open: sale PDF prints an empty document line for general sales; client deletion does not detect sales because VENTA.IdCliente is never filled (pre-existing).
+- L12: "si me gustaria que corrijas esos detalles usando subagentes no olvides tu rol orquestador donde hay cosas que no se deberian eliminar si tuvieran alguna asociacion importante o datos que se pudieran perder y tambien me gustaria que revises la coherencia en general del sistema como tal"

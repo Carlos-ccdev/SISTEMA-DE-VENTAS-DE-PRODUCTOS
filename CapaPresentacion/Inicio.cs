@@ -274,7 +274,7 @@ namespace CapaPresentacion
             {
                 oUsuario = usuarioActual,  // Asegúrate de asignar el usuario actual
                 FechaRegistro = DateTime.Now.ToString("dd/MM/yyyy"),
-                TipoDocumento = "Boleta",  // Ejemplo de valores predeterminados
+                TipoDocumento = "Nota de venta",
                 DocumentoCliente = "",  // Puedes dejar vacío o manejarlo según la lógica
                 NombreCliente = "",
                 MontoTotal = 0

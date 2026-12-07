@@ -132,7 +132,6 @@ namespace CapaPresentacion
             Texto_Html = Texto_Html.Replace("@docnegocio", WebUtility.HtmlEncode(odatos.RUC));
             Texto_Html = Texto_Html.Replace("@direcnegocio", WebUtility.HtmlEncode(odatos.Direccion));
 
-            Texto_Html = Texto_Html.Replace("@tipodocumento", WebUtility.HtmlEncode(txttipodocumento.Text.ToUpper()));
             Texto_Html = Texto_Html.Replace("@numerodocumento", WebUtility.HtmlEncode(txtnumerodocumento.Text));
 
 
@@ -146,9 +145,9 @@ namespace CapaPresentacion
             {
                 filas += "<tr>";
                 filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Producto"].Value.ToString()) + "</td>";
-                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Precio"].Value.ToString()) + "</td>";
-                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Cantidad"].Value.ToString()) + "</td>";
-                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["SubTotal"].Value.ToString()) + "</td>";
+                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["Cantidad"].Value.ToString()) + "</td>";
+                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["Precio"].Value.ToString()) + "</td>";
+                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["SubTotal"].Value.ToString()) + "</td>";
                 filas += "</tr>";
             }
             Texto_Html = Texto_Html.Replace("@filas", filas);
@@ -156,10 +155,10 @@ namespace CapaPresentacion
             Texto_Html = Texto_Html.Replace("@pagocon", WebUtility.HtmlEncode(txtmontopago.Text));
             Texto_Html = Texto_Html.Replace("@cambio", WebUtility.HtmlEncode(txtmontocambio.Text));
 
-            string payment = "<p style=\"font-size:12px\"><b>Método de Pago:</b> " + WebUtility.HtmlEncode(_paymentMethod);
-            if (_paymentMethod == "QR")
-                payment += "<br /><b>Número de Transacción:</b> " + WebUtility.HtmlEncode(_transactionNumber);
-            Texto_Html = Texto_Html.Replace("</body>", payment + "</p></body>");
+            string payment = _paymentMethod == "QR"
+                ? _paymentMethod + " (transacción " + _transactionNumber + ")"
+                : _paymentMethod;
+            Texto_Html = Texto_Html.Replace("@metodopago", WebUtility.HtmlEncode(payment));
 
             SaveFileDialog savefile = new SaveFileDialog();
             savefile.FileName = string.Format("Venta_{0}.pdf", txtnumerodocumento.Text);

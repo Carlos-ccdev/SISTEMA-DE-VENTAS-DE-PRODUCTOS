@@ -395,7 +395,7 @@
             this.btncomprobante.Location = new System.Drawing.Point(205, 139);
             this.btncomprobante.Name = "btncomprobante";
             this.btncomprobante.Size = new System.Drawing.Size(190, 26);
-            this.btncomprobante.Text = "Boleta / Factura PDF";
+            this.btncomprobante.Text = "Nota de venta PDF";
             this.btncomprobante.UseVisualStyleBackColor = false;
             this.btncomprobante.Click += new System.EventHandler(this.btncomprobante_Click);
             // 

@@ -1,112 +1,95 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Web Page Design</title>
+    <title>Nota de venta</title>
     <style>
         body {
             font-family: Arial;
+            font-size: 12px;
         }
 
-        table.border {
+        table.items {
+            width: 100%;
             border-collapse: collapse;
         }
 
-            table.border th {
-                background-color: #CACACA;
-                text-align: center;
-                padding: 5px;
-                border: 1px solid black;
+            table.items th {
+                background-color: #EAEAEA;
+                padding: 6px;
+                border-bottom: 1px solid #555555;
+                text-align: left;
             }
 
-            table.border td {
-                text-align: center;
-                padding: 5px;
-                border: 1px solid black;
+            table.items td {
+                padding: 6px;
+                border-bottom: 1px solid #DDDDDD;
+            }
+
+            table.items .number {
+                text-align: right;
             }
     </style>
 </head>
 <body>
     <table border="0" style="width:100%">
         <tr>
-
             <td style="width:15%" valign="top"></td>
-            <td style="width:60%" valign="top" align="center">
-
-                <label style="font-size:20px;font-weight:bold;margin-bottom:10px">@nombrenegocio</label><br />
-                <div style="height:12px !important"></div>
-                <label style="font-size:11px;">RUC: @docnegocio</label><br />
-                <label style="font-size:11px;">Dirección: @direcnegocio</label><br />
+            <td style="width:55%" valign="top">
+                <span style="font-size:18px;font-weight:bold">@nombrenegocio</span><br />
+                <span style="font-size:11px">Dirección: @direcnegocio</span><br />
+                <span style="font-size:11px">RUC: @docnegocio</span>
             </td>
-            <td style="width:25%;" valign="top">
-                <table style="width:100%" class="border">
-                    <tr>
-                        <td align="center" style="background-color:#CACACA">
-                            <label style="font-size:15px;font-weight:bold">@tipodocumento</label><br /><span style="font-size:10px">Documento interno, sin valor fiscal</span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td align="center">
-                            <label style="font-size:15px;font-weight:bold">@numerodocumento</label>
-                        </td>
-                    </tr>
-                </table>
+            <td style="width:30%" valign="top" align="right">
+                <span style="font-size:17px;font-weight:bold">NOTA DE VENTA</span><br />
+                <span style="font-size:14px;font-weight:bold">N° @numerodocumento</span><br />
+                <span style="font-size:11px">@fecharegistro</span>
             </td>
         </tr>
     </table>
-    <div style="height:15px !important"></div>
     <hr />
 
     <table border="0" style="width:100%">
         <tr>
-            <td style="width:20%"><label style="font-size:12px;font-weight:bold">Documento Cliente:</label></td>
-			<td style="width:20%"><label style="font-size:12px;">@doccliente</label></td>
-        </tr>
-		<tr>
-			<td style="width:20%"><label style="font-size:12px;font-weight:bold">Nombre Cliente:</label></td>
-			<td style="width:20%"><label style="font-size:12px;">@nombrecliente</label></td>
-		</tr>
-		<tr>
-			<td style="width:20%"><label style="font-size:12px;font-weight:bold">Fecha Registro:</label></td>
-            <td style="width:20%"><label style="font-size:12px;">@fecharegistro</label></td>
+            <td style="width:60%"><b>Cliente:</b> @nombrecliente</td>
+            <td style="width:40%"><b>Atendido por:</b> @usuarioregistro</td>
         </tr>
         <tr>
-            <td style="width:20%"><label style="font-size:12px;font-weight:bold">Usuario Registro:</label></td>
-            <td style="width:20%"><label style="font-size:12px;">@usuarioregistro</label></td>
+            <td style="width:60%"><b>Documento:</b> @doccliente</td>
+            <td style="width:40%"><b>Pago:</b> @metodopago</td>
         </tr>
-
-
     </table>
-    <div style="height:15px !important"></div>
-    <table style="width:100%;font-size:12px;" class="border">
+    <div style="height:12px"></div>
+
+    <table class="items">
         <thead>
-            <tr style="background-color:#CACACA">
-                <th>Producto</th>
-				<th>Precio</th>
-                <th>Cantidad</th>
-                <th>Sub Total</th>
+            <tr>
+                <th style="width:52%">Producto</th>
+                <th class="number" style="width:12%">Cant.</th>
+                <th class="number" style="width:18%">Precio</th>
+                <th class="number" style="width:18%">Subtotal</th>
             </tr>
         </thead>
         <tbody>
             @filas
         </tbody>
     </table>
+    <div style="height:12px"></div>
 
-    <div style="height:15px !important"></div>
-    <table style="width:35%;font-size:12px;" class="border">
-        <thead>
-            <tr style="background-color:#CACACA">
-                <th>Monto Total</th>
-                <th>Pago Con</th>
-                <th>Cambio</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>@montototal</td>
-                <td>@pagocon</td>
-                <td>@cambio</td>
-            </tr>
-        </tbody>
+    <table border="0" style="width:100%">
+        <tr>
+            <th style="width:82%;text-align:right">TOTAL:</th>
+            <th style="width:18%;text-align:right">@montototal</th>
+        </tr>
+        <tr>
+            <td style="width:82%;text-align:right">Pagó con:</td>
+            <td style="width:18%;text-align:right">@pagocon</td>
+        </tr>
+        <tr>
+            <td style="width:82%;text-align:right">Cambio:</td>
+            <td style="width:18%;text-align:right">@cambio</td>
+        </tr>
     </table>
+    <hr />
+    <p style="text-align:center;font-size:11px">Documento interno, sin valor fiscal<br />¡Gracias por su compra!</p>
 </body>
 </html>

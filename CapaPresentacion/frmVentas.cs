@@ -71,8 +71,7 @@ namespace CapaPresentacion
             try
             {
                 // Tipo de documento
-                cbotipodocumento.Items.Add(new OpcionCombo() { Valor = "Boleta", Texto = "Boleta" });
-                cbotipodocumento.Items.Add(new OpcionCombo() { Valor = "Factura", Texto = "Factura" });
+                cbotipodocumento.Items.Add(new OpcionCombo() { Valor = "Nota de venta", Texto = "Nota de venta" });
                 cbotipodocumento.DisplayMember = "Texto";
                 cbotipodocumento.ValueMember = "Valor";
                 cbotipodocumento.SelectedIndex = 0;

@@ -32,3 +32,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L6: Verifier advisories: first closing includes all history; "1,500" read as 1.50 (not run); deleting a user with closings or voids shows a raw FK error; installer does not ship 005; refunds after a closing show as shortage. Applying 005 to DBSISTEMA awaits the user.
 - L7: "si aplica el plan con subagentes no olvides tu rol orquestador"
 - L8: "si agrega la anulacion de compras con las mismas reglas"
+- L9: T8 (S10) committed in 4b82f7f; independent verification passed on a temporary database; UI not run; 006 not yet applied to DBSISTEMA. Backups taken before 006 are rejected by in-app restore.

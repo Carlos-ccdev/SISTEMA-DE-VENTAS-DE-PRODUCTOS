@@ -189,6 +189,10 @@
     <Compile Include="frmVentas.Designer.cs">
       <DependentUpon>frmVentas.cs</DependentUpon>
     </Compile>
+    <Compile Include="Dashboard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Theme.cs" />
     <Compile Include="Inicio.cs">
       <SubType>Form</SubType>
     </Compile>

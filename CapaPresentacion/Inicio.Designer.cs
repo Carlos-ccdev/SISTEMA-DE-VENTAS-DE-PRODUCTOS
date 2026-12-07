@@ -35,6 +35,7 @@ namespace CapaPresentacion
             this.contenedor = new System.Windows.Forms.Panel();
             this.pictureBox2 = new System.Windows.Forms.PictureBox();
             this.menu = new System.Windows.Forms.MenuStrip();
+            this.menuinicio = new FontAwesome.Sharp.IconMenuItem();
             this.menuusuarios = new FontAwesome.Sharp.IconMenuItem();
             this.submenuusuario = new FontAwesome.Sharp.IconMenuItem();
             this.submenurol = new FontAwesome.Sharp.IconMenuItem();
@@ -116,6 +117,7 @@ namespace CapaPresentacion
             this.menu.Dock = System.Windows.Forms.DockStyle.Left;
             this.menu.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuinicio,
             this.menuusuarios,
             this.menucompras,
             this.menuventas,
@@ -128,7 +130,22 @@ namespace CapaPresentacion
             this.menu.Size = new System.Drawing.Size(135, 653);
             this.menu.TabIndex = 4;
             this.menu.Text = "menuStrip1";
-            // 
+            //
+            // menuinicio
+            //
+            this.menuinicio.AutoSize = false;
+            this.menuinicio.IconChar = FontAwesome.Sharp.IconChar.Home;
+            this.menuinicio.IconColor = System.Drawing.Color.DodgerBlue;
+            this.menuinicio.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.menuinicio.IconSize = 50;
+            this.menuinicio.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.menuinicio.Margin = new System.Windows.Forms.Padding(0, 20, 0, 0);
+            this.menuinicio.Name = "menuinicio";
+            this.menuinicio.Size = new System.Drawing.Size(135, 69);
+            this.menuinicio.Text = "Inicio";
+            this.menuinicio.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.menuinicio.Click += new System.EventHandler(this.menuinicio_Click);
+            //
             // menuusuarios
             // 
             this.menuusuarios.AutoSize = false;
@@ -142,7 +159,6 @@ namespace CapaPresentacion
             this.menuusuarios.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.menuusuarios.IconSize = 50;
             this.menuusuarios.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
-            this.menuusuarios.Margin = new System.Windows.Forms.Padding(0, 50, 0, 0);
             this.menuusuarios.Name = "menuusuarios";
             this.menuusuarios.Size = new System.Drawing.Size(135, 69);
             this.menuusuarios.Text = "Administrador";
@@ -202,7 +218,7 @@ namespace CapaPresentacion
             this.menucompras.IconSize = 50;
             this.menucompras.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.menucompras.Name = "menucompras";
-            this.menucompras.Size = new System.Drawing.Size(90, 69);
+            this.menucompras.Size = new System.Drawing.Size(135, 69);
             this.menucompras.Text = "Compras";
             this.menucompras.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             // 
@@ -259,7 +275,7 @@ namespace CapaPresentacion
             this.menuventas.IconSize = 50;
             this.menuventas.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.menuventas.Name = "menuventas";
-            this.menuventas.Size = new System.Drawing.Size(90, 69);
+            this.menuventas.Size = new System.Drawing.Size(135, 69);
             this.menuventas.Text = "Ventas";
             this.menuventas.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             // 
@@ -308,7 +324,7 @@ namespace CapaPresentacion
             this.menureportes.IconSize = 50;
             this.menureportes.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.menureportes.Name = "menureportes";
-            this.menureportes.Size = new System.Drawing.Size(90, 69);
+            this.menureportes.Size = new System.Drawing.Size(135, 69);
             this.menureportes.Text = "Reportes";
             this.menureportes.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             // 
@@ -356,7 +372,7 @@ namespace CapaPresentacion
             this.menuacercade.IconSize = 50;
             this.menuacercade.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.menuacercade.Name = "menuacercade";
-            this.menuacercade.Size = new System.Drawing.Size(100, 69);
+            this.menuacercade.Size = new System.Drawing.Size(135, 69);
             this.menuacercade.Text = "Acerca de";
             this.menuacercade.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.menuacercade.Click += new System.EventHandler(this.menuacercade_Click);
@@ -475,8 +491,10 @@ namespace CapaPresentacion
             this.Controls.Add(this.panelmenu);
             this.Controls.Add(this.paneltoptitulo);
             this.Margin = new System.Windows.Forms.Padding(4);
+            this.MinimumSize = new System.Drawing.Size(1200, 780);
             this.Name = "Inicio";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.Inicio_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();
             this.menu.ResumeLayout(false);
@@ -499,6 +517,7 @@ namespace CapaPresentacion
         private FontAwesome.Sharp.IconButton btnsalir;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.MenuStrip menu;
+        private FontAwesome.Sharp.IconMenuItem menuinicio;
         private FontAwesome.Sharp.IconMenuItem menuusuarios;
         private FontAwesome.Sharp.IconMenuItem submenuusuario;
         private FontAwesome.Sharp.IconMenuItem submenurol;

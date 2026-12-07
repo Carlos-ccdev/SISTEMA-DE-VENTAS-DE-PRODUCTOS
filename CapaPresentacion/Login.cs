@@ -18,6 +18,50 @@ namespace CapaPresentacion
         public Login()
         {
             InitializeComponent();
+
+            defaultImage = pictureBox1.Image;
+            defaultImageBounds = pictureBox1.Bounds;
+
+            lblbusiness.UseMnemonic = false;
+            lblbusiness.ForeColor = Color.White;
+            lblbusiness.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblbusiness.TextAlign = ContentAlignment.MiddleCenter;
+            Controls.Add(lblbusiness);
+
+            Load += (sender, e) => ApplyTheme();
+        }
+
+        private readonly Label lblbusiness = new Label();
+        private readonly Image defaultImage;
+        private readonly Rectangle defaultImageBounds;
+
+        private void ApplyTheme()
+        {
+            Theme.Load();
+
+            label1.BackColor = Theme.Accent;
+            lblbusiness.BackColor = Theme.Accent;
+            btningresar.BackColor = Theme.Accent;
+            label5.ForeColor = Theme.Accent;
+
+            int nameHeight = label1.Height / 3;
+            lblbusiness.Bounds = new Rectangle(0, label1.Height - nameHeight, label1.Width, nameHeight);
+            lblbusiness.Text = Theme.BusinessName;
+            lblbusiness.BringToFront();
+
+            if (Theme.Logo != null)
+            {
+                pictureBox1.Image = Theme.Logo;
+                pictureBox1.BackColor = Theme.Surface;
+                pictureBox1.Bounds = new Rectangle(16, 16, label1.Width - 32, label1.Height - nameHeight - 16);
+            }
+            else
+            {
+                pictureBox1.Image = defaultImage;
+                pictureBox1.BackColor = Theme.Accent;
+                pictureBox1.Bounds = new Rectangle(defaultImageBounds.X, defaultImageBounds.Y,
+                                                   defaultImageBounds.Width, defaultImageBounds.Height - nameHeight);
+            }
         }
 
         private void btncancelar_Click(object sender, EventArgs e)
@@ -61,6 +105,7 @@ namespace CapaPresentacion
 
             txtdocumento.Text = "";
             txtclave.Text = "";
+            ApplyTheme();
             this.Show();
         }
 

@@ -22,6 +22,12 @@ namespace CapaPresentacion
         private static IconMenuItem MenuActivo = null;
         private static Form FormularioActivo = null;
 
+        private readonly Dashboard dashboard = new Dashboard();
+        private readonly Label lblbusiness = new Label();
+        private Image defaultHeaderImage;
+        private Rectangle defaultHeaderBounds;
+        private bool canSeeMoney;
+
 
         public Inicio(Usuario objusuario = null)
         {
@@ -30,7 +36,24 @@ namespace CapaPresentacion
             else
                 usuarioActual = objusuario;
 
+            // The static references may still point to the previous session
+            MenuActivo = null;
+            FormularioActivo = null;
+
             InitializeComponent();
+
+            defaultHeaderImage = pictureBox2.Image;
+            defaultHeaderBounds = pictureBox2.Bounds;
+
+            lblbusiness.AutoSize = false;
+            lblbusiness.AutoEllipsis = true;
+            lblbusiness.UseMnemonic = false;
+            lblbusiness.ForeColor = Color.White;
+            lblbusiness.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lblbusiness.TextAlign = ContentAlignment.MiddleLeft;
+            lblbusiness.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            paneltoptitulo.Controls.Add(lblbusiness);
+            lblbusiness.BringToFront();
         }
 
         private void Inicio_Load(object sender, EventArgs e)
@@ -42,7 +65,7 @@ namespace CapaPresentacion
 
                 bool encontrado = ListaPermisos.Any(m => m.NombreMenu == iconmenu.Name);
 
-                if (encontrado == false)
+                if (encontrado == false && iconmenu != menuinicio)
                 {
                     iconmenu.Visible = false;
                 }
@@ -52,29 +75,116 @@ namespace CapaPresentacion
 
 
             lblusuario.Text = usuarioActual.NombreCompleto;
+            // Keeps a long user name clear of the exit button
+            lblusuario.Left = btnsalir.Left - lblusuario.Width - 12;
+            label2.Left = lblusuario.Left - label2.Width - 4;
+
+            canSeeMoney = ListaPermisos.Any(m => m.NombreMenu == menureportes.Name);
+            contenedor.Controls.Add(dashboard);
+            ShowDashboard();
+        }
+
+        private void menuinicio_Click(object sender, EventArgs e)
+        {
+            Form formulario = FormularioActivo;
+            FormularioActivo = null;
+            if (formulario != null)
+                formulario.Close();
+
+            ShowDashboard();
+        }
+
+        private void ShowDashboard()
+        {
+            // Reloaded each time so a logo or name changed in Negocio is picked up
+            Theme.Load();
+            ApplyTheme();
+            SetActiveMenu(menuinicio);
+
+            dashboard.Visible = true;
+            dashboard.BringToFront();
+            dashboard.RefreshData(canSeeMoney);
+        }
+
+        private void ApplyTheme()
+        {
+            Text = Theme.BusinessName;
+            BackColor = Theme.Background;
+            contenedor.BackColor = Theme.Background;
+
+            foreach (Control control in new Control[] { paneltoptitulo, menutitulo, label2, lblusuario, btnsalir, lblbusiness, pictureBox2 })
+                control.BackColor = Theme.Accent;
+
+            panelmenu.BackColor = Theme.Surface;
+            menu.BackColor = Theme.Surface;
+            foreach (IconMenuItem item in menu.Items)
+            {
+                item.BackColor = Theme.Surface;
+                item.ForeColor = Theme.Text;
+                item.IconColor = Theme.Accent;
+            }
+
+            int height = paneltoptitulo.Height;
+            if (Theme.Logo != null)
+            {
+                pictureBox2.Image = Theme.Logo;
+                pictureBox2.BackColor = Theme.Surface;
+                pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
+                pictureBox2.Bounds = new Rectangle(12, 8, (height - 16) * 3 / 2, height - 16);
+            }
+            else
+            {
+                pictureBox2.Image = defaultHeaderImage;
+                pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
+                pictureBox2.Bounds = defaultHeaderBounds;
+            }
+
+            lblbusiness.Text = Theme.BusinessName;
+            int left = pictureBox2.Right + 16;
+            lblbusiness.Bounds = new Rectangle(left, 0, Math.Max(0, label2.Left - left - 16), height);
+        }
+
+        private void SetActiveMenu(IconMenuItem item)
+        {
+            if (MenuActivo != null)
+            {
+                MenuActivo.BackColor = Theme.Surface;
+            }
+            item.BackColor = Theme.AccentSoft;
+            MenuActivo = item;
+        }
+
+        private void Formulario_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            // Only when the visible screen closes itself, not when another one replaces it
+            if (sender == FormularioActivo)
+            {
+                FormularioActivo = null;
+                ShowDashboard();
+            }
         }
 
 
         private void AbrirFormulario(IconMenuItem menu, Form formulario)
         {
 
-            if (MenuActivo != null)
-            {
-                MenuActivo.BackColor = Color.White;
-            }
-            menu.BackColor = Color.Silver;
-            MenuActivo = menu;
+            SetActiveMenu(menu);
 
-            if (FormularioActivo != null)
+            Form anterior = FormularioActivo;
+            FormularioActivo = null;
+            if (anterior != null)
             {
-                FormularioActivo.Close();
+                anterior.Close();
             }
+
+            dashboard.Visible = false;
 
             FormularioActivo = formulario;
             formulario.TopLevel = false;
             formulario.FormBorderStyle = FormBorderStyle.None;
             formulario.Dock = DockStyle.Fill;
-            formulario.BackColor = Color.DodgerBlue;
+            formulario.BackColor = Theme.Accent;
+            formulario.FormClosed += Formulario_FormClosed;
 
             contenedor.Controls.Add(formulario);
             formulario.Show();

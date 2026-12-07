@@ -44,7 +44,17 @@ namespace CapaPresentacion
 
                 try
                 {
-                    if (new CN_Usuario().ExistenUsuarios())
+                    bool hasUsers = new CN_Usuario().ExistenUsuarios();
+
+                    if (!new CN_Conexion().EsquemaActualizado())
+                    {
+                        MessageBox.Show("La base de datos no está actualizada para esta versión del sistema.\n\n" +
+                            "Haga un respaldo, ejecute el archivo 005_void_and_cash_closing.sql sobre la base de datos " +
+                            "y vuelva a abrir el sistema.", "Actualización pendiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+
+                    if (hasUsers)
                         return true;
 
                     break;

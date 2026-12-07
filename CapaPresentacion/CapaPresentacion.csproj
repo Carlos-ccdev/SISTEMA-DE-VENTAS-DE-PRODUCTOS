@@ -221,6 +221,9 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Theme.cs" />
+    <Compile Include="frmCierreCaja.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="SetupDialog.cs">
       <SubType>Form</SubType>
     </Compile>

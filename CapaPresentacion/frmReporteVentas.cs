@@ -26,6 +26,7 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata, UpdateTotals);
+            dgvdata.Columns.Add("Estado", "Estado");
             SetUpLayout();
         }
 
@@ -81,7 +82,7 @@ namespace CapaPresentacion
 
             foreach (ReporteVenta rv in lista)
             {
-                dgvdata.Rows.Add(new object[] {
+                int row = dgvdata.Rows.Add(new object[] {
                     rv.FechaRegistro,
                     rv.TipoDocumento,
                     rv.NumeroDocumento,
@@ -94,8 +95,11 @@ namespace CapaPresentacion
                     rv.Categoria,
                     rv.PrecioVenta,
                     rv.Cantidad,
-                    rv.SubTotal
+                    rv.SubTotal,
+                    rv.Estado
                 });
+                if (rv.Estado != "")
+                    dgvdata.Rows[row].DefaultCellStyle.ForeColor = Color.Firebrick;
             }
 
             gridSearch.Apply();
@@ -211,6 +215,7 @@ namespace CapaPresentacion
 
     // Totals of the visible detail rows, shared by the sales and purchase reports.
     // MontoTotal is never summed because it repeats on every product line of a document.
+    // Voided sales stay listed but are not counted.
     internal static class ReportTotals
     {
         public static Label AddLabel(Form form, Control leftNeighbor)
@@ -229,7 +234,10 @@ namespace CapaPresentacion
 
         public static void Show(Label label, DataGridView grid, params string[] documentKeyColumns)
         {
-            List<DataGridViewRow> rows = grid.Rows.Cast<DataGridViewRow>().Where(r => r.Visible).ToList();
+            // Only the sales report has the Estado column
+            List<DataGridViewRow> rows = grid.Rows.Cast<DataGridViewRow>()
+                .Where(r => r.Visible && !(grid.Columns.Contains("Estado") && Convert.ToString(r.Cells["Estado"].Value) == "ANULADA"))
+                .ToList();
 
             int documents = rows
                 .Select(r => string.Join("|", documentKeyColumns.Select(c => Convert.ToString(r.Cells[c].Value))))

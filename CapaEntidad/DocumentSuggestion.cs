@@ -14,10 +14,15 @@ namespace CapaEntidad
         // Only sales have a payment method
         public string PaymentMethod { get; set; }
 
+        public bool IsVoided { get; set; }
+
         public override string ToString()
         {
             string text = $"{Number}  |  {DocumentType}  |  {Date:dd/MM/yyyy}  |  {Party}  |  {Total:0.00}";
-            return string.IsNullOrEmpty(PaymentMethod) ? text : text + "  |  " + PaymentMethod;
+            if (!string.IsNullOrEmpty(PaymentMethod))
+                text += "  |  " + PaymentMethod;
+
+            return IsVoided ? text + "  |  ANULADA" : text;
         }
     }
 }

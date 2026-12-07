@@ -47,6 +47,8 @@ namespace CapaNegocio
             return true;
         }
 
+        public bool EsquemaActualizado() => Conexion.HasCurrentSchema();
+
         public bool Probar(string server, string database, out string Mensaje)
         {
             if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(database))

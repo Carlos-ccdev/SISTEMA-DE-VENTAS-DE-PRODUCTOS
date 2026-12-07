@@ -17,6 +17,12 @@ namespace CapaEntidad
         public decimal MontoPago { get; set; }
         public decimal MontoCambio { get; set; }
         public decimal MontoTotal { get; set; }
+        // A voided sale is kept, marked, and left out of every total
+        public bool Anulada { get; set; }
+        public DateTime? FechaAnulacion { get; set; }
+        public string UsuarioAnulacion { get; set; }
+        public string MotivoAnulacion { get; set; }
+        public bool InCashClosing { get; set; }
         public List<Detalle_Venta> oDetalle_Venta { get; set; }
         public string FechaRegistro { get; set; }
         public string MetodoPago { get; set; }

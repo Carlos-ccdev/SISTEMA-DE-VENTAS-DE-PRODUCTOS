@@ -26,6 +26,7 @@ namespace CapaPresentacion
 
         private TextBox txtTransactionNumber;
         private TextBox txtPaymentTransaction;
+        private GroupBox paymentBox;
         private DocumentSearch search;
 
         public frmPago(Usuario usuario, Venta venta, bool chargeMode = false)
@@ -63,7 +64,7 @@ namespace CapaPresentacion
             label9.Text = "Consultar pago";
             pictureBox1.Visible = false; // The business QR is only shown while charging
 
-            GroupBox paymentBox = new GroupBox()
+            paymentBox = new GroupBox()
             {
                 Text = "Información Pago",
                 BackColor = Color.White,
@@ -337,6 +338,11 @@ namespace CapaPresentacion
             txtfecha.Text = _pago.FechaRegistro.ToString("yyyy-MM-dd");
             txtPaymentTransaction.Text = _pago.MetodoPago != "QR" ? _pago.MetodoPago
                 : _pago.IdPago == 0 ? "QR (sin registro de pago)" : _pago.NumeroTransaccion;
+            if (_pago.oVenta.Anulada)
+            {
+                paymentBox.Text = "Información Pago - VENTA ANULADA";
+                paymentBox.ForeColor = Color.Firebrick;
+            }
 
             if (_pago.ComprobanteQR != null)
             {
@@ -364,6 +370,8 @@ namespace CapaPresentacion
             txtnombrecliente.Clear();
             txttotalpagar.Clear();
             txtPaymentTransaction.Clear();
+            paymentBox.Text = "Información Pago";
+            paymentBox.ForeColor = SystemColors.ControlText;
             pictureBox2.Image = null;
             btndescargar.Enabled = false;
         }

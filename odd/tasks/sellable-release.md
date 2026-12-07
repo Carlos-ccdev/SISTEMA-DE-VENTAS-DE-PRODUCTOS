@@ -15,8 +15,8 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
 - T3 (S5) delegated: committed, build passed, SQL exercised on a test database, app not run; verifier blocker (old-schema restore accepted) fixed, query rechecked; UI restore not run
-- T4 (S6) delegated: in progress
-- T5 (S7) delegated: in progress, after T4 in the same worker (shared files and schema)
+- T4 (S6) delegated: committed, build and SQL tests passed, app not run; verification pending
+- T5 (S7) delegated: committed, same evidence as T4; verification pending
 verifier blocker (database check always failed) fixed, exit codes rechecked with sqlcmd
 
 ## Log

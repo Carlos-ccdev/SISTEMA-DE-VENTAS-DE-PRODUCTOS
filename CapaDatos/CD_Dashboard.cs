@@ -19,13 +19,13 @@ SELECT
     ISNULL(SUM(CASE WHEN FechaRegistro >= @today THEN 1 ELSE 0 END), 0),
     ISNULL(SUM(MontoTotal), 0),
     COUNT(*)
-FROM VENTA WHERE FechaRegistro >= @month AND FechaRegistro < @tomorrow;
+FROM VENTA WHERE FechaRegistro >= @month AND FechaRegistro < @tomorrow AND Anulada = 0;
 
 SELECT m.Method, ISNULL(SUM(m.MontoTotal), 0), COUNT(*)
 FROM (
     SELECT v.MontoTotal,
         COALESCE(v.MetodoPago, (SELECT TOP 1 p.MetodoPago FROM PAGO p WHERE p.IdVenta = v.IdVenta)) AS Method
-    FROM VENTA v WHERE v.FechaRegistro >= @month AND v.FechaRegistro < @tomorrow
+    FROM VENTA v WHERE v.FechaRegistro >= @month AND v.FechaRegistro < @tomorrow AND v.Anulada = 0
 ) m
 GROUP BY m.Method;
 
@@ -41,7 +41,7 @@ WHERE Estado = 1 AND Stock <= @lowStock ORDER BY Stock, Nombre;
 
 SELECT TOP 10 v.FechaRegistro, v.NumeroDocumento, v.NombreCliente,
     COALESCE(v.MetodoPago, (SELECT TOP 1 p.MetodoPago FROM PAGO p WHERE p.IdVenta = v.IdVenta)),
-    v.MontoTotal
+    v.MontoTotal, v.Anulada
 FROM VENTA v ORDER BY v.FechaRegistro DESC, v.IdVenta DESC;";
 
         public DashboardSummary GetSummary(int lowStockLimit)
@@ -118,7 +118,8 @@ FROM VENTA v ORDER BY v.FechaRegistro DESC, v.IdVenta DESC;";
                             Number = Convert.ToString(dr[1]),
                             Client = Convert.ToString(dr[2]),
                             PaymentMethod = Convert.ToString(dr[3]),
-                            Total = Convert.ToDecimal(dr[4])
+                            Total = Convert.ToDecimal(dr[4]),
+                            IsVoided = Convert.ToBoolean(dr[5])
                         });
                     }
                 }

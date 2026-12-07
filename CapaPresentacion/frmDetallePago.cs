@@ -19,6 +19,7 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata, UpdateTotals);
+            dgvdata.Columns.Add("Estado", "Estado");
             SetUpLayout();
             this.Load += frmDetallePago_Load;
 
@@ -38,14 +39,15 @@ namespace CapaPresentacion
             UpdateTotals();
         }
 
-        // Totals of the visible rows only, so they follow the filters
+        // Totals of the visible rows only, so they follow the filters. Voided sales are not counted.
         private void UpdateTotals()
         {
             // The column list fires its first change before the label exists
             if (totalsLabel == null)
                 return;
 
-            var rows = dgvdata.Rows.Cast<DataGridViewRow>().Where(r => r.Visible).ToList();
+            var rows = dgvdata.Rows.Cast<DataGridViewRow>()
+                .Where(r => r.Visible && Convert.ToString(r.Cells["Estado"].Value) != "ANULADA").ToList();
             Func<string, decimal> totalOf = method => rows
                 .Where(r => method == null || Convert.ToString(r.Cells["MetodoPago"].Value) == method)
                 .Sum(r => Convert.ToDecimal(r.Cells["MontoTotal"].Value));
@@ -113,7 +115,7 @@ namespace CapaPresentacion
 
         private void AddRow(ReportePago rp)
         {
-            dgvdata.Rows.Add(new object[] {
+            int row = dgvdata.Rows.Add(new object[] {
                 rp.IdPago,
                 rp.FechaRegistro,
                 rp.MetodoPago,
@@ -123,8 +125,11 @@ namespace CapaPresentacion
                 rp.DocumentoCliente,
                 rp.NombreCliente,
                 rp.MontoTotal,
-                rp.UsuarioRegistro
+                rp.UsuarioRegistro,
+                rp.Estado
             });
+            if (rp.Estado != "")
+                dgvdata.Rows[row].DefaultCellStyle.ForeColor = Color.Firebrick;
         }
 
         // Shows the chosen sale whatever the date range of the report is

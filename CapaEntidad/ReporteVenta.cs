@@ -9,6 +9,8 @@ namespace CapaEntidad
     public class ReporteVenta
     {
         public string FechaRegistro { get; set; }
+        // "ANULADA" or empty
+        public string Estado { get; set; }
         public string TipoDocumento { get; set; }
         public string NumeroDocumento { get; set; }
         public string MontoTotal { get; set; }

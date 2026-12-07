@@ -18,7 +18,8 @@ namespace CapaDatos
         {
             return Query(
                 "SELECT TOP 15 d.IdVenta AS Id, d.NumeroDocumento, d.TipoDocumento, d.FechaRegistro, d.NombreCliente AS Party, d.MontoTotal, " +
-                "COALESCE(d.MetodoPago, (SELECT TOP 1 p.MetodoPago FROM PAGO p WHERE p.IdVenta = d.IdVenta)) AS PaymentMethod " +
+                "COALESCE(d.MetodoPago, (SELECT TOP 1 p.MetodoPago FROM PAGO p WHERE p.IdVenta = d.IdVenta)) AS PaymentMethod, " +
+                "d.Anulada AS IsVoided " +
                 "FROM VENTA d WHERE CHARINDEX(@text, d.NumeroDocumento) > 0 " + Order, text);
         }
 
@@ -26,7 +27,7 @@ namespace CapaDatos
         {
             return Query(
                 "SELECT TOP 15 d.IdCompra AS Id, d.NumeroDocumento, d.TipoDocumento, d.FechaRegistro, pr.RazonSocial AS Party, d.MontoTotal, " +
-                "'' AS PaymentMethod FROM COMPRA d INNER JOIN PROVEEDOR pr ON pr.IdProveedor = d.IdProveedor " +
+                "'' AS PaymentMethod, CAST(0 AS BIT) AS IsVoided FROM COMPRA d INNER JOIN PROVEEDOR pr ON pr.IdProveedor = d.IdProveedor " +
                 "WHERE CHARINDEX(@text, d.NumeroDocumento) > 0 " + Order, text);
         }
 
@@ -53,7 +54,8 @@ namespace CapaDatos
                             Date = Convert.ToDateTime(dr["FechaRegistro"]),
                             Party = dr["Party"].ToString(),
                             Total = Convert.ToDecimal(dr["MontoTotal"]),
-                            PaymentMethod = dr["PaymentMethod"].ToString()
+                            PaymentMethod = dr["PaymentMethod"].ToString(),
+                            IsVoided = Convert.ToBoolean(dr["IsVoided"])
                         });
                     }
                 }

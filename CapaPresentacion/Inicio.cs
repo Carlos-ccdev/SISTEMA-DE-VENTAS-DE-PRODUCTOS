@@ -54,6 +54,11 @@ namespace CapaPresentacion
             IconMenuItem submenurespaldo = new IconMenuItem { Name = "submenurespaldo", Text = "Respaldo", IconChar = IconChar.None };
             submenurespaldo.Click += submenurespaldo_Click;
             menuusuarios.DropDownItems.Add(submenurespaldo);
+
+            // Inside the sales menu: whoever sells may close the till
+            IconMenuItem submenucierre = new IconMenuItem { Name = "submenucierre", Text = "Cierre de caja", IconChar = IconChar.None };
+            submenucierre.Click += (s, e) => AbrirFormulario(menuventas, new frmCierreCaja(usuarioActual));
+            menuventas.DropDownItems.Add(submenucierre);
         }
 
         private void submenurespaldo_Click(object sender, EventArgs e)
@@ -297,7 +302,9 @@ namespace CapaPresentacion
 
         private void submenuverdetalleventa_Click(object sender, EventArgs e)
         {
-            AbrirFormulario(menureportes, new frmDetalleVenta());
+            // Only administrators (users with the menuusuarios permission) may void a sale
+            bool isAdministrator = new CN_Permiso().Listar(usuarioActual.IdUsuario).Any(p => p.NombreMenu == menuusuarios.Name);
+            AbrirFormulario(menureportes, new frmDetalleVenta(isAdministrator ? usuarioActual : null));
         }
 
       

@@ -41,5 +41,6 @@ namespace CapaEntidad
         public string Client { get; set; }
         public string PaymentMethod { get; set; }
         public decimal Total { get; set; }
+        public bool IsVoided { get; set; }
     }
 }

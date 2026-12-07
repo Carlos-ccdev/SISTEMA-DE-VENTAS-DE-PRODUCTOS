@@ -23,10 +23,36 @@ namespace CapaPresentacion
         // Payment data of the loaded sale, printed on the PDF
         private string _paymentMethod = "";
         private string _transactionNumber = "";
+        // The sale on screen, or null
+        private Venta _sale;
 
-        public frmDetalleVenta()
+        // Null unless the signed in user may void sales
+        private readonly Usuario _administrator;
+        private readonly Label voidedNotice = new Label
+        {
+            AutoSize = false,
+            AutoEllipsis = true,
+            UseMnemonic = false,
+            BackColor = Color.White,
+            ForeColor = Color.Firebrick,
+            Font = new Font("Microsoft Sans Serif", 11F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Visible = false
+        };
+        private readonly ToolTip voidedDetail = new ToolTip();
+        private readonly Button btnanular = new Button
+        {
+            Text = "Anular venta",
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.Firebrick,
+            ForeColor = Color.White,
+            Enabled = false
+        };
+
+        public frmDetalleVenta(Usuario administrator = null)
         {
             InitializeComponent();
+            _administrator = administrator;
             SetUpLayout();
             search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
                 suggestion => LoadSale(), ClearSale);
@@ -44,6 +70,55 @@ namespace CapaPresentacion
             layout.Set(Fit.Right, label26, txtbusqueda, btnbuscar, btnborrar);
             layout.Set(Fit.Bottom, label5, txtmontopago, label6, txtmontototal, label1, txtmontocambio);
             layout.Set(Fit.Right | Fit.Bottom, btndescargar, btnimprimir);
+
+            // Title row: the voided notice, and the button for administrators at its right
+            Rectangle title = layout.DesignOf(label9);
+            Rectangle button = new Rectangle(layout.DesignOf(btnimprimir).Right - 130, title.Top - 3, 130, 34);
+            Controls.Add(voidedNotice);
+            voidedNotice.BringToFront();
+            layout.Add(voidedNotice, Rectangle.FromLTRB(title.Right + 16, title.Top, button.Left - 12, title.Top + 28), Fit.Wide);
+
+            if (_administrator != null)
+            {
+                btnanular.Click += (s, e) => VoidSale();
+                Controls.Add(btnanular);
+                btnanular.BringToFront();
+                layout.Add(btnanular, button, Fit.Right);
+            }
+        }
+
+        private void VoidSale()
+        {
+            if (_sale == null)
+                return;
+
+            string reason;
+            using (VoidSaleDialog dialog = new VoidSaleDialog(_sale))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+                reason = dialog.Reason;
+            }
+
+            string number = _sale.NumeroDocumento;
+            string message;
+            bool done = new CN_Venta().Anular(_sale.IdVenta, _administrator.IdUsuario, reason, out message);
+            MessageBox.Show(message, "Mensaje", MessageBoxButtons.OK, done ? MessageBoxIcon.Information : MessageBoxIcon.Exclamation);
+
+            // Also after a rejection: the sale may have been voided from another computer
+            txtbusqueda.Text = number;
+            LoadSale();
+        }
+
+        private void ShowVoidState()
+        {
+            bool voided = _sale != null && _sale.Anulada;
+            voidedNotice.Visible = voided;
+            voidedNotice.Text = voided
+                ? $"VENTA ANULADA el {_sale.FechaAnulacion:dd/MM/yyyy HH:mm} por {_sale.UsuarioAnulacion}. Motivo: {_sale.MotivoAnulacion}"
+                : "";
+            voidedDetail.SetToolTip(voidedNotice, voidedNotice.Text);
+            btnanular.Enabled = _sale != null && !voided;
         }
 
         private void frmDetalleVenta_Load(object sender, EventArgs e)
@@ -88,6 +163,8 @@ namespace CapaPresentacion
                 txtmontocambio.Text = oVenta.MontoCambio.ToString("0.00");
                 _paymentMethod = oVenta.MetodoPago;
                 _transactionNumber = oVenta.NumeroTransaccion;
+                _sale = oVenta;
+                ShowVoidState();
                 return true;
             }
 
@@ -115,6 +192,8 @@ namespace CapaPresentacion
             txtmontototal.Text = "0.00";
             txtmontopago.Text = "0.00";
             txtmontocambio.Text = "0.00";
+            _sale = null;
+            ShowVoidState();
         }
 
         private void btndescargar_Click(object sender, EventArgs e)
@@ -159,6 +238,15 @@ namespace CapaPresentacion
                 ? _paymentMethod + " (transacción " + _transactionNumber + ")"
                 : _paymentMethod;
             Texto_Html = Texto_Html.Replace("@metodopago", WebUtility.HtmlEncode(payment));
+
+            // Last, so a reason that contains a placeholder is not replaced
+            string voided = _sale != null && _sale.Anulada
+                ? "<div style=\"color:#C00000;text-align:center;border:2px solid #C00000;padding:6px\">" +
+                  "<span style=\"font-size:24px;font-weight:bold\">ANULADA</span><br />" +
+                  WebUtility.HtmlEncode($"{_sale.FechaAnulacion:dd/MM/yyyy HH:mm} - {_sale.UsuarioAnulacion} - Motivo: {_sale.MotivoAnulacion}") +
+                  "</div>"
+                : "";
+            Texto_Html = Texto_Html.Replace("@anulada", voided);
 
             SaveFileDialog savefile = new SaveFileDialog();
             savefile.FileName = string.Format("Venta_{0}.pdf", txtnumerodocumento.Text);
@@ -215,6 +303,13 @@ namespace CapaPresentacion
                             hoja.Cell("K1").Value = "Monto Total";
                             hoja.Cell("L1").Value = "Monto Pagado";
                             hoja.Cell("M1").Value = "Monto Cambio";
+                            hoja.Cell("N1").Value = "Estado";
+                            hoja.Cell("O1").Value = "Motivo de anulación";
+                            if (_sale != null && _sale.Anulada)
+                            {
+                                hoja.Cell("N2").Value = "ANULADA";
+                                hoja.Cell("O2").Value = _sale.MotivoAnulacion;
+                            }
 
                             // Información principal de la venta
                             hoja.Cell("A2").Value = txtnumerodocumento.Text;
@@ -272,5 +367,35 @@ namespace CapaPresentacion
             }
         }
 
+        private sealed class VoidSaleDialog : SetupDialog
+        {
+            private readonly TextBox reason;
+
+            public string Reason => reason.Text.Trim();
+
+            public VoidSaleDialog(Venta sale)
+                : base("Anular venta",
+                       $"Se anulará la venta {sale.NumeroDocumento} por {sale.MontoTotal:0.00}. El stock vuelve al inventario " +
+                       "y la anulación no se puede deshacer." +
+                       (sale.InCashClosing
+                           ? " Esta venta ya está en un cierre de caja, que no se modificará: si devuelve efectivo, anótelo en el próximo cierre."
+                           : ""))
+            {
+                StartPosition = FormStartPosition.CenterParent;
+                ShowInTaskbar = false;
+
+                reason = AddField("Motivo (obligatorio):", 250);
+
+                Button accept = new Button { Text = "Anular venta" };
+                accept.Click += (s, e) =>
+                {
+                    if (Reason.Length > 0)
+                        DialogResult = DialogResult.OK;
+                    else
+                        Warn("Indique el motivo de la anulación.");
+                };
+                AddButtons(accept);
+            }
+        }
     }
 }

@@ -89,6 +89,7 @@ namespace CapaDatos
                             PrecioVenta = dr["PrecioVenta"].ToString(),
                             Cantidad = dr["Cantidad"].ToString(),
                             SubTotal = dr["SubTotal"].ToString(),
+                            Estado = dr["Estado"].ToString(),
                         });
                     }
                 }
@@ -103,7 +104,8 @@ namespace CapaDatos
             const string query =
                 "SELECT p.IdPago, CONVERT(CHAR(10), COALESCE(p.FechaRegistro, v.FechaRegistro), 103) AS FechaRegistro, " +
                 "COALESCE(p.MetodoPago, v.MetodoPago) AS MetodoPago, p.NumeroTransaccion, v.TipoDocumento, v.NumeroDocumento, " +
-                "v.DocumentoCliente, v.NombreCliente, COALESCE(p.TotalAPagar, v.MontoTotal) AS MontoTotal, u.NombreCompleto " +
+                "v.DocumentoCliente, v.NombreCliente, COALESCE(p.TotalAPagar, v.MontoTotal) AS MontoTotal, u.NombreCompleto, " +
+                "CASE WHEN v.Anulada = 1 THEN 'ANULADA' ELSE '' END AS Estado " +
                 "FROM VENTA v INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario " +
                 "LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta WHERE v.IdVenta = @IdVenta";
 
@@ -130,6 +132,7 @@ namespace CapaDatos
                         NombreCliente = dr["NombreCliente"].ToString(),
                         MontoTotal = dr["MontoTotal"].ToString(),
                         UsuarioRegistro = dr["NombreCompleto"].ToString(),
+                        Estado = dr["Estado"].ToString(),
                     };
                 }
             }
@@ -165,6 +168,7 @@ namespace CapaDatos
                             NombreCliente = dr["NombreCliente"].ToString(),
                             MontoTotal = dr["MontoTotal"].ToString(),
                             UsuarioRegistro = dr["UsuarioRegistro"].ToString(),
+                            Estado = dr["Estado"].ToString(),
                         });
                     }
                 }

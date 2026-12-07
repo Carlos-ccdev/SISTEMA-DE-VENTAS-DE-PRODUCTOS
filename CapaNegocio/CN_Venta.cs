@@ -58,6 +58,26 @@ namespace CapaNegocio
             return objcd_venta.Registrar(obj, DetalleVenta, out Mensaje);
         }
 
+        public bool Anular(int saleId, int userId, string reason, out string message)
+        {
+            reason = (reason ?? "").Trim();
+            if (reason.Length == 0)
+            {
+                message = "Indique el motivo de la anulación.";
+                return false;
+            }
+
+            try
+            {
+                return objcd_venta.Anular(saleId, userId, reason, out message);
+            }
+            catch (Exception ex)
+            {
+                message = "No se pudo anular la venta: " + ex.Message;
+                return false;
+            }
+        }
+
         public Venta ObtenerVenta(string numero)
         {
             Venta oVenta = objcd_venta.ObtenerVenta(numero);

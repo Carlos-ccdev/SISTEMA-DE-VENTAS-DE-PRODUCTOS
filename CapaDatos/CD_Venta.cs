@@ -160,6 +160,27 @@ namespace CapaDatos
         //    return Respuesta;
         //}
 
+        // The database checks the permission and returns the stock in the same transaction
+        public bool Anular(int saleId, int userId, string reason, out string message)
+        {
+            using (SqlConnection connection = new SqlConnection(Conexion.cadena))
+            using (SqlCommand cmd = new SqlCommand("usp_AnularVenta", connection))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@IdVenta", SqlDbType.Int).Value = saleId;
+                cmd.Parameters.Add("@IdUsuario", SqlDbType.Int).Value = userId;
+                cmd.Parameters.Add("@Motivo", SqlDbType.VarChar, 500).Value = reason;
+                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
+                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 500).Direction = ParameterDirection.Output;
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+
+                message = cmd.Parameters["@Mensaje"].Value.ToString();
+                return Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
+            }
+        }
+
         public Venta ObtenerVenta(string numero)
         {
             Venta obj = new Venta();
@@ -172,9 +193,11 @@ namespace CapaDatos
                     query.AppendLine("SELECT v.IdVenta, u.NombreCompleto, v.DocumentoCliente, v.NombreCliente,");
                     query.AppendLine("v.TipoDocumento, v.NumeroDocumento, v.MontoPago, v.MontoCambio,");
                     query.AppendLine("v.MontoTotal, v.FechaRegistro,");
-                    query.AppendLine("COALESCE(v.MetodoPago, p.MetodoPago) AS MetodoPago, p.NumeroTransaccion");
+                    query.AppendLine("COALESCE(v.MetodoPago, p.MetodoPago) AS MetodoPago, p.NumeroTransaccion,");
+                    query.AppendLine("v.Anulada, v.FechaAnulacion, v.MotivoAnulacion, v.IdCierre, a.NombreCompleto AS UsuarioAnulacion");
                     query.AppendLine("FROM VENTA v");
                     query.AppendLine("INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario");
+                    query.AppendLine("LEFT JOIN USUARIO a ON a.IdUsuario = v.IdUsuarioAnulacion");
                     query.AppendLine("LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta");
                     query.AppendLine("WHERE v.NumeroDocumento = @numero");
 
@@ -199,7 +222,12 @@ namespace CapaDatos
                                 MontoTotal = Convert.ToDecimal(dr["MontoTotal"]),
                                 FechaRegistro = dr["FechaRegistro"].ToString(),
                                 MetodoPago = dr["MetodoPago"].ToString(),
-                                NumeroTransaccion = dr["NumeroTransaccion"].ToString()
+                                NumeroTransaccion = dr["NumeroTransaccion"].ToString(),
+                                Anulada = Convert.ToBoolean(dr["Anulada"]),
+                                FechaAnulacion = dr["FechaAnulacion"] as DateTime?,
+                                UsuarioAnulacion = dr["UsuarioAnulacion"].ToString(),
+                                MotivoAnulacion = dr["MotivoAnulacion"].ToString(),
+                                InCashClosing = dr["IdCierre"] != DBNull.Value
                             };
                         }
                     }

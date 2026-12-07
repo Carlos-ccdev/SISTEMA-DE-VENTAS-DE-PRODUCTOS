@@ -128,8 +128,11 @@ namespace CapaPresentacion
 
             foreach (RecentSale sale in data.RecentSales)
             {
-                recentSales.Rows.Add(sale.Date.ToString("dd/MM/yyyy HH:mm"), sale.Number, sale.Client,
-                                     sale.PaymentMethod, showMoney ? sale.Total.ToString("N2") : "");
+                int row = recentSales.Rows.Add(sale.Date.ToString("dd/MM/yyyy HH:mm"), sale.Number, sale.Client,
+                                               sale.IsVoided ? "ANULADA" : sale.PaymentMethod,
+                                               showMoney ? sale.Total.ToString("N2") : "");
+                if (sale.IsVoided)
+                    recentSales.Rows[row].DefaultCellStyle.ForeColor = Color.Firebrick;
             }
 
             lowStock.ClearSelection();

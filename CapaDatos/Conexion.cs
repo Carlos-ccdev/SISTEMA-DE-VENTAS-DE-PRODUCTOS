@@ -47,6 +47,24 @@ namespace CapaDatos
             }
         }
 
+        // False when the database lacks patch 005 (sale voiding and cash closing)
+        public static bool HasCurrentSchema()
+        {
+            const string query =
+                "SELECT CASE WHEN COL_LENGTH('dbo.VENTA', 'Anulada') IS NOT NULL " +
+                "AND COL_LENGTH('dbo.VENTA', 'IdCierre') IS NOT NULL " +
+                "AND OBJECT_ID('dbo.CIERRE_CAJA', 'U') IS NOT NULL " +
+                "AND OBJECT_ID('dbo.usp_AnularVenta', 'P') IS NOT NULL " +
+                "AND OBJECT_ID('dbo.usp_RegistrarCierreCaja', 'P') IS NOT NULL THEN 1 ELSE 0 END";
+
+            using (SqlConnection connection = new SqlConnection(cadena))
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                connection.Open();
+                return Convert.ToInt32(command.ExecuteScalar()) == 1;
+            }
+        }
+
         public static void Guardar(string connectionString)
         {
             try

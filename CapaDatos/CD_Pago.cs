@@ -107,7 +107,7 @@ namespace CapaDatos
             const string query =
                 "SELECT p.IdPago, v.NumeroDocumento, v.DocumentoCliente, v.NombreCliente, v.TipoDocumento, u.NombreCompleto, " +
                 "COALESCE(p.MetodoPago, v.MetodoPago) AS MetodoPago, COALESCE(p.TotalAPagar, v.MontoTotal) AS TotalAPagar, " +
-                "COALESCE(p.FechaRegistro, v.FechaRegistro) AS FechaRegistro, p.ComprobanteQR, p.NumeroTransaccion " +
+                "COALESCE(p.FechaRegistro, v.FechaRegistro) AS FechaRegistro, p.ComprobanteQR, p.NumeroTransaccion, v.Anulada " +
                 "FROM VENTA v INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario " +
                 "LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta WHERE v.IdVenta = @IdVenta";
 
@@ -137,6 +137,7 @@ namespace CapaDatos
                         oVenta = new Venta()
                         {
                             IdVenta = saleId,
+                            Anulada = Convert.ToBoolean(dr["Anulada"]),
                             TipoDocumento = dr["TipoDocumento"].ToString(),
                             NumeroDocumento = dr["NumeroDocumento"].ToString(),
                             oUsuario = new Usuario() { NombreCompleto = dr["NombreCompleto"].ToString() }

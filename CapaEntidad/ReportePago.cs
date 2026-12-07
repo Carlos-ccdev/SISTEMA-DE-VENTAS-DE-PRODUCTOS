@@ -18,5 +18,7 @@ namespace CapaEntidad
         public string NombreCliente { get; set; }
         public string MontoTotal { get; set; }
         public string UsuarioRegistro { get; set; }
+        // "ANULADA" or empty
+        public string Estado { get; set; }
     }
 }

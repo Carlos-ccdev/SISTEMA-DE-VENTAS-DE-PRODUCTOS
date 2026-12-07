@@ -125,7 +125,7 @@ namespace CapaNegocio
                     return true;
                 }
 
-                failure = "El respaldo no contiene las tablas de este sistema.";
+                failure = "El respaldo no es de este sistema o es de una versión anterior.";
             }
             catch (Exception ex)
             {

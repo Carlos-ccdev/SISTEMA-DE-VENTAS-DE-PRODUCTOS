@@ -102,11 +102,20 @@ namespace CapaDatos
             if (!IsOnline(name))
                 return false;
 
+            // The last four checks are one marker per patch (001-004): an older backup restores
+            // without errors but sales cannot be registered on it.
+            string catalog = Quoted(name);
             DataTable table = Query(
-                "SELECT COUNT(*) FROM " + Quoted(name) + ".sys.tables " +
-                "WHERE name IN ('USUARIO', 'ROL', 'PERMISO', 'NEGOCIO', 'PRODUCTO', 'VENTA', 'COMPRA');");
+                "SELECT CASE WHEN " +
+                "(SELECT COUNT(*) FROM " + catalog + ".sys.tables WHERE name IN " +
+                "('USUARIO', 'ROL', 'PERMISO', 'NEGOCIO', 'PRODUCTO', 'VENTA', 'COMPRA', 'PAGO', 'CORRELATIVO_VENTA')) = 9 " +
+                "AND EXISTS (SELECT 1 FROM " + catalog + ".sys.procedures WHERE name = 'sp_ReportePago') " +
+                "AND (SELECT COUNT(*) FROM " + catalog + ".sys.columns c JOIN " + catalog + ".sys.tables t " +
+                "ON t.object_id = c.object_id WHERE (t.name = 'PAGO' AND c.name = 'NumeroTransaccion') " +
+                "OR (t.name = 'NEGOCIO' AND c.name = 'ImagenQR')) = 2 " +
+                "THEN 1 ELSE 0 END;");
 
-            return Convert.ToInt32(table.Rows[0][0]) == 7;
+            return Convert.ToInt32(table.Rows[0][0]) == 1;
         }
 
         // A failure here must not hide the error of the restore itself

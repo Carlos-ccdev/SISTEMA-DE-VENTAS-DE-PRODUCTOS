@@ -256,7 +256,7 @@ end;
 
 function DatabaseState(Server: String): Integer;
 begin
-  Result := RunSql(Server, '-Q "SET NOCOUNT ON; EXIT(SELECT CASE' +
+  Result := RunSql(Server, '-Q "EXIT(SELECT CASE' +
     ' WHEN CAST(PARSENAME(CAST(SERVERPROPERTY(''ProductVersion'') AS VARCHAR(30)), 4) AS INT) < 12 THEN 13' +
     ' WHEN DB_ID(N''' + DatabaseName + ''') IS NULL THEN 10' +
     ' WHEN OBJECT_ID(N''' + DatabaseName + '.dbo.USUARIO'') IS NULL THEN 12' +

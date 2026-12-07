@@ -21,7 +21,7 @@ namespace CapaPresentacion
                    "Todavía no hay usuarios. Cree la cuenta del administrador para empezar a usar el sistema.")
         {
             // Lengths match the USUARIO columns
-            txtDocument = AddField("Documento:", 50);
+            txtDocument = AddField("Usuario:", 50);
             txtName = AddField("Nombre completo:", 50);
             txtEmail = AddField("Correo:", 50);
             txtPassword = AddField("Contraseña (mínimo 8, letras y números):");
@@ -69,7 +69,7 @@ namespace CapaPresentacion
                 return;
             }
 
-            MessageBox.Show(this, "Administrador creado. Ingrese con su documento y contraseña.",
+            MessageBox.Show(this, "Administrador creado. Ingrese con su usuario y contraseña.",
                             "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
         }

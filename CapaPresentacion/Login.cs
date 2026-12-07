@@ -185,7 +185,7 @@ namespace CapaPresentacion
             };
 
             txtDocument.Text = document;
-            AddField(panel, "Documento:", txtDocument);
+            AddField(panel, "Usuario:", txtDocument);
             AddField(panel, "Contraseña actual:", txtCurrent);
             AddField(panel, "Contraseña nueva (mínimo 8, letras y números):", txtNew);
             AddField(panel, "Confirmar contraseña nueva:", txtConfirm);

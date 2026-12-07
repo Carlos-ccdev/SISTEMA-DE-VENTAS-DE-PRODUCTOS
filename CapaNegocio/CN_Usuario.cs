@@ -83,7 +83,7 @@ namespace CapaNegocio
         {
             if (string.IsNullOrWhiteSpace(documento) || string.IsNullOrEmpty(claveActual))
             {
-                Mensaje = "Es necesario el documento y la contraseña actual";
+                Mensaje = "Es necesario el usuario y la contraseña actual";
                 return false;
             }
 
@@ -99,7 +99,7 @@ namespace CapaNegocio
             {
                 Mensaje = SecondsLocked > 0
                     ? "Demasiados intentos fallidos. Espere " + SecondsLocked + " segundos."
-                    : "Documento o contraseña actual incorrectos, o el usuario está inactivo.";
+                    : "Usuario o contraseña actual incorrectos, o la cuenta está inactiva.";
                 return false;
             }
 
@@ -157,7 +157,7 @@ namespace CapaNegocio
             // The login screen only accepts letters and digits in the document
             if (!string.IsNullOrEmpty(obj.Documento) && !obj.Documento.All(char.IsLetterOrDigit))
             {
-                Mensaje = "El documento solo admite letras y números";
+                Mensaje = "El usuario solo admite letras y números";
                 return false;
             }
 
@@ -184,7 +184,7 @@ namespace CapaNegocio
             Mensaje = string.Empty;
 
             if (string.IsNullOrWhiteSpace(obj.Documento))
-                Mensaje += "Es necesario el documento del usuario\n";
+                Mensaje += "Es necesario el nombre de usuario\n";
 
             if (string.IsNullOrWhiteSpace(obj.NombreCompleto))
                 Mensaje += "Es necesario el nombre completo del usuario\n";
@@ -202,7 +202,7 @@ namespace CapaNegocio
                 Mensaje += "El correo ya está registrado\n";
 
             if (objcd_usuario.ExisteDocumento(obj.Documento, obj.IdUsuario))
-                Mensaje += "El documento ya está registrado\n";
+                Mensaje += "El usuario ya está registrado\n";
 
             // Si hubo errores en las validaciones
             if (Mensaje != string.Empty)
@@ -224,7 +224,7 @@ namespace CapaNegocio
             Mensaje = string.Empty;
 
             if (string.IsNullOrWhiteSpace(obj.Documento))
-                Mensaje += "Es necesario el documento del usuario\n";
+                Mensaje += "Es necesario el nombre de usuario\n";
 
             if (string.IsNullOrWhiteSpace(obj.NombreCompleto))
                 Mensaje += "Es necesario el nombre completo del usuario\n";
@@ -241,7 +241,7 @@ namespace CapaNegocio
                 Mensaje += "El correo ya está registrado\n";
 
             if (objcd_usuario.ExisteDocumento(obj.Documento, obj.IdUsuario))
-                Mensaje += "El documento ya está registrado\n";
+                Mensaje += "El usuario ya está registrado\n";
 
             // Si hubo errores en las validaciones
             if (Mensaje != string.Empty)

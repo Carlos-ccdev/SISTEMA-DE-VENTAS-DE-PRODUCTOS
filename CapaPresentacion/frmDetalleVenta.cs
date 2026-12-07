@@ -1,8 +1,6 @@
 ﻿using CapaEntidad;
 using CapaNegocio;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
-using iTextSharp.tool.xml;
+using CapaPresentacion.Utilidades;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -160,35 +158,11 @@ namespace CapaPresentacion
             {
                 try
                 {
-                    using (FileStream stream = new FileStream(savefile.FileName, FileMode.Create))
-                    {
+                    bool obtenido;
+                    byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
 
-                        Document pdfDoc = new Document(PageSize.A4, 25, 25, 25, 25);
-
-                        PdfWriter writer = PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        bool obtenido = true;
-                        byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
-
-                        if (obtenido)
-                        {
-                            iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(byteImage);
-                            img.ScaleToFit(60, 60);
-                            img.Alignment = iTextSharp.text.Image.UNDERLYING;
-                            img.SetAbsolutePosition(pdfDoc.Left, pdfDoc.GetTop(51));
-                            pdfDoc.Add(img);
-                        }
-
-                        using (StringReader sr = new StringReader(Texto_Html))
-                        {
-                            XMLWorkerHelper.GetInstance().ParseXHtml(writer, pdfDoc, sr);
-                        }
-
-                        pdfDoc.Close();
-                        stream.Close();
-                        MessageBox.Show("Documento Generado", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                    PdfExporter.Save(savefile.FileName, Texto_Html, obtenido ? byteImage : null);
+                    MessageBox.Show("Documento Generado", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {

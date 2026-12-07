@@ -24,8 +24,6 @@ namespace CapaPresentacion
 
         private readonly Dashboard dashboard = new Dashboard();
         private readonly Label lblbusiness = new Label();
-        private Image defaultHeaderImage;
-        private Rectangle defaultHeaderBounds;
         private bool canSeeMoney;
 
 
@@ -41,9 +39,6 @@ namespace CapaPresentacion
             FormularioActivo = null;
 
             InitializeComponent();
-
-            defaultHeaderImage = pictureBox2.Image;
-            defaultHeaderBounds = pictureBox2.Bounds;
 
             lblbusiness.AutoSize = false;
             lblbusiness.AutoEllipsis = true;
@@ -126,22 +121,14 @@ namespace CapaPresentacion
             }
 
             int height = paneltoptitulo.Height;
-            if (Theme.Logo != null)
-            {
-                pictureBox2.Image = Theme.Logo;
-                pictureBox2.BackColor = Theme.Surface;
-                pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
-                pictureBox2.Bounds = new Rectangle(12, 8, (height - 16) * 3 / 2, height - 16);
-            }
-            else
-            {
-                pictureBox2.Image = defaultHeaderImage;
-                pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
-                pictureBox2.Bounds = defaultHeaderBounds;
-            }
+            // Without a logo of its own the header shows only the business name
+            pictureBox2.Visible = Theme.Logo != null;
+            pictureBox2.Image = Theme.Logo;
+            pictureBox2.BackColor = Theme.Surface;
+            pictureBox2.Bounds = new Rectangle(12, 8, (height - 16) * 3 / 2, height - 16);
 
             lblbusiness.Text = Theme.BusinessName;
-            int left = pictureBox2.Right + 16;
+            int left = pictureBox2.Visible ? pictureBox2.Right + 16 : 16;
             lblbusiness.Bounds = new Rectangle(left, 0, Math.Max(0, label2.Left - left - 16), height);
         }
 

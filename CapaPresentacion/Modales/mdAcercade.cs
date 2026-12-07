@@ -15,6 +15,8 @@ namespace CapaPresentacion.Modales
         public mdAcercade()
         {
             InitializeComponent();
+            label1.Text = Theme.BusinessName;
+            Text = Theme.BusinessName;
         }
 
         

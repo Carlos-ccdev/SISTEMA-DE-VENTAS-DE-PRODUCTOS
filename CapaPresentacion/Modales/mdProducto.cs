@@ -20,6 +20,7 @@ namespace CapaPresentacion.Modales
         public mdProducto()
         {
             InitializeComponent();
+            Text = Theme.BusinessName;
         }
 
         private void mdProducto_Load(object sender, EventArgs e)

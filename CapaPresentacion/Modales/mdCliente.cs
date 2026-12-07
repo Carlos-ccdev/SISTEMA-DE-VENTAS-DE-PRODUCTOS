@@ -21,6 +21,7 @@ namespace CapaPresentacion.Modales
         public mdCliente()
         {
             InitializeComponent();
+            Text = Theme.BusinessName;
         }
 
         private void mdCliente_Load(object sender, EventArgs e)

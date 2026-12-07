@@ -55,20 +55,21 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(397, 83);
             this.label2.TabIndex = 35;
-            this.label2.Text = "Este sistema esta desarrollado para el uso particular de la Tienda de Productos E" +
-    "lectronicos \"Acces Print\"";
+            this.label2.Text = "Sistema para la gestión de ventas, compras e inventario de la tienda.";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
+            this.label1.AutoSize = false;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(63, 9);
+            this.label1.Location = new System.Drawing.Point(16, 9);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(297, 50);
+            this.label1.Size = new System.Drawing.Size(360, 66);
             this.label1.TabIndex = 33;
-            this.label1.Text = "     Tienda de Productos \r\nElectronicos \"ACCES PRINT\"";
+            this.label1.Text = "Sistema de Ventas";
+            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.label1.UseMnemonic = false;
             // 
             // btnsalir
             // 

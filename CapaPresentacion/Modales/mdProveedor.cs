@@ -21,6 +21,7 @@ namespace CapaPresentacion.Modales
         public mdProveedor()
         {
             InitializeComponent();
+            Text = Theme.BusinessName;
         }
 
         private void mdProveedor_Load(object sender, EventArgs e)

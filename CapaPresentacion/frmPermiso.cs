@@ -115,7 +115,7 @@ namespace CapaPresentacion
             else
             {
                 // Editar permiso existente
-                bool resultado = new CN_Permiso().Editar(objpermiso, out mensaje);
+                bool resultado = new CN_Permiso().Editar(objpermiso, actingUserId, out mensaje);
 
                 if (resultado)
                 {

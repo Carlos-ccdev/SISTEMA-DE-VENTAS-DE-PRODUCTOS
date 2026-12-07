@@ -61,6 +61,10 @@ namespace CapaDatos
                 "AND OBJECT_ID('dbo.usp_AnularCompra', 'P') IS NOT NULL THEN 1 ELSE 0 END, " +
                 "CASE WHEN (SELECT COUNT(*) FROM sys.parameters WHERE name = '@IdUsuarioActual' " +
                 "AND object_id IN (OBJECT_ID('dbo.SP_ELIMINARUSUARIO'), OBJECT_ID('dbo.SP_ELIMINARPERMISO'))) = 2 " +
+                "THEN 1 ELSE 0 END, " +
+                "CASE WHEN OBJECT_ID('dbo.usp_CambiarPrecioVenta', 'P') IS NOT NULL " +
+                "AND (SELECT COUNT(*) FROM sys.parameters WHERE name = '@IdUsuarioActual' " +
+                "AND object_id IN (OBJECT_ID('dbo.SP_EDITARUSUARIO'), OBJECT_ID('dbo.SP_EDITARPERMISO'))) = 2 " +
                 "THEN 1 ELSE 0 END";
 
             List<string> pending = new List<string>();
@@ -79,6 +83,8 @@ namespace CapaDatos
                         pending.Add("006_void_purchase.sql");
                     if (reader.GetInt32(2) == 0)
                         pending.Add("007_delete_protection.sql");
+                    if (reader.GetInt32(3) == 0)
+                        pending.Add("008_price_and_admin_guard.sql");
                 }
             }
 

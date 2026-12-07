@@ -183,7 +183,7 @@ namespace CapaDatos
         }
 
         // Método para editar un permiso existente
-        public bool Editar(Permiso obj, out string Mensaje)
+        public bool Editar(Permiso obj, int actingUserId, out string Mensaje)
         {
             bool respuesta = false;
             Mensaje = string.Empty;
@@ -196,6 +196,7 @@ namespace CapaDatos
                     cmd.Parameters.AddWithValue("IdPermiso", obj.IdPermiso);
                     cmd.Parameters.AddWithValue("IdRol", obj.oRol.IdRol);
                     cmd.Parameters.AddWithValue("NombreMenu", obj.NombreMenu);
+                    cmd.Parameters.AddWithValue("IdUsuarioActual", actingUserId);
                     cmd.Parameters.Add("Respuesta", SqlDbType.Bit).Direction = ParameterDirection.Output;
                     cmd.Parameters.Add("Mensaje", SqlDbType.VarChar, 500).Direction = ParameterDirection.Output;
                     cmd.CommandType = CommandType.StoredProcedure;

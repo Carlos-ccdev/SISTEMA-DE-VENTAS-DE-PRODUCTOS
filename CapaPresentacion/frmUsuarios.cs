@@ -150,7 +150,7 @@ namespace CapaPresentacion
 
             }
             else {
-                bool resultado = new CN_Usuario().Editar(objusuario, out mensaje);
+                bool resultado = new CN_Usuario().Editar(objusuario, actingUserId, out mensaje);
 
                 if (resultado)
                 {

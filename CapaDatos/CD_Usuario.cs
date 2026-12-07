@@ -251,7 +251,7 @@ namespace CapaDatos
         }
 
 
-        public bool Editar(Usuario obj, out string Mensaje)
+        public bool Editar(Usuario obj, int actingUserId, out string Mensaje)
         {
             bool respuesta = false;
             Mensaje = string.Empty;
@@ -271,6 +271,7 @@ namespace CapaDatos
                     cmd.Parameters.AddWithValue("Clave", obj.Clave);
                     cmd.Parameters.AddWithValue("IdRol", obj.oRol.IdRol);
                     cmd.Parameters.AddWithValue("Estado", obj.Estado);
+                    cmd.Parameters.AddWithValue("IdUsuarioActual", actingUserId);
                     cmd.Parameters.Add("Respuesta", SqlDbType.Int).Direction = ParameterDirection.Output;
                     cmd.Parameters.Add("Mensaje", SqlDbType.VarChar,500).Direction = ParameterDirection.Output;
                     cmd.CommandType = CommandType.StoredProcedure;

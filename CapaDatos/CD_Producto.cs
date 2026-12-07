@@ -157,6 +157,34 @@ namespace CapaDatos
         }
 
 
+        public bool CambiarPrecioVenta(int idProducto, decimal precioVenta, int actingUserId, out string Mensaje)
+        {
+            try
+            {
+                using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+                {
+                    SqlCommand cmd = new SqlCommand("usp_CambiarPrecioVenta", oconexion);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("IdProducto", idProducto);
+                    cmd.Parameters.AddWithValue("PrecioVenta", precioVenta);
+                    cmd.Parameters.AddWithValue("IdUsuario", actingUserId);
+                    cmd.Parameters.Add("Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add("Mensaje", SqlDbType.VarChar, 500).Direction = ParameterDirection.Output;
+
+                    oconexion.Open();
+                    cmd.ExecuteNonQuery();
+
+                    Mensaje = cmd.Parameters["Mensaje"].Value.ToString();
+                    return Convert.ToBoolean(cmd.Parameters["Resultado"].Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                Mensaje = ex.Message;
+                return false;
+            }
+        }
+
         public bool Eliminar(Producto obj, out string Mensaje)
         {
             bool respuesta = false;

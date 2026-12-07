@@ -18,15 +18,83 @@ namespace CapaPresentacion
     {
         private readonly GridSearch gridSearch;
 
-        public frmProducto()
+        // Null when the user is not an administrator: the sale price cannot be changed then
+        private readonly Usuario administrator;
+        private readonly TextBox txtprecioventa = new TextBox();
+
+        public frmProducto(Usuario administrator = null)
         {
+            this.administrator = administrator;
             InitializeComponent();
             // Same lengths as the parameters of the product procedures
             txtcodigo.MaxLength = CN__Producto.CodeLength;
             txtnombre.MaxLength = CN__Producto.NameLength;
             txtdescripcion.MaxLength = CN__Producto.DescriptionLength;
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
+            // Before the layout, which measures the input column
+            if (administrator != null)
+                AddSalePriceEditor();
             SetUpLayout();
+        }
+
+        // Below the delete button, aligned with the other inputs
+        private void AddSalePriceEditor()
+        {
+            Label caption = new Label
+            {
+                Text = "Precio de venta:",
+                AutoSize = true,
+                BackColor = Color.White,
+                Font = label8.Font,
+                Location = new Point(label8.Left, btneliminar.Bottom + 18)
+            };
+
+            txtprecioventa.Font = txtcodigo.Font;
+            txtprecioventa.MaxLength = 11;
+            txtprecioventa.Bounds = new Rectangle(txtcodigo.Left, caption.Top + 20, txtcodigo.Width, txtcodigo.Height);
+            txtprecioventa.KeyPress += (s, e) => e.Handled = !Amount.IsAllowedKey(e.KeyChar);
+
+            Button button = new Button
+            {
+                Text = "Cambiar precio",
+                Font = btnguardar.Font,
+                Bounds = new Rectangle(btneliminar.Left, txtprecioventa.Bottom + 8, btneliminar.Width, btneliminar.Height)
+            };
+            button.Click += ChangeSalePrice;
+
+            Controls.AddRange(new Control[] { caption, txtprecioventa, button });
+            caption.BringToFront();
+            txtprecioventa.BringToFront();
+            button.BringToFront();
+        }
+
+        private void ChangeSalePrice(object sender, EventArgs e)
+        {
+            if (Convert.ToInt32(txtid.Text) == 0)
+            {
+                MessageBox.Show("Seleccione un producto de la lista.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
+            if (!Amount.TryParse(txtprecioventa.Text, out decimal price) || price <= 0)
+            {
+                MessageBox.Show("Precio de venta - Ingrese un monto entre 0.01 y " + CN_Venta.MaxAmount.ToString("0.00") +
+                    " (sin separador de miles).", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                txtprecioventa.Select();
+                return;
+            }
+
+            bool changed = new CN__Producto().CambiarPrecioVenta(Convert.ToInt32(txtid.Text), price,
+                administrator.IdUsuario, out string message);
+
+            if (changed)
+            {
+                FindRowById(txtid.Text).Cells["PrecioVenta"].Value = price.ToString("0.00");
+                txtprecioventa.Text = price.ToString("0.00");
+            }
+
+            MessageBox.Show(message, "Mensaje", MessageBoxButtons.OK,
+                changed ? MessageBoxIcon.Information : MessageBoxIcon.Exclamation);
         }
 
         private void SetUpLayout()
@@ -223,6 +291,7 @@ namespace CapaPresentacion
             txtcodigo.Text = "";
             txtnombre.Text = "";
             txtdescripcion.Text = "";
+            txtprecioventa.Text = "";
             SelectFirstCategory();
             cboestado.SelectedIndex = 0;
 
@@ -266,6 +335,7 @@ namespace CapaPresentacion
                     txtcodigo.Text = dgvdata.Rows[indice].Cells["Codigo"].Value.ToString();
                     txtnombre.Text = dgvdata.Rows[indice].Cells["Nombre"].Value.ToString();
                     txtdescripcion.Text = dgvdata.Rows[indice].Cells["Descripcion"].Value.ToString();
+                    txtprecioventa.Text = Convert.ToDecimal(dgvdata.Rows[indice].Cells["PrecioVenta"].Value).ToString("0.00");
             
 
                     foreach (OpcionCombo oc in cbocategoria.Items)

@@ -278,7 +278,7 @@ namespace CapaNegocio
         }
 
 
-        public bool Editar(Usuario obj, out string Mensaje)
+        public bool Editar(Usuario obj, int actingUserId, out string Mensaje)
         {
 
             Mensaje = Validate(obj);
@@ -316,7 +316,7 @@ namespace CapaNegocio
                 }
 
                 // llama al procedimiento de registro en la capa de datos
-                return objcd_usuario.Editar(obj, out Mensaje);
+                return objcd_usuario.Editar(obj, actingUserId, out Mensaje);
             }
 
 

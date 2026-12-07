@@ -8,7 +8,6 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,9 +19,6 @@ namespace CapaPresentacion
 {
     public partial class frmDetalleVenta : Form
     {
-        // Payment data of the loaded sale, printed on the PDF
-        private string _paymentMethod = "";
-        private string _transactionNumber = "";
         // The sale on screen, or null
         private Venta _sale;
 
@@ -166,8 +162,6 @@ namespace CapaPresentacion
                 txtmontototal.Text = oVenta.MontoTotal.ToString("0.00");
                 txtmontopago.Text = oVenta.MontoPago.ToString("0.00");
                 txtmontocambio.Text = oVenta.MontoCambio.ToString("0.00");
-                _paymentMethod = oVenta.MetodoPago;
-                _transactionNumber = oVenta.NumeroTransaccion;
                 _sale = oVenta;
                 ShowVoidState();
                 return true;
@@ -203,76 +197,20 @@ namespace CapaPresentacion
 
         private void btndescargar_Click(object sender, EventArgs e)
         {
-            if (txttipodocumento.Text == "")
+            if (_sale == null)
             {
                 MessageBox.Show("No se encontraron resultados", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
 
-            string Texto_Html = Properties.Resources.PlantillaVenta.ToString();
-            Negocio odatos = new CN_Negocio().ObtenerDatos();
-
-            Texto_Html = Texto_Html.Replace("@nombrenegocio", WebUtility.HtmlEncode(odatos.Nombre.ToUpper()));
-            Texto_Html = Texto_Html.Replace("@docnegocio", WebUtility.HtmlEncode(odatos.RUC));
-            Texto_Html = Texto_Html.Replace("@direcnegocio", WebUtility.HtmlEncode(odatos.Direccion));
-
-            Texto_Html = Texto_Html.Replace("@numerodocumento", WebUtility.HtmlEncode(txtnumerodocumento.Text));
-
-
-            Texto_Html = Texto_Html.Replace("@lineadocumento", string.IsNullOrWhiteSpace(txtdoccliente.Text)
-                ? string.Empty
-                : "<b>Documento:</b> " + WebUtility.HtmlEncode(txtdoccliente.Text));
-            Texto_Html = Texto_Html.Replace("@nombrecliente", WebUtility.HtmlEncode(txtnombrecliente.Text));
-            Texto_Html = Texto_Html.Replace("@fecharegistro", WebUtility.HtmlEncode(txtfecha.Text));
-            Texto_Html = Texto_Html.Replace("@usuarioregistro", WebUtility.HtmlEncode(txtusuario.Text));
-
-            string filas = string.Empty;
-            foreach (DataGridViewRow row in dgvdata.Rows)
+            try
             {
-                filas += "<tr>";
-                filas += "<td>" + WebUtility.HtmlEncode(row.Cells["Producto"].Value.ToString()) + "</td>";
-                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["Cantidad"].Value.ToString()) + "</td>";
-                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["Precio"].Value.ToString()) + "</td>";
-                filas += "<td class=\"number\">" + WebUtility.HtmlEncode(row.Cells["SubTotal"].Value.ToString()) + "</td>";
-                filas += "</tr>";
-            }
-            Texto_Html = Texto_Html.Replace("@filas", filas);
-            Texto_Html = Texto_Html.Replace("@montototal", WebUtility.HtmlEncode(txtmontototal.Text));
-            Texto_Html = Texto_Html.Replace("@pagocon", WebUtility.HtmlEncode(txtmontopago.Text));
-            Texto_Html = Texto_Html.Replace("@cambio", WebUtility.HtmlEncode(txtmontocambio.Text));
-
-            string payment = _paymentMethod == "QR"
-                ? _paymentMethod + " (transacción " + _transactionNumber + ")"
-                : _paymentMethod;
-            Texto_Html = Texto_Html.Replace("@metodopago", WebUtility.HtmlEncode(payment));
-
-            // Last, so a reason that contains a placeholder is not replaced
-            string voided = _sale != null && _sale.Anulada
-                ? "<div style=\"color:#C00000;text-align:center;border:2px solid #C00000;padding:6px\">" +
-                  "<span style=\"font-size:24px;font-weight:bold\">ANULADA</span><br />" +
-                  WebUtility.HtmlEncode($"{_sale.FechaAnulacion:dd/MM/yyyy HH:mm} - {_sale.UsuarioAnulacion} - Motivo: {_sale.MotivoAnulacion}") +
-                  "</div>"
-                : "";
-            Texto_Html = Texto_Html.Replace("@anulada", voided);
-
-            SaveFileDialog savefile = new SaveFileDialog();
-            savefile.FileName = string.Format("Venta_{0}.pdf", txtnumerodocumento.Text);
-            savefile.Filter = "Pdf Files|*.pdf";
-
-            if (savefile.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    bool obtenido;
-                    byte[] byteImage = new CN_Negocio().ObtenerLogo(out obtenido);
-
-                    PdfExporter.Save(savefile.FileName, Texto_Html, obtenido ? byteImage : null);
+                if (SaleNote.SaveAs(_sale) != null)
                     MessageBox.Show("Documento Generado", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error al generar el documento: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al generar el documento: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
         }
         private void btnimprimir_Click(object sender, EventArgs e)

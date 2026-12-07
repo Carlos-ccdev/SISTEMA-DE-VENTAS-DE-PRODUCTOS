@@ -102,7 +102,7 @@ namespace CapaDatos
             if (!IsOnline(name))
                 return false;
 
-            // The checks after the base tables are markers of patches 001-007: an older backup
+            // The checks after the base tables are markers of patches 001-008: an older backup
             // restores without errors but the application cannot work on it.
             string catalog = Quoted(name);
             DataTable table = Query(
@@ -110,7 +110,7 @@ namespace CapaDatos
                 "(SELECT COUNT(*) FROM " + catalog + ".sys.tables WHERE name IN " +
                 "('USUARIO', 'ROL', 'PERMISO', 'NEGOCIO', 'PRODUCTO', 'VENTA', 'COMPRA', 'PAGO', 'CORRELATIVO_VENTA', 'CIERRE_CAJA')) = 10 " +
                 "AND (SELECT COUNT(*) FROM " + catalog + ".sys.procedures WHERE name IN " +
-                "('sp_ReportePago', 'usp_AnularVenta', 'usp_RegistrarCierreCaja', 'usp_AnularCompra')) = 4 " +
+                "('sp_ReportePago', 'usp_AnularVenta', 'usp_RegistrarCierreCaja', 'usp_AnularCompra', 'usp_CambiarPrecioVenta')) = 5 " +
                 "AND (SELECT COUNT(*) FROM " + catalog + ".sys.columns c JOIN " + catalog + ".sys.tables t " +
                 "ON t.object_id = c.object_id WHERE (t.name = 'PAGO' AND c.name = 'NumeroTransaccion') " +
                 "OR (t.name = 'NEGOCIO' AND c.name = 'ImagenQR') " +
@@ -118,7 +118,7 @@ namespace CapaDatos
                 "OR (t.name = 'COMPRA' AND c.name = 'Anulada')) = 5 " +
                 "AND (SELECT COUNT(*) FROM " + catalog + ".sys.parameters a JOIN " + catalog + ".sys.procedures p " +
                 "ON p.object_id = a.object_id WHERE a.name = '@IdUsuarioActual' " +
-                "AND p.name IN ('SP_ELIMINARUSUARIO', 'SP_ELIMINARPERMISO')) = 2 " +
+                "AND p.name IN ('SP_ELIMINARUSUARIO', 'SP_ELIMINARPERMISO', 'SP_EDITARUSUARIO', 'SP_EDITARPERMISO')) = 4 " +
                 "THEN 1 ELSE 0 END;");
 
             return Convert.ToInt32(table.Rows[0][0]) == 1;

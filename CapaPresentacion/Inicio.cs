@@ -254,7 +254,7 @@ namespace CapaPresentacion
 
         private void submenuproductos_Click(object sender, EventArgs e)
         {
-            AbrirFormulario(menucompras, new frmProducto());
+            AbrirFormulario(menucompras, new frmProducto(AdministratorOrNull()));
         }
 
         private void submenucategoria_Click(object sender, EventArgs e)
@@ -295,7 +295,7 @@ namespace CapaPresentacion
             AbrirFormulario(menuusuarios, new frmNegocio());
         }
 
-        // Only administrators (users with the menuusuarios permission) may void documents
+        // Only administrators (users with the menuusuarios permission) may void documents or change prices
         private Usuario AdministratorOrNull()
         {
             bool isAdministrator = new CN_Permiso().Listar(usuarioActual.IdUsuario).Any(p => p.NombreMenu == menuusuarios.Name);

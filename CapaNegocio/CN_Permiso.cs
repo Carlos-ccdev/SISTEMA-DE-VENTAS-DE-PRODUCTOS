@@ -58,7 +58,7 @@ namespace CapaNegocio
         }
 
         // Método para editar un permiso existente
-        public bool Editar(Permiso obj, out string Mensaje)
+        public bool Editar(Permiso obj, int actingUserId, out string Mensaje)
         {
             Mensaje = string.Empty;
 
@@ -84,7 +84,7 @@ namespace CapaNegocio
             }
             else
             {
-                return objcd_permiso.Editar(obj, out Mensaje); // Llamar a la capa de datos para editar
+                return objcd_permiso.Editar(obj, actingUserId, out Mensaje); // Llamar a la capa de datos para editar
             }
         }
 

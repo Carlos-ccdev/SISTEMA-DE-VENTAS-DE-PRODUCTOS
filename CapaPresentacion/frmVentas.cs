@@ -5,6 +5,7 @@ using CapaPresentacion.Modales;
 using CapaPresentacion.Utilidades;
 using System;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -509,8 +510,9 @@ namespace CapaPresentacion
 
                 if (ventaRegistrada)
                 {
-                    MessageBox.Show("Venta registrada.\nN°: " + oVenta.NumeroDocumento, "Éxito");
+                    // Cleared first, so nothing below can register the same cart again
                     LimpiarFormulario();
+                    OfferSaleNote(oVenta.NumeroDocumento);
                 }
                 else
                 {
@@ -520,6 +522,34 @@ namespace CapaPresentacion
             catch (Exception ex)
             {
                 MessageBox.Show("Error al registrar venta: " + ex.Message);
+            }
+        }
+
+        // The sale is already registered: every message here has to keep that clear
+        private void OfferSaleNote(string documentNumber)
+        {
+            string path = null;
+            try
+            {
+                if (MessageBox.Show("Venta registrada.\nN°: " + documentNumber + "\n\n¿Desea guardar la nota de venta en PDF?",
+                        "Éxito", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+
+                Venta sale = new CN_Venta().ObtenerVenta(documentNumber);
+                if (sale.IdVenta == 0)
+                    throw new InvalidOperationException("No se pudieron leer los datos de la venta.");
+
+                path = SaleNote.SaveAs(sale, this);
+                if (path != null)
+                    Process.Start(path);
+            }
+            catch (Exception ex)
+            {
+                string problem = path == null
+                    ? "no se pudo generar la nota de venta"
+                    : "no se pudo abrir la nota de venta guardada en " + path;
+                MessageBox.Show($"La venta N° {documentNumber} quedó registrada (no la registre de nuevo), pero {problem}.\n\n{ex.Message}",
+                    "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
         }
 

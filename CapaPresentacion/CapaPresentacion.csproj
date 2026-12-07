@@ -281,10 +281,13 @@
     <Compile Include="Utilidades\OpcionCombo.cs" />
     <Compile Include="Utilidades\PdfExporter.cs" />
     <Compile Include="Utilidades\ProductSearch.cs" />
+    <Compile Include="Utilidades\SaleNote.cs" />
     <Compile Include="Utilidades\SuggestionList.cs" />
     <Compile Include="Utilidades\TextMatch.cs" />
     <Compile Include="Utilidades\Amount.cs" />
-    <Compile Include="Utilidades\QuantityBox.cs" />
+    <Compile Include="Utilidades\QuantityBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <EmbeddedResource Include="frmCategoria.resx">
       <DependentUpon>frmCategoria.cs</DependentUpon>
     </EmbeddedResource>

@@ -46,6 +46,12 @@ namespace CapaNegocio
             return objcd_Producto.Editar(obj, out Mensaje);
         }
 
+        // The rules (administrator, above zero, not below the purchase price) live in the procedure
+        public bool CambiarPrecioVenta(int idProducto, decimal precioVenta, int actingUserId, out string Mensaje)
+        {
+            return objcd_Producto.CambiarPrecioVenta(idProducto, precioVenta, actingUserId, out Mensaje);
+        }
+
         // Normalizes the typed values and returns what is wrong with them
         private string Validate(Producto obj)
         {

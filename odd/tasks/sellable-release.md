@@ -7,15 +7,16 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 - S3: When no user exists, first start asks to create the administrator. No default password ships. (Accepted recommendation.)
 - S4: Unhandled errors show a readable message and are logged; the app does not just close.
 - S5: Backup and restore of the database from the app.
-- S6: Void or return a sale. Rules pending the user.
-- S7: Cash closing. Rules pending the user.
+- S6: Void a whole sale: administrator only, mandatory reason, stock returns, the sale stays marked as voided and is never deleted. No partial returns. Voided sales do not count in totals, reports mark them, and the sale note PDF shows ANULADA.
+- S7: Cash closing. Assumption (single till): covers everything since the previous closing; opening amount, cash sales, QR sales shown separately, counted cash, expected cash = opening + cash sales, difference, optional note; saved with user and date, never edited; history list. Voided sales excluded.
 - S8: Installer. Depends on S1-S3.
 
 ## Tasks
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
 - T3 (S5) delegated: committed, build passed, SQL exercised on a test database, app not run; verifier blocker (old-schema restore accepted) fixed, query rechecked; UI restore not run
-- T4 (S6), T5 (S7): blocked on user rules
+- T4 (S6) delegated: in progress
+- T5 (S7) delegated: in progress, after T4 in the same worker (shared files and schema)
 verifier blocker (database check always failed) fixed, exit codes rechecked with sqlcmd
 
 ## Log
@@ -23,3 +24,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
 - L3: "continua con solucionar los bloqueantes que faltan no olvides tu rol orquestador". Assumption: the installer requires SQL Server already present and does not download it.
 - L4: Internal sale codes, no tax integration. User approved "Nota de venta" with the proposed layout (0247409). PDF rendering not checked.
+- L5: "si haz la anulacion de la venta para que sea uso diario y lo de cierre de caja tmabien si se puede usa sub agente no olvides tu rol orquestador"

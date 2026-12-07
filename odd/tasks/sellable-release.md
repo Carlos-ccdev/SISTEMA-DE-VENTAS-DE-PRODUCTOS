@@ -14,10 +14,11 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 ## Tasks
 - T1 (S1) delegated: done, tested on a temporary database (SQL Server 2014 Express)
 - T2 (S2-S4) delegated: committed, scratch build passed, behavior not run; code-review verification found no blockers, runtime checks denied by permissions
-- T3 (S5): pending, after T2 (shared project file)
+- T3 (S5) delegated: in progress
 - T4 (S6), T5 (S7): blocked on user rules
-- T6 (S8): pending
+- T6 (S8) delegated: in progress, parallel with T3 (disjoint surfaces)
 
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
+- L3: "continua con solucionar los bloqueantes que faltan no olvides tu rol orquestador". Assumption: the installer requires SQL Server already present and does not download it.

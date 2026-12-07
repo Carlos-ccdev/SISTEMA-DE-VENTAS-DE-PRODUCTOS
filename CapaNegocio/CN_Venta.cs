@@ -81,6 +81,11 @@ namespace CapaNegocio
                 return false;
             }
 
+            obj.DocumentoCliente = CN_Texto.Clean(obj.DocumentoCliente);
+            obj.NombreCliente = CN_Texto.Clean(obj.NombreCliente);
+            if (obj.NombreCliente.Length == 0)
+                obj.NombreCliente = CN_Cliente.GenericName;
+
             if (obj.NumeroTransaccion != null)
                 obj.NumeroTransaccion = CN_Texto.Code(obj.NumeroTransaccion);
 

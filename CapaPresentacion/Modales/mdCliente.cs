@@ -40,6 +40,9 @@ namespace CapaPresentacion.Modales
 
             List<Cliente> lista = new CN_Cliente().Listar();
 
+            // Lets the sale go back to the generic client after picking another one
+            dgvdata.Rows.Add(new object[] { "", CN_Cliente.GenericName });
+
             foreach (Cliente item in lista)
             {
                 if (item.Estado)

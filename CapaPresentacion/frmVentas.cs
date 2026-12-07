@@ -88,6 +88,7 @@ namespace CapaPresentacion
                 txtpagocon.Text = "";
                 txtcambio.Text = "";
                 txttotalpagar.Text = "0";
+                txtnombrecliente.Text = CN_Cliente.GenericName;
 
                 // Si viene el método desde frmPago
                 if (!string.IsNullOrEmpty(_MetodoPago))
@@ -189,21 +190,14 @@ namespace CapaPresentacion
         {
             try
             {
-                // 1) Validar cliente
-                if (string.IsNullOrWhiteSpace(txtnombrecliente.Text))
-                {
-                    MessageBox.Show("Debe seleccionar un cliente.", "Advertencia");
-                    return;
-                }
-
-                // 2) Validar producto
+                // Validar producto
                 if (!int.TryParse(txtidproducto.Text, out int idprod) || idprod == 0)
                 {
                     MessageBox.Show("Debe seleccionar un producto.", "Advertencia");
                     return;
                 }
 
-                // 3) Validar precio
+                // Validar precio
                 if (!Amount.TryParse(txtprecio.Text, out decimal precio) || precio <= 0)
                 {
                     MessageBox.Show("El producto no tiene un precio de venta válido. Registre una compra para asignarle precio.", "Error");
@@ -211,7 +205,7 @@ namespace CapaPresentacion
                     return;
                 }
 
-                // 4) Validar stock
+                // Validar stock
                 if (!quantityBox.TryGet(out int cantidad)) return;
 
                 if (Convert.ToInt32(txtstock.Text) < cantidad)
@@ -220,7 +214,7 @@ namespace CapaPresentacion
                     return;
                 }
 
-                // 5) Validar productos repetidos
+                // Validar productos repetidos
                 foreach (DataGridViewRow fila in dgvdata.Rows)
                 {
                     if (fila.Cells["IdProducto"].Value.ToString() == txtidproducto.Text)
@@ -238,7 +232,7 @@ namespace CapaPresentacion
                     return;
                 }
 
-                // 6) Add row (stock is deducted by usp_RegistrarVenta when the sale is confirmed)
+                // Add row (stock is deducted by usp_RegistrarVenta when the sale is confirmed)
                 dgvdata.Rows.Add(new object[]
                 {
                     txtidproducto.Text,
@@ -382,7 +376,7 @@ namespace CapaPresentacion
         private void LimpiarFormulario()
         {
             txtdocumentocliente.Text = "";
-            txtnombrecliente.Text = "";
+            txtnombrecliente.Text = CN_Cliente.GenericName;
             txtpagocon.Text = "";
             txtcambio.Text = "";
             txttotalpagar.Text = "0";
@@ -433,14 +427,6 @@ namespace CapaPresentacion
         {
             try
             {
-                // Validar cliente
-                if (string.IsNullOrWhiteSpace(txtdocumentocliente.Text) ||
-                    string.IsNullOrWhiteSpace(txtnombrecliente.Text))
-                {
-                    MessageBox.Show("Debe seleccionar cliente.", "Error");
-                    return;
-                }
-
                 // Validar productos
                 if (dgvdata.Rows.Count < 1)
                 {

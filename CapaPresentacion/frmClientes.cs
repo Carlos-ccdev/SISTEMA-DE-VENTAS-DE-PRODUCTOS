@@ -254,8 +254,8 @@ namespace CapaPresentacion
 
         private void txtdocumento_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
+            // Digits plus an optional hyphen complement such as 1234567-1A
+            if (!char.IsLetterOrDigit(e.KeyChar) && e.KeyChar != '-' && !char.IsControl(e.KeyChar))
             {
                 e.Handled = true; // Bloquea el carácter no permitido
             }
@@ -267,8 +267,8 @@ namespace CapaPresentacion
         }
         private void txttelefono_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir letras, números y teclas de control como borrar
-            if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
+            // Phone numbers are digits only
+            if (!(e.KeyChar >= '0' && e.KeyChar <= '9') && !char.IsControl(e.KeyChar))
             {
                 e.Handled = true; // Bloquea el carácter no permitido
             }

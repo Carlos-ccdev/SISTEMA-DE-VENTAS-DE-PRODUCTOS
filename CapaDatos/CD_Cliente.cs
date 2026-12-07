@@ -90,6 +90,10 @@ namespace CapaDatos
         }
 
 
+        // The procedures reject a repeated document or email; NULL never matches, so blanks can repeat
+        private static object NullIfEmpty(string value) =>
+            string.IsNullOrEmpty(value) ? (object)DBNull.Value : value;
+
         public int Registrar(Cliente obj, out string Mensaje)
         {
             int idClientegenerado = 0;
@@ -101,9 +105,9 @@ namespace CapaDatos
                 {
 
                     SqlCommand cmd = new SqlCommand("sp_RegistrarCliente", oconexion);
-                    cmd.Parameters.AddWithValue("Documento", obj.Documento);
+                    cmd.Parameters.AddWithValue("Documento", NullIfEmpty(obj.Documento));
                     cmd.Parameters.AddWithValue("NombreCompleto", obj.NombreCompleto);
-                    cmd.Parameters.AddWithValue("Correo", obj.Correo);
+                    cmd.Parameters.AddWithValue("Correo", NullIfEmpty(obj.Correo));
                     cmd.Parameters.AddWithValue("Telefono", obj.Telefono);
                     cmd.Parameters.AddWithValue("Estado", obj.Estado);
                     cmd.Parameters.Add("Resultado", SqlDbType.Int).Direction = ParameterDirection.Output;
@@ -147,9 +151,9 @@ namespace CapaDatos
 
                     SqlCommand cmd = new SqlCommand("sp_ModificarCliente", oconexion);
                     cmd.Parameters.AddWithValue("IdCliente", obj.IdCliente);
-                    cmd.Parameters.AddWithValue("Documento", obj.Documento);
+                    cmd.Parameters.AddWithValue("Documento", NullIfEmpty(obj.Documento));
                     cmd.Parameters.AddWithValue("NombreCompleto", obj.NombreCompleto);
-                    cmd.Parameters.AddWithValue("Correo", obj.Correo);
+                    cmd.Parameters.AddWithValue("Correo", NullIfEmpty(obj.Correo));
                     cmd.Parameters.AddWithValue("Telefono", obj.Telefono);
                     cmd.Parameters.AddWithValue("Estado", obj.Estado);
                     cmd.Parameters.Add("Resultado", SqlDbType.Int).Direction = ParameterDirection.Output;

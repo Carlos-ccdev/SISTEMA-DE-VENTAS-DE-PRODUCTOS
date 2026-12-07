@@ -52,7 +52,9 @@ namespace CapaDatos
             try
             {
                 Write(SharedFile, connectionString);
-                File.Delete(UserFile);
+                // File.Delete throws when the folder does not exist yet
+                if (File.Exists(UserFile))
+                    File.Delete(UserFile);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
             {

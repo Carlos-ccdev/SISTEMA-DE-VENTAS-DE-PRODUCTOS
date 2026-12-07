@@ -97,6 +97,44 @@ namespace CapaDatos
             return lista;
 
         }
+        // Same columns as sp_ReportePago for one sale, with no date range and keeping sales without a PAGO row
+        public ReportePago PaymentBySale(int saleId)
+        {
+            const string query =
+                "SELECT p.IdPago, CONVERT(CHAR(10), COALESCE(p.FechaRegistro, v.FechaRegistro), 103) AS FechaRegistro, " +
+                "COALESCE(p.MetodoPago, v.MetodoPago) AS MetodoPago, p.NumeroTransaccion, v.TipoDocumento, v.NumeroDocumento, " +
+                "v.DocumentoCliente, v.NombreCliente, COALESCE(p.TotalAPagar, v.MontoTotal) AS MontoTotal, u.NombreCompleto " +
+                "FROM VENTA v INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario " +
+                "LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta WHERE v.IdVenta = @IdVenta";
+
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cadena))
+            using (SqlCommand cmd = new SqlCommand(query, oconexion))
+            {
+                cmd.Parameters.Add("@IdVenta", SqlDbType.Int).Value = saleId;
+                oconexion.Open();
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    if (!dr.Read())
+                        return null;
+
+                    return new ReportePago()
+                    {
+                        IdPago = dr["IdPago"].ToString(),
+                        FechaRegistro = dr["FechaRegistro"].ToString(),
+                        MetodoPago = dr["MetodoPago"].ToString(),
+                        NumeroTransaccion = dr["NumeroTransaccion"].ToString(),
+                        TipoDocumento = dr["TipoDocumento"].ToString(),
+                        NumeroDocumento = dr["NumeroDocumento"].ToString(),
+                        DocumentoCliente = dr["DocumentoCliente"].ToString(),
+                        NombreCliente = dr["NombreCliente"].ToString(),
+                        MontoTotal = dr["MontoTotal"].ToString(),
+                        UsuarioRegistro = dr["NombreCompleto"].ToString(),
+                    };
+                }
+            }
+        }
+
         public List<ReportePago> Pago(DateTime startDate, DateTime endDate, string paymentMethod)
         {
             List<ReportePago> lista = new List<ReportePago>();

@@ -1,5 +1,6 @@
 ﻿using CapaEntidad;
 using CapaNegocio;
+using CapaPresentacion.Utilidades;
 using AForge.Video;
 using AForge.Video.DirectShow;
 using System;
@@ -25,6 +26,7 @@ namespace CapaPresentacion
 
         private TextBox txtTransactionNumber;
         private TextBox txtPaymentTransaction;
+        private DocumentSearch search;
 
         public frmPago(Usuario usuario, Venta venta, bool chargeMode = false)
         {
@@ -49,6 +51,10 @@ namespace CapaPresentacion
                 btncrearventa.Visible = false; // Sales are charged from frmVentas
                 AddTransactionField();
                 CenterLookupLayout();
+                // The lookup starts empty instead of showing today's date and a zero total
+                ClearPayment();
+                search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
+                    LoadPayment, ClearPayment);
             }
         }
 
@@ -259,22 +265,29 @@ namespace CapaPresentacion
             DialogResult = DialogResult.OK;
         }
 
-        // Looks up a payment by its ID
+        // Looks up the payment of a sale by its document number
         private void btnbuscar_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtbusqueda.Text.Trim(), out int idPago) || idPago <= 0)
+            search.Submit();
+        }
+
+        private void LoadPayment(DocumentSuggestion suggestion)
+        {
+            // Nothing from the previous search may stay on screen
+            ClearPayment();
+            try
             {
-                ClearPayment();
-                MessageBox.Show("Debe ingresar un ID de pago válido.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _pago = new CN_Pago().GetBySale(suggestion.Id);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo consultar el pago: {ex.Message}", "Buscar", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Nothing from the previous search may stay on screen
-            ClearPayment();
-            _pago = new CN_Pago().ObtenerPago(idPago);
             if (_pago == null)
             {
-                MessageBox.Show("No se encontró el pago con el ID especificado.", "Buscar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("No se encontró la venta seleccionada.", "Buscar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -284,7 +297,8 @@ namespace CapaPresentacion
             txtnombrecliente.Text = _pago.NombreCliente;
             txttotalpagar.Text = _pago.TotalAPagar.ToString("0.00");
             txtfecha.Text = _pago.FechaRegistro.ToString("yyyy-MM-dd");
-            txtPaymentTransaction.Text = _pago.MetodoPago == "QR" ? _pago.NumeroTransaccion : _pago.MetodoPago;
+            txtPaymentTransaction.Text = _pago.MetodoPago != "QR" ? _pago.MetodoPago
+                : _pago.IdPago == 0 ? "QR (sin registro de pago)" : _pago.NumeroTransaccion;
 
             if (_pago.ComprobanteQR != null)
             {

@@ -44,6 +44,8 @@ namespace CapaNegocio
             return objcd_pago.ObtenerPago(idPago);
         }
 
+        public Pago GetBySale(int saleId) => objcd_pago.GetBySale(saleId);
+
         // Método para obtener un pago por el número de la venta
         public Pago ObtenerPagoPorVenta(int idVenta)
         {

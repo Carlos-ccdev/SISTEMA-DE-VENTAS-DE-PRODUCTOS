@@ -21,6 +21,8 @@ namespace CapaNegocio
         {
             return objcd_reporte.Venta(fechainicio, fechafin);
         }
+        public ReportePago PaymentBySale(int saleId) => new CD_Reporte().PaymentBySale(saleId);
+
         public List<ReportePago> Pago(DateTime startDate, DateTime endDate, string paymentMethod)
         {
             return objcd_reporte.Pago(startDate, endDate, paymentMethod);

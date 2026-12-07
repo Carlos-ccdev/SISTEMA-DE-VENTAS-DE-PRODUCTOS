@@ -18,6 +18,16 @@ namespace CapaPresentacion
             InitializeComponent();
             SetUpLayout();
             this.Load += frmDetallePago_Load;
+
+            search = new DocumentSearch(txtbusqueda, text => new CN_DocumentSearch().Sales(text),
+                LoadPayment, () => dgvdata.Rows.Clear()) { IsActive = SearchesByNumber };
+        }
+
+        private readonly DocumentSearch search;
+
+        private bool SearchesByNumber()
+        {
+            return (cbobusqueda.SelectedItem as OpcionCombo)?.Valor.ToString() == "NumeroDocumento";
         }
 
         private void SetUpLayout()
@@ -37,7 +47,8 @@ namespace CapaPresentacion
             }
             cbobusqueda.DisplayMember = "Texto";
             cbobusqueda.ValueMember = "Valor";
-            cbobusqueda.SelectedIndex = 0;
+            // The payment number is internal: people search by the number printed on the receipt
+            cbobusqueda.SelectedIndex = dgvdata.Columns["NumeroDocumento"].Index;
             cbometodopago.SelectedIndex = 0;
         }
 
@@ -59,20 +70,42 @@ namespace CapaPresentacion
             }
 
             foreach (ReportePago rp in lista)
+                AddRow(rp);
+        }
+
+        private void AddRow(ReportePago rp)
+        {
+            dgvdata.Rows.Add(new object[] {
+                rp.IdPago,
+                rp.FechaRegistro,
+                rp.MetodoPago,
+                rp.NumeroTransaccion,
+                rp.TipoDocumento,
+                rp.NumeroDocumento,
+                rp.DocumentoCliente,
+                rp.NombreCliente,
+                rp.MontoTotal,
+                rp.UsuarioRegistro
+            });
+        }
+
+        // Shows the chosen sale whatever the date range of the report is
+        private void LoadPayment(DocumentSuggestion suggestion)
+        {
+            ReportePago payment;
+            try
             {
-                dgvdata.Rows.Add(new object[] {
-                    rp.IdPago,
-                    rp.FechaRegistro,
-                    rp.MetodoPago,
-                    rp.NumeroTransaccion,
-                    rp.TipoDocumento,
-                    rp.NumeroDocumento,
-                    rp.DocumentoCliente,
-                    rp.NombreCliente,
-                    rp.MontoTotal,
-                    rp.UsuarioRegistro
-                });
+                payment = new CN_Reporte().PaymentBySale(suggestion.Id);
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo consultar el pago: {ex.Message}", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            dgvdata.Rows.Clear();
+            if (payment != null)
+                AddRow(payment);
         }
 
         private void btncomprobante_Click(object sender, EventArgs e)
@@ -92,6 +125,12 @@ namespace CapaPresentacion
 
         private void btnbuscar_Click(object sender, EventArgs e)
         {
+            if (SearchesByNumber())
+            {
+                search.Submit();
+                return;
+            }
+
             string columnaFiltro = ((OpcionCombo)cbobusqueda.SelectedItem).Valor.ToString();
 
             foreach (DataGridViewRow row in dgvdata.Rows)
@@ -99,6 +138,9 @@ namespace CapaPresentacion
                 string value = row.Cells[columnaFiltro].Value?.ToString() ?? "";
                 row.Visible = value.Trim().ToUpper().Contains(txtbusqueda.Text.Trim().ToUpper());
             }
+
+            if (!dgvdata.Rows.Cast<DataGridViewRow>().Any(r => r.Visible))
+                MessageBox.Show("No se encontraron resultados en la lista", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnlimpiarbuscador_Click(object sender, EventArgs e)

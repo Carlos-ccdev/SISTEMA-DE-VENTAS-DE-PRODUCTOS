@@ -101,6 +101,51 @@ namespace CapaDatos
             return pago;
         }
 
+        // Payment detail of one sale, even when it has no PAGO row (IdPago 0). Errors reach the caller.
+        public Pago GetBySale(int saleId)
+        {
+            const string query =
+                "SELECT p.IdPago, v.NumeroDocumento, v.DocumentoCliente, v.NombreCliente, v.TipoDocumento, u.NombreCompleto, " +
+                "COALESCE(p.MetodoPago, v.MetodoPago) AS MetodoPago, COALESCE(p.TotalAPagar, v.MontoTotal) AS TotalAPagar, " +
+                "COALESCE(p.FechaRegistro, v.FechaRegistro) AS FechaRegistro, p.ComprobanteQR, p.NumeroTransaccion " +
+                "FROM VENTA v INNER JOIN USUARIO u ON u.IdUsuario = v.IdUsuario " +
+                "LEFT JOIN PAGO p ON p.IdVenta = v.IdVenta WHERE v.IdVenta = @IdVenta";
+
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            using (SqlCommand cmd = new SqlCommand(query, conexion))
+            {
+                cmd.Parameters.Add("@IdVenta", SqlDbType.Int).Value = saleId;
+                conexion.Open();
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    if (!dr.Read())
+                        return null;
+
+                    return new Pago()
+                    {
+                        IdPago = dr["IdPago"] != DBNull.Value ? Convert.ToInt32(dr["IdPago"]) : 0,
+                        IdVenta = saleId,
+                        NumeroDocumento = dr["NumeroDocumento"].ToString(),
+                        DocumentoCliente = dr["DocumentoCliente"].ToString(),
+                        NombreCliente = dr["NombreCliente"].ToString(),
+                        MetodoPago = dr["MetodoPago"].ToString(),
+                        TotalAPagar = Convert.ToDecimal(dr["TotalAPagar"]),
+                        FechaRegistro = Convert.ToDateTime(dr["FechaRegistro"]),
+                        ComprobanteQR = dr["ComprobanteQR"] != DBNull.Value ? (byte[])dr["ComprobanteQR"] : null,
+                        NumeroTransaccion = dr["NumeroTransaccion"].ToString(),
+                        oVenta = new Venta()
+                        {
+                            IdVenta = saleId,
+                            TipoDocumento = dr["TipoDocumento"].ToString(),
+                            NumeroDocumento = dr["NumeroDocumento"].ToString(),
+                            oUsuario = new Usuario() { NombreCompleto = dr["NombreCompleto"].ToString() }
+                        }
+                    };
+                }
+            }
+        }
+
         // Método para obtener un pago por el número de la venta (IdVenta)
         public Pago ObtenerPagoPorVenta(int idVenta)
         {

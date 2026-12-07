@@ -491,7 +491,7 @@ namespace CapaPresentacion
             this.Controls.Add(this.panelmenu);
             this.Controls.Add(this.paneltoptitulo);
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(1200, 780);
+            this.MinimumSize = new System.Drawing.Size(1024, 700);
             this.Name = "Inicio";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;

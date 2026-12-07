@@ -19,6 +19,8 @@ Objective: make the system installable and usable by a customer. Branch: fix/mvp
 - T5 (S7) delegated: committed, same evidence as T4; independent verification passed on a temporary database; UI not run
 verifier blocker (database check always failed) fixed, exit codes rechecked with sqlcmd
 
+- S9: Input validation and casing, new entries only (existing rows untouched, no database patch). Money accepts comma or point, no thousands, 2 decimals, >= 0.01; whole quantities; no zero-price or inactive-product sales; no crash without categories; valid emails; no silent truncation; trimmed, no blank-only names or space duplicates; casing through CN_Texto. Client and supplier documents: letters and digits, no fixed length.
+
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
@@ -26,3 +28,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L4: Internal sale codes, no tax integration. User approved "Nota de venta" with the proposed layout (0247409). PDF rendering not checked.
 - L5: "si haz la anulacion de la venta para que sea uso diario y lo de cierre de caja tmabien si se puede usa sub agente no olvides tu rol orquestador"
 - L6: Verifier advisories: first closing includes all history; "1,500" read as 1.50 (not run); deleting a user with closings or voids shows a raw FK error; installer does not ship 005; refunds after a closing show as shortage. Applying 005 to DBSISTEMA awaits the user.
+- L7: "si aplica el plan con subagentes no olvides tu rol orquestador"

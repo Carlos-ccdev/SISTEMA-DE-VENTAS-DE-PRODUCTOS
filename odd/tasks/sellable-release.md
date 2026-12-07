@@ -21,6 +21,8 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 
 - S9: Input validation and casing, new entries only (existing rows untouched, no database patch). Money accepts comma or point, no thousands, 2 decimals, >= 0.01; whole quantities; no zero-price or inactive-product sales; no crash without categories; valid emails; no silent truncation; trimmed, no blank-only names or space duplicates; casing through CN_Texto. Client and supplier documents: letters and digits, no fixed length.
 
+- S10: Void a whole purchase with the same rules as S6 (administrator only, mandatory reason, marked and never deleted, excluded from totals and marked in reports, detail, search, PDF, Excel). Stock is subtracted; rejected entirely if any product lacks that stock. Assumption: product purchase and sale prices are not reverted.
+
 ## Log
 - L1: "dale hagamos los pasos faltantes usa subagentes para hacerlos mas rapido cualquier cosa me preguntas"
 - L2: Route: T1 and T2 are independent with disjoint surfaces, launched in parallel.
@@ -29,3 +31,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L5: "si haz la anulacion de la venta para que sea uso diario y lo de cierre de caja tmabien si se puede usa sub agente no olvides tu rol orquestador"
 - L6: Verifier advisories: first closing includes all history; "1,500" read as 1.50 (not run); deleting a user with closings or voids shows a raw FK error; installer does not ship 005; refunds after a closing show as shortage. Applying 005 to DBSISTEMA awaits the user.
 - L7: "si aplica el plan con subagentes no olvides tu rol orquestador"
+- L8: "si agrega la anulacion de compras con las mismas reglas"

@@ -142,7 +142,18 @@ namespace CapaPresentacion
 
         private bool LoadSale()
         {
-            Venta oVenta = new CN_Venta().ObtenerVenta(txtbusqueda.Text);
+            Venta oVenta;
+            try
+            {
+                oVenta = new CN_Venta().ObtenerVenta(txtbusqueda.Text);
+            }
+            catch (Exception ex)
+            {
+                ClearSale();
+                MessageBox.Show($"No se pudo leer la venta. Inténtelo de nuevo.\n\n{ex.Message}",
+                    "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return false;
+            }
 
             if (oVenta.IdVenta != 0)
             {

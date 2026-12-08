@@ -528,27 +528,43 @@ namespace CapaPresentacion
         // The sale is already registered: every message here has to keep that clear
         private void OfferSaleNote(string documentNumber)
         {
-            string path = null;
+            if (MessageBox.Show("Venta registrada.\nN°: " + documentNumber + "\n\n¿Desea guardar la nota de venta en PDF?",
+                    "Éxito", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            string registered = $"La venta N° {documentNumber} quedó registrada (no la registre de nuevo)";
+            string path;
+            while (true)
+            {
+                try
+                {
+                    Venta sale = new CN_Venta().ObtenerVenta(documentNumber);
+                    if (sale.IdVenta == 0)
+                        throw new InvalidOperationException("No se pudieron leer los datos de la venta.");
+
+                    path = SaleNote.SaveAs(sale, this);
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    if (MessageBox.Show($"{registered}, pero no se pudo generar la nota de venta.\n\n{ex.Message}\n\n" +
+                            "Si el archivo está abierto, ciérrelo, o elija otra carpeta u otro nombre. ¿Desea reintentar?",
+                            "Mensaje", MessageBoxButtons.RetryCancel, MessageBoxIcon.Exclamation) != DialogResult.Retry)
+                        return;
+                }
+            }
+
+            // Null when the user cancelled the save dialog
+            if (path == null)
+                return;
+
             try
             {
-                if (MessageBox.Show("Venta registrada.\nN°: " + documentNumber + "\n\n¿Desea guardar la nota de venta en PDF?",
-                        "Éxito", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-                    return;
-
-                Venta sale = new CN_Venta().ObtenerVenta(documentNumber);
-                if (sale.IdVenta == 0)
-                    throw new InvalidOperationException("No se pudieron leer los datos de la venta.");
-
-                path = SaleNote.SaveAs(sale, this);
-                if (path != null)
-                    Process.Start(path);
+                Process.Start(path);
             }
             catch (Exception ex)
             {
-                string problem = path == null
-                    ? "no se pudo generar la nota de venta"
-                    : "no se pudo abrir la nota de venta guardada en " + path;
-                MessageBox.Show($"La venta N° {documentNumber} quedó registrada (no la registre de nuevo), pero {problem}.\n\n{ex.Message}",
+                MessageBox.Show($"{registered}, pero no se pudo abrir la nota de venta guardada en {path}.\n\n{ex.Message}",
                     "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
         }

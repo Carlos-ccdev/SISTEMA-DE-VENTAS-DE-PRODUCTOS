@@ -50,9 +50,10 @@ namespace CapaPresentacion
             };
 
             txtprecioventa.Font = txtcodigo.Font;
-            txtprecioventa.MaxLength = 11;
+            // Display only: "Guardar" does not save prices, so nothing can be typed here
+            txtprecioventa.ReadOnly = true;
+            txtprecioventa.TabStop = false;
             txtprecioventa.Bounds = new Rectangle(txtcodigo.Left, caption.Top + 20, txtcodigo.Width, txtcodigo.Height);
-            txtprecioventa.KeyPress += (s, e) => e.Handled = !Amount.IsAllowedKey(e.KeyChar);
 
             Button button = new Button
             {
@@ -72,16 +73,19 @@ namespace CapaPresentacion
         {
             if (Convert.ToInt32(txtid.Text) == 0)
             {
-                MessageBox.Show("Seleccione un producto de la lista.", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MessageBox.Show("Seleccione un producto de la lista. Si es nuevo, guárdelo primero.",
+                    "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
 
-            if (!Amount.TryParse(txtprecioventa.Text, out decimal price) || price <= 0)
+            // The saved name, not the text box, which may hold unsaved edits
+            string name = Convert.ToString(FindRowById(txtid.Text).Cells["Nombre"].Value);
+            decimal price;
+            using (SalePriceDialog dialog = new SalePriceDialog(name, txtprecioventa.Text))
             {
-                MessageBox.Show("Precio de venta - Ingrese un monto entre 0.01 y " + CN_Venta.MaxAmount.ToString("0.00") +
-                    " (sin separador de miles).", "Mensaje", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                txtprecioventa.Select();
-                return;
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+                price = dialog.Price;
             }
 
             bool changed = new CN__Producto().CambiarPrecioVenta(Convert.ToInt32(txtid.Text), price,
@@ -486,6 +490,37 @@ namespace CapaPresentacion
         private void txtcodigo_KeyPress(object sender, KeyPressEventArgs e)
         {
             // Codes may contain letters: no characters are blocked.
+        }
+
+        private sealed class SalePriceDialog : SetupDialog
+        {
+            public decimal Price { get; private set; }
+
+            public SalePriceDialog(string product, string currentPrice)
+                : base("Cambiar precio", $"Nuevo precio de venta de {product}. Precio actual: {currentPrice}")
+            {
+                StartPosition = FormStartPosition.CenterParent;
+                ShowInTaskbar = false;
+
+                TextBox box = AddField("Precio de venta:", 11);
+                box.KeyPress += (s, e) => e.Handled = !Amount.IsAllowedKey(e.KeyChar);
+
+                Button accept = new Button { Text = "Cambiar precio" };
+                accept.Click += (s, e) =>
+                {
+                    if (Amount.TryParse(box.Text, out decimal price) && price > 0)
+                    {
+                        Price = price;
+                        DialogResult = DialogResult.OK;
+                    }
+                    else
+                    {
+                        Warn("Precio de venta - Ingrese un monto entre 0.01 y " + CN_Venta.MaxAmount.ToString("0.00") +
+                            " (sin separador de miles).");
+                    }
+                };
+                AddButtons(accept);
+            }
         }
     }
 }

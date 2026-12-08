@@ -240,42 +240,36 @@ namespace CapaDatos
             return obj;
         }
 
+        // Errors propagate: an empty list would produce a sale note without products
         public List<Detalle_Venta> ObtenerDetalleVenta(int idVenta)
         {
             List<Detalle_Venta> oLista = new List<Detalle_Venta>();
 
             using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
             {
-                try
+                conexion.Open();
+                StringBuilder query = new StringBuilder();
+                query.AppendLine("SELECT p.Nombre, dv.PrecioVenta, dv.Cantidad, dv.SubTotal");
+                query.AppendLine("FROM DETALLE_VENTA dv");
+                query.AppendLine("INNER JOIN PRODUCTO p ON p.IdProducto = dv.IdProducto");
+                query.AppendLine("WHERE dv.IdVenta = @idventa");
+
+                SqlCommand cmd = new SqlCommand(query.ToString(), conexion);
+                cmd.Parameters.AddWithValue("@idventa", idVenta);
+                cmd.CommandType = CommandType.Text;
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
                 {
-                    conexion.Open();
-                    StringBuilder query = new StringBuilder();
-                    query.AppendLine("SELECT p.Nombre, dv.PrecioVenta, dv.Cantidad, dv.SubTotal");
-                    query.AppendLine("FROM DETALLE_VENTA dv");
-                    query.AppendLine("INNER JOIN PRODUCTO p ON p.IdProducto = dv.IdProducto");
-                    query.AppendLine("WHERE dv.IdVenta = @idventa");
-
-                    SqlCommand cmd = new SqlCommand(query.ToString(), conexion);
-                    cmd.Parameters.AddWithValue("@idventa", idVenta);
-                    cmd.CommandType = CommandType.Text;
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    while (dr.Read())
                     {
-                        while (dr.Read())
+                        oLista.Add(new Detalle_Venta()
                         {
-                            oLista.Add(new Detalle_Venta()
-                            {
-                                oProducto = new Producto() { Nombre = dr["Nombre"].ToString() },
-                                PrecioVenta = Convert.ToDecimal(dr["PrecioVenta"]),
-                                Cantidad = Convert.ToInt32(dr["Cantidad"]),
-                                SubTotal = Convert.ToDecimal(dr["SubTotal"])
-                            });
-                        }
+                            oProducto = new Producto() { Nombre = dr["Nombre"].ToString() },
+                            PrecioVenta = Convert.ToDecimal(dr["PrecioVenta"]),
+                            Cantidad = Convert.ToInt32(dr["Cantidad"]),
+                            SubTotal = Convert.ToDecimal(dr["SubTotal"])
+                        });
                     }
-                }
-                catch
-                {
-                    oLista = new List<Detalle_Venta>();
                 }
             }
             return oLista;

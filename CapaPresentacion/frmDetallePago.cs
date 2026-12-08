@@ -65,6 +65,13 @@ namespace CapaPresentacion
         {
             Rectangle design = new Rectangle(0, 0, label1.Right + 13, label1.Bottom + 6);
             dgvdata.Height -= 24; // room for the totals under the grid
+            FormLayout.Row(label4.Left, FormLayout.CenterOf(txtfechainicio),
+                label4, txtfechainicio, label3, txtfechafin, lblmetodopago, cbometodopago, btnbuscarreporte);
+            int tools = FormLayout.CenterOf(btnexportar);
+            FormLayout.Row(btnexportar.Left, tools, btnexportar, btncomprobante);
+            cbobusqueda.Width = Math.Max(cbobusqueda.Width, 150);
+            FormLayout.RowEndingAt(btnlimpiarbuscador.Right, tools,
+                label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
             layout = new FormLayout(this, design, new Size(1120, 528), 0);
             layout.Set(Fit.Wide, label10);
             layout.Set(Fit.Wide | Fit.Tall, label1, dgvdata);

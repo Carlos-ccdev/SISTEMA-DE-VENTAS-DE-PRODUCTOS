@@ -25,6 +25,8 @@ namespace CapaPresentacion.Modales
             InitializeComponent();
             gridSearch = new GridSearch(txtbusqueda, cbobusqueda, dgvdata);
             Text = Theme.BusinessName;
+            FormLayout.RowEndingAt(btnlimpiarbuscador.Right, FormLayout.CenterOf(txtbusqueda),
+                label11, cbobusqueda, txtbusqueda, btnbuscar, btnlimpiarbuscador);
         }
 
         private void mdProveedor_Load(object sender, EventArgs e)

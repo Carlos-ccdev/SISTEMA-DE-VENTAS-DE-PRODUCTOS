@@ -45,6 +45,11 @@ namespace CapaPresentacion
 
         private void SetUpLayout()
         {
+            // The full words do not fit above these narrow fields
+            label6.Text = "P. Compra:";
+            label7.Text = "P. Venta:";
+            btnregistrar.IconSize = 20;
+            FormLayout.FitButton(btnregistrar);
             FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 504), 12);
             FormLayout.StretchInside(txtnombreproveedor);
             FormLayout.StretchInside(txtproducto);

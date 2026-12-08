@@ -61,6 +61,11 @@ namespace CapaPresentacion
 
         private void SetUpLayout()
         {
+            FormLayout.RowEndingAt(btnborrar.Right, FormLayout.CenterOf(btnbuscar),
+                label26, txtbusqueda, btnbuscar, btnborrar);
+            txtmontototal.Width = txtmontopago.Width = txtmontocambio.Width = 90;
+            FormLayout.Row(label5.Left, FormLayout.CenterOf(txtmontototal),
+                label5, txtmontototal, label6, txtmontopago, label1, txtmontocambio);
             FormLayout layout = new FormLayout(this, label10.Bounds, new Size(label10.Width, 504), 12);
             FormLayout.StretchInside(txtusuario, txtnombrecliente);
             FormLayout.PinRight(txtnumerodocumento);

@@ -48,3 +48,4 @@ verifier blocker (database check always failed) fixed, exit codes rechecked with
 - L14: "si corrige esas tres cosas usando subagentes"
 - L15: T11 and T12 (fb2d9f8) passed independent verification on a temporary database; UI not run; 008 not yet applied to DBSISTEMA. Open advisories: price box only applies through "Cambiar precio"; no retry if the post-sale PDF fails to save; ObtenerDetalleVenta swallows read errors.
 - L16: Patch 008 applied to DBSISTEMA after backup DBSISTEMA_antes_008_20261207_235456.bak. L15 advisories fixed (price typed only in a dialog, PDF retry, detail read errors surface); build passed, UI not run.
+- L17: Layout fixes for clipped grid headers, Consultar pago when maximized, and report toolbars; checked with offscreen captures; manual pass pending.

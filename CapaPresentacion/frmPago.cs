@@ -95,6 +95,13 @@ namespace CapaPresentacion
             Controls.Add(paymentBox);
             paymentBox.BringToFront();
 
+            FormLayout.RowEndingAt(btnborrar.Right, FormLayout.CenterOf(btnbuscar),
+                label26, txtbusqueda, btnbuscar, btnborrar);
+            AlignColumns(groupBox1, (label3, txtfecha, 1), (label4, txttipodocumento, 1), (label2, txtusuario, 1));
+            AlignColumns(groupBox2, (label14, txtdoccliente, 1), (label15, txtnombrecliente, 2));
+            AlignColumns(paymentBox, (transactionLabel, txtPaymentTransaction, 1), (label1, txttotalpagar, 1));
+
+            FormLayout.FitButton(btndescargar);
             btndescargar.Location = new Point(groupBox2.Right - btndescargar.Width,
                 label10.Bottom - btndescargar.Height - 12);
             pictureBox2.SetBounds(paymentBox.Left, paymentBox.Bottom + 8, paymentBox.Width,
@@ -109,6 +116,30 @@ namespace CapaPresentacion
             layout.Set(Fit.Wide, groupBox1, groupBox2, paymentBox);
             layout.Set(Fit.Right, label26, txtbusqueda, btnbuscar, btnborrar);
             layout.Set(Fit.Right | Fit.Bottom, btndescargar);
+        }
+
+        // Every block shares the same three columns, which keep their proportion when the form grows
+        private void AlignColumns(GroupBox box, params (Label Label, Control Field, int Span)[] cells)
+        {
+            const int padding = 16;
+            int labelTop = label3.Top, fieldTop = txtfecha.Top;
+            foreach (var cell in cells)
+                cell.Label.Anchor = cell.Field.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+            EventHandler arrange = (s, e) =>
+            {
+                int column = (box.Width - 4 * padding) / 3;
+                int left = padding;
+                foreach (var cell in cells)
+                {
+                    int width = cell.Span * column + (cell.Span - 1) * padding;
+                    cell.Label.Location = new Point(left, labelTop);
+                    cell.Field.SetBounds(left, fieldTop, width, cell.Field.Height);
+                    left += width + padding;
+                }
+            };
+            box.Resize += arrange;
+            arrange(box, EventArgs.Empty);
         }
 
         // Turns the form into a modal screen that shows the QR and asks for the transaction number.

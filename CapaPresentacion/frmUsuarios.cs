@@ -395,9 +395,7 @@ namespace CapaPresentacion
         public static void Maintenance(Form form, Control header, DataGridView grid, Control lastSearchControl,
             params Control[] search)
         {
-            int shift = header.Right - 16 - lastSearchControl.Right;
-            foreach (Control control in search)
-                control.Left += shift;
+            RowEndingAt(header.Right - 16, CenterOf(lastSearchControl), search);
 
             Rectangle design = new Rectangle(0, 0, header.Right + 12, grid.Bottom + 12);
             int inputsBottom = form.Controls.Cast<Control>()
@@ -408,6 +406,43 @@ namespace CapaPresentacion
             layout.Set(Fit.Wide, header);
             layout.Set(Fit.Wide | Fit.Tall, grid);
             layout.Set(Fit.Right, search);
+        }
+
+        // Design positions shrink with the form font but text does not, so rows of labels, fields and
+        // buttons are placed from their real sizes. "middle" is the vertical center of the row.
+        public static void Row(int left, int middle, params Control[] controls)
+        {
+            foreach (Control control in controls)
+            {
+                if (control is ButtonBase button)
+                    FitButton(button);
+
+                int width = control is Label label && label.AutoSize ? label.PreferredWidth : control.Width;
+                control.Location = new Point(left, middle - control.Height / 2);
+                left += width + (control is Label ? 4 : 10);
+            }
+        }
+
+        public static void RowEndingAt(int right, int middle, params Control[] controls)
+        {
+            Row(0, middle, controls);
+            int shift = right - controls[controls.Length - 1].Right;
+            foreach (Control control in controls)
+                control.Left += shift;
+        }
+
+        public static int CenterOf(Control control) => control.Top + control.Height / 2;
+
+        // Grows a button until its icon and text are not clipped
+        public static void FitButton(ButtonBase button)
+        {
+            if (button.Text.Length == 0)
+                return;
+
+            button.ImageAlign = ContentAlignment.MiddleCenter;
+            button.TextAlign = ContentAlignment.MiddleCenter;
+            Size needed = button.GetPreferredSize(Size.Empty);
+            button.Size = new Size(Math.Max(button.Width, needed.Width + 8), Math.Max(button.Height, needed.Height + 4));
         }
 
         // For fields inside a group box that grows with the form
@@ -478,6 +513,15 @@ namespace CapaPresentacion
         // Columns share the spare width and never get narrower than designed
         private static void FillColumns(DataGridView grid)
         {
+            // An auto-sized header throws InvalidOperationException when the mouse is over the grid
+            // while the filled columns are being resized, so its height is set once for a single line
+            // and the columns are kept wide enough for their titles
+            DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
+            Font font = header.Font ?? grid.Font;
+            header.WrapMode = DataGridViewTriState.False;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+            grid.ColumnHeadersHeight = TextRenderer.MeasureText("Ag", font).Height + 12;
+
             foreach (DataGridViewColumn column in grid.Columns)
             {
                 if (!column.Visible)
@@ -489,13 +533,11 @@ namespace CapaPresentacion
                     continue;
                 }
 
-                column.MinimumWidth = column.Width;
-                column.FillWeight = column.Width;
+                int width = Math.Max(column.Width, TextRenderer.MeasureText(column.HeaderText, font).Width + 16);
+                column.MinimumWidth = width;
+                column.FillWeight = width;
             }
 
-            // An auto-sized header throws InvalidOperationException when the mouse is over the grid
-            // while the filled columns are being resized
-            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
     }

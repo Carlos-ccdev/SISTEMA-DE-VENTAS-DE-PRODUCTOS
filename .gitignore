@@ -1,0 +1,18 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+packages/
+installer/Output/
+
+# Local tooling
+.vs/
+*.user
+.atl/
+.codegraph/
+
+# Private local files
+Fotografias del sistemas de ventas/
+Errores del sistema que tengo que solucionar.txt
+*[Qq][Rr]*.jpg
+*[Qq][Rr]*.jpeg
+*[Qq][Rr]*.png

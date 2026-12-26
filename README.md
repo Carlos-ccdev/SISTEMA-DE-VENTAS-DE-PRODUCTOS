@@ -1,84 +1,75 @@
 # Sistema de Ventas - Aplicación de Escritorio
 
-Desarrollé un sistema de ventas para tienda de productos electrónicos en C# con arquitectura en capas. Permite registrar ventas, gestionar pagos y generar comprobantes en PDF, integrando datos con SQL Server. Demuestra habilidades en backend, lógica de negocio y resolución de problemas reales.
----
+Sistema de ventas para una tienda de productos electrónicos de un solo local, desarrollado en C# (Windows Forms) con arquitectura en capas y SQL Server.
 
-# Tecnologías utilizadas
+## Funcionalidades
 
-* C# (.NET - Windows Forms)
-* SQL Server
-* PDFsharp 1.50 y HtmlRenderer (Generación de PDF)
-* AForge.NET (Captura de cámara para pagos QR)
+**Ventas y pagos**
+- Registro de ventas, también a "Cliente general" sin registrar un cliente
+- Pago en efectivo o QR, con captura por cámara
+- Nota de venta en PDF
+- Anulación de ventas con motivo obligatorio (solo administrador); el stock se repone
 
----
+**Compras e inventario**
+- Productos, categorías, proveedores y compras
+- Cambio de precio de venta por el administrador
+- Anulación de compras con motivo obligatorio
+
+**Control**
+- Cierre de caja con historial
+- Reportes, con exportación a PDF y Excel
+- Usuarios, roles y permisos; siempre queda al menos un administrador activo
+- Contraseñas guardadas como hash
+- Respaldo y restauración de la base de datos desde la aplicación
+
+## Tecnologías
+
+- C# / .NET Framework 4.8 (Windows Forms)
+- SQL Server 2014 o superior
+- PDFsharp y HtmlRenderer (PDF), ClosedXML (Excel)
+- AForge.NET (cámara), FontAwesome.Sharp (iconos)
 
 ## Arquitectura
 
-El proyecto está estructurado en capas para mejorar la organización y mantenibilidad:
+| Proyecto | Responsabilidad |
+|---|---|
+| `CapaPresentacion` | Interfaz de usuario |
+| `CapaNegocio` | Reglas del sistema |
+| `CapaDatos` | Acceso a SQL Server |
+| `CapaEntidad` | Modelos |
+| `database` | Scripts SQL |
+| `installer` | Script de Inno Setup |
 
-* **Capa Presentación:** Interfaz de usuario (WinForms)
-* **Capa Negocio:** Lógica del sistema
-* **Capa Datos:** Acceso a base de datos
-* **Capa Entidad:** Modelos del sistema
+## Instalación
 
----
-
-## Funcionalidades principales
-
-* Registro de ventas
-* Procesamiento de pagos (QR y efectivo)
-* Captura de imagen mediante cámara
-* Generación de comprobantes en PDF
-* Búsqueda de ventas por documento
-
----
-
-## Requisitos
-
-Antes de ejecutar el proyecto, asegúrate de tener instalado:
-
-* Visual Studio
-* SQL Server
-* .NET Framework compatible
-
----
-
-## Instalación y ejecución
+Requisitos: Windows, Visual Studio, SQL Server y `sqlcmd`.
 
 1. Clonar el repositorio:
 
    ```bash
-   git clone https://github.com/TU-USUARIO
+   git clone https://github.com/Carlos-ccdev/SISTEMA-DE-VENTAS-DE-PRODUCTOS.git
    ```
 
-2. Abrir el archivo `.sln` en Visual Studio
+2. Crear la base de datos (instalación nueva):
 
-3. Restaurar paquetes NuGet:
+   ```bash
+   sqlcmd -S .\SQLEXPRESS -E -I -f 65001 -b -i database/000_install.sql
+   ```
 
-   * Click derecho en la solución → Restore NuGet Packages
+3. Abrir `CursoSistemaVenta.sln`, restaurar los paquetes NuGet y ejecutar.
 
-4. Configurar la cadena de conexión en la base de datos
+4. En el primer inicio la aplicación pide crear el usuario administrador. No existe una contraseña por defecto.
 
-5. Ejecutar el proyecto
+La conexión por defecto es `.\SQLEXPRESS` con seguridad integrada. Si no conecta, la aplicación permite configurar otro servidor.
 
----
+### Actualizar una instalación anterior
 
-## Notas importantes
-
-* Asegúrate de que los archivos de recursos (como plantillas HTML para comprobantes) estén configurados con:
-
-  * **Copy to Output Directory = Copy always**
-* Verifica que SQL Server esté en ejecución
-* El proyecto es de carácter educativo y puede requerir mejoras
-
----
-
-## Autor
-
-Desarrollado por [Carlos Colque]
-
----
+Hacer un respaldo y ejecutar en orden los scripts `001` a `008` de `database`. No ejecutarlos después de `000_install.sql`, que ya los incluye.
 
 ## Estado del proyecto
 
-Proyecto en desarrollo / mejora continua
+En desarrollo. La compilación y los scripts SQL se probaron; falta una pasada manual completa de la interfaz. El instalador de `installer` todavía no se compiló ni se probó.
+
+## Autor
+
+Carlos Colque

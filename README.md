@@ -6,7 +6,8 @@ Sistema de ventas para una tienda de productos electrónicos de un solo local, d
 
 **Ventas y pagos**
 - Registro de ventas, también a "Cliente general" sin registrar un cliente
-- Pago en efectivo o QR, con captura por cámara
+- Pago en efectivo o por QR: se muestra el QR del negocio y se registra el número de transacción
+- Consulta de pagos
 - Nota de venta en PDF
 - Anulación de ventas con motivo obligatorio (solo administrador); el stock se repone
 
@@ -27,7 +28,7 @@ Sistema de ventas para una tienda de productos electrónicos de un solo local, d
 - C# / .NET Framework 4.8 (Windows Forms)
 - SQL Server 2014 o superior
 - PDFsharp y HtmlRenderer (PDF), ClosedXML (Excel)
-- AForge.NET (cámara), FontAwesome.Sharp (iconos)
+- FontAwesome.Sharp (iconos)
 
 ## Arquitectura
 

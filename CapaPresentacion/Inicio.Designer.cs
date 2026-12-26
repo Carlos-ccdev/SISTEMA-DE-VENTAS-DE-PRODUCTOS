@@ -98,6 +98,7 @@ namespace CapaPresentacion
             this.contenedor.Name = "contenedor";
             this.contenedor.Size = new System.Drawing.Size(1595, 653);
             this.contenedor.TabIndex = 3;
+            this.contenedor.Paint += new System.Windows.Forms.PaintEventHandler(this.contenedor_Paint);
             // 
             // pictureBox2
             // 
@@ -129,9 +130,9 @@ namespace CapaPresentacion
             this.menu.Size = new System.Drawing.Size(135, 653);
             this.menu.TabIndex = 4;
             this.menu.Text = "menuStrip1";
-            //
+            // 
             // menuinicio
-            //
+            // 
             this.menuinicio.AutoSize = false;
             this.menuinicio.IconChar = FontAwesome.Sharp.IconChar.Home;
             this.menuinicio.IconColor = System.Drawing.Color.DodgerBlue;
@@ -144,7 +145,7 @@ namespace CapaPresentacion
             this.menuinicio.Text = "Inicio";
             this.menuinicio.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
             this.menuinicio.Click += new System.EventHandler(this.menuinicio_Click);
-            //
+            // 
             // menuusuarios
             // 
             this.menuusuarios.AutoSize = false;
@@ -284,7 +285,7 @@ namespace CapaPresentacion
             this.submenuclientes.IconColor = System.Drawing.Color.Black;
             this.submenuclientes.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.submenuclientes.Name = "submenuclientes";
-            this.submenuclientes.Size = new System.Drawing.Size(151, 26);
+            this.submenuclientes.Size = new System.Drawing.Size(193, 26);
             this.submenuclientes.Text = "Clientes";
             this.submenuclientes.Click += new System.EventHandler(this.submenuclientes_Click);
             // 
@@ -294,7 +295,7 @@ namespace CapaPresentacion
             this.submenuregistrarventa.IconColor = System.Drawing.Color.Black;
             this.submenuregistrarventa.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.submenuregistrarventa.Name = "submenuregistrarventa";
-            this.submenuregistrarventa.Size = new System.Drawing.Size(151, 26);
+            this.submenuregistrarventa.Size = new System.Drawing.Size(193, 26);
             this.submenuregistrarventa.Text = "Registrar";
             this.submenuregistrarventa.Click += new System.EventHandler(this.submenuregistrarventa_Click);
             // 
@@ -304,7 +305,7 @@ namespace CapaPresentacion
             this.submenupago.IconColor = System.Drawing.Color.Black;
             this.submenupago.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.submenupago.Name = "submenupago";
-            this.submenupago.Size = new System.Drawing.Size(151, 26);
+            this.submenupago.Size = new System.Drawing.Size(193, 26);
             this.submenupago.Text = "Consultar pago";
             this.submenupago.Click += new System.EventHandler(this.submenupago_Click);
             // 
@@ -354,14 +355,14 @@ namespace CapaPresentacion
             this.submenuverdetalleventa.Size = new System.Drawing.Size(208, 26);
             this.submenuverdetalleventa.Text = "Detalle Venta";
             this.submenuverdetalleventa.Click += new System.EventHandler(this.submenuverdetalleventa_Click);
-            //
+            // 
             // submenuverdetallecompra
-            //
+            // 
             this.submenuverdetallecompra.Name = "submenuverdetallecompra";
             this.submenuverdetallecompra.Size = new System.Drawing.Size(208, 26);
             this.submenuverdetallecompra.Text = "Detalle Compra";
             this.submenuverdetallecompra.Click += new System.EventHandler(this.submenuverdetallecompra_Click);
-            //
+            // 
             // menuacercade
             // 
             this.menuacercade.AutoSize = false;
@@ -493,6 +494,7 @@ namespace CapaPresentacion
             this.MinimumSize = new System.Drawing.Size(1024, 700);
             this.Name = "Inicio";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = " ";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.Inicio_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();

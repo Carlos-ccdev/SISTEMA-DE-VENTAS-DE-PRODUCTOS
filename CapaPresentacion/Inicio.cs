@@ -312,6 +312,9 @@ namespace CapaPresentacion
             AbrirFormulario(menureportes, new frmDetalleVenta(AdministratorOrNull()));
         }
 
-      
+        private void contenedor_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
